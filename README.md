@@ -1,4 +1,4 @@
-# Basix 1.6.0
+# Basix 1.7.0
 
 Basix is intended as a starter for the rapid development of a design. Each design element can be added individually to
 include only the data required. It is using plain javascript / typescript and therefore is not dependent on any plugin.
@@ -21,6 +21,16 @@ Basix renders strings you pass in. What each kind of option does with them:
 `make test` feeds hostile values to the components that render caller-supplied strings (`test/*-xss.test.mjs`); add a case there when you add a component or an option that accepts text.
 
 ## Migration Guide
+
+### 1.6.0 → 1.7.0
+
+Backward-compatible. No code changes are needed. Pickers without `min`/`max` only behave differently once a date is selected (see **reopening**). Non-English pickers should set the new `locales` labels.
+
+- **`DatePicker` — `initialDate`** — new optional option for the month the calendar opens in.
+- **`DatePicker` — start month respects `min`/`max`** — the start month is the selected date's month, then `initialDate`, then today. A result before `min` opens the month of `min`, one after `max` opens the month of `max`. Before, a picker whose range lay entirely outside the current month opened on a grid of disabled days.
+- **`DatePicker` — reopening** — once a date is selected, the calendar opens on that date's month (`rangeStart` in range mode) instead of the month last navigated to. Without a selection, the last navigated month stays as before.
+- **`DatePicker` — more `locales`** — `DatePickerLocales` gained the optional `set`, `previous` and `next` fields. `set` is the time picker's confirm button, which was hard-coded to `Set`. `previous` and `next` are the accessible names of the navigation buttons.
+- **`DatePicker` — accessible navigation** — the `<` and `>` buttons now have an `aria-label`, which defaults to `Previous` and `Next`. These defaults are English, so pickers in another language should set `previous` and `next`.
 
 ### 1.5.6 → 1.6.0
 
@@ -1138,14 +1148,6 @@ The DatePicker component provides a calendar interface for date selection. Suppo
 |---|---|---|
 | `input` | HTMLInputElement \| string | The input element to attach the date picker to |
 | `options` | DatePickerOptions | Configuration options for the date picker (see options table) |
-| `currentDate` | Date | The current date to be displayed; defaults to today's date |
-| `selectedDate` | Date | The selected date; defaults to null |
-| `rangeStart` | Date | The start of a selected date range; defaults to null |
-| `rangeEnd` | Date | The end of a selected date range; defaults to null |
-| `viewYear` | number | The year currently displayed; defaults to the current year |
-| `viewMonth` | number | The month currently displayed; defaults to the current month |
-| `viewMode` | ViewMode | The view mode (`'days'` \| `'months'` \| `'years'`); defaults to `'days'` |
-| `yearRangeStart` | number | The start of the year range; defaults to this year |
 
 #### DatePickerOptions
 
@@ -1153,11 +1155,38 @@ The DatePicker component provides a calendar interface for date selection. Suppo
 |---|---|---|---|
 | `mode` | string | `'single'` | Mode of the date picker, either `'single'` or `'range'` |
 | `startDay` | number | `0` | Start day of the week (0 = Sunday, 1 = Monday, etc.) |
+| `timePicker` | boolean | `false` | Show an analog clock and a confirm button below the calendar |
 | `min` | Date | — | Earliest selectable date; dates, months, and years fully before it are disabled |
 | `max` | Date | — | Latest selectable date; dates, months, and years fully after it are disabled |
-| `locales` | DatePickerLocales | — | Locales object containing a `days` array and a `months` array with localized names |
-| `format` | `(date: Date) => string` | — | Function to format the date for display; defaults to `'YYYY-MM-DD'` |
+| `initialDate` | Date | today | Month the calendar opens in when nothing is selected yet; a selected date takes priority, and a month outside `min`/`max` is moved to the month of that limit |
+| `locales` | DatePickerLocales | English | Localized texts (see below) |
+| `format` | `(date: Date) => string` | `toDateString()` | Function to format the date for display; the default is always English, so set this for other languages |
 | `onSelect` | `(date: Date \| DateRange) => void` | — | Callback when a date is selected |
+
+#### DatePickerLocales
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `days` | string[] | — | Required. Short day names, starting with Sunday |
+| `months` | string[] | — | Required. Month names, starting with January |
+| `set` | string | `'Set'` | Text of the confirm button shown with `timePicker` |
+| `previous` | string | `'Previous'` | Accessible name of the `<` button |
+| `next` | string | `'Next'` | Accessible name of the `>` button |
+
+``` js
+new DatePicker('#my-date', {
+    startDay: 1,
+    timePicker: true,
+    format: (date) => date.toLocaleString('de-AT', { dateStyle: 'medium', timeStyle: 'short' }),
+    locales: {
+        days: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+        months: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+        set: 'Übernehmen',
+        previous: 'Zurück',
+        next: 'Weiter',
+    },
+});
+```
 
 ### Tree Component
 

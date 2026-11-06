@@ -9,6 +9,7 @@ import { Chart } from '../js/chart.js';
 import { Table } from '../js/table.js';
 import { TreeComponent, TreeNode } from '../js/tree.js';
 import { ContextMenu } from '../js/context-menu.js';
+import { DatePicker } from '../js/datepicker.js';
 import { sanitizeHtml } from '../js/utils.js';
 
 // Every component that renders caller-supplied strings is fed hostile values here.
@@ -154,4 +155,26 @@ test('default mode is unchanged by the strict option', () => {
     const html = '<div id="x" style="color:red"><form action="/x"><input name="q"></form></div>';
     assert.equal(sanitizeHtml(html), sanitizeHtml(html, {}));
     assert.ok(sanitizeHtml(html).includes('<form'));
+});
+
+test('DatePicker: locale labels are text and attribute values only', () => {
+    for (const payload of PAYLOADS) {
+        const input = document.createElement('input');
+        root().appendChild(input);
+        const picker = new DatePicker(input, {
+            timePicker: true,
+            locales: {
+                days: Array(7).fill(payload),
+                months: Array(12).fill(payload),
+                set: payload,
+                previous: payload,
+                next: payload,
+            },
+        });
+        const calendar = [...document.querySelectorAll('.datepicker')].at(-1);
+        assert.equal(injected(calendar), null);
+        assert.equal(calendar.querySelector('.datepicker-set-btn').textContent, payload);
+        assert.equal(calendar.querySelector('.datepicker-nav').getAttribute('aria-label'), payload);
+        picker.destroy();
+    }
 });

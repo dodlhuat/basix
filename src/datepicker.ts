@@ -1,10 +1,18 @@
 import { computePosition } from './position.js';
 import { ListenerGroup } from './listeners.js';
 
-/** Localised day and month names for the DatePicker. */
+const DEFAULT_LABELS = { set: 'Set', previous: 'Previous', next: 'Next' };
+
+/** Localised names and labels for the DatePicker. */
 interface DatePickerLocales {
     days: string[];
     months: string[];
+    /** Text of the confirm button shown with `timePicker`. Default `'Set'`. */
+    set?: string;
+    /** Accessible name of the "previous" button. Default `'Previous'`. */
+    previous?: string;
+    /** Accessible name of the "next" button. Default `'Next'`. */
+    next?: string;
 }
 
 /** Configuration options for the DatePicker. */
@@ -14,6 +22,7 @@ interface DatePickerOptions {
     timePicker?: boolean;
     min?: Date;
     max?: Date;
+    initialDate?: Date;
     locales?: DatePickerLocales;
     format?: (date: Date) => string;
     onSelect?: (date: Date | DateRange) => void;
@@ -38,10 +47,10 @@ class DatePicker {
     private selectedDate: Date | null;
     private rangeStart: Date | null;
     private rangeEnd: Date | null;
-    private viewYear: number;
-    private viewMonth: number;
+    private viewYear!: number;
+    private viewMonth!: number;
     private viewMode: ViewMode;
-    private yearRangeStart: number;
+    private yearRangeStart!: number;
     private selectedHours: number;
     private selectedMinutes: number;
     private calendar!: HTMLDivElement;
@@ -84,11 +93,8 @@ class DatePicker {
         this.rangeStart = null;
         this.rangeEnd = null;
 
-        this.viewYear = this.currentDate.getFullYear();
-        this.viewMonth = this.currentDate.getMonth();
-
         this.viewMode = 'days';
-        this.yearRangeStart = this.viewYear - (this.viewYear % 12);
+        this.setViewMonth(this.clampToRange(this.getInitialDate()));
 
         this.selectedHours = this.currentDate.getHours();
         this.selectedMinutes = this.currentDate.getMinutes();
@@ -142,8 +148,10 @@ class DatePicker {
     private show(): void {
         if (this.options.timePicker) {
             this.clockMode = 'hours';
-            this.renderTimePicker();
         }
+
+        this.alignViewForOpen();
+        this.render();
 
         const isMobile = window.innerWidth <= 640;
 
@@ -201,6 +209,36 @@ class DatePicker {
         this.showListeners = null;
     }
 
+    private getInitialDate(): Date {
+        const { initialDate } = this.options;
+        return initialDate && !Number.isNaN(initialDate.getTime()) ? initialDate : this.currentDate;
+    }
+
+    private clampToRange(date: Date): Date {
+        const monthIndex = (d: Date): number => d.getFullYear() * 12 + d.getMonth();
+        const { min, max } = this.options;
+
+        if (min && monthIndex(date) < monthIndex(min)) return min;
+        if (max && monthIndex(date) > monthIndex(max)) return max;
+        return date;
+    }
+
+    private setViewMonth(date: Date): void {
+        this.viewYear = date.getFullYear();
+        this.viewMonth = date.getMonth();
+        this.yearRangeStart = this.viewYear - (this.viewYear % 12);
+    }
+
+    // Without a selection the last navigated month stays; min/max are re-checked because
+    // they are held by reference and the caller can mutate those Date objects.
+    private alignViewForOpen(): void {
+        const target = this.clampToRange(this.selectedDate ?? this.rangeStart ?? new Date(this.viewYear, this.viewMonth));
+
+        if (target.getFullYear() !== this.viewYear || target.getMonth() !== this.viewMonth) {
+            this.setViewMonth(target);
+        }
+    }
+
     private render(): void {
         this.calendar.innerHTML = '';
 
@@ -223,7 +261,7 @@ class DatePicker {
 
             const setBtn = document.createElement('button');
             setBtn.className = 'datepicker-set-btn';
-            setBtn.textContent = 'Set';
+            setBtn.textContent = this.options.locales?.set ?? DEFAULT_LABELS.set;
             setBtn.onclick = (e: MouseEvent) => {
                 e.stopPropagation();
                 this.hide();
@@ -286,6 +324,7 @@ class DatePicker {
         const prevBtn = document.createElement('button');
         prevBtn.className = 'datepicker-nav';
         prevBtn.innerHTML = '&lt;';
+        prevBtn.setAttribute('aria-label', this.options.locales?.previous ?? DEFAULT_LABELS.previous);
         prevBtn.disabled = prevDisabled;
         prevBtn.onclick = (e: MouseEvent) => {
             e.stopPropagation();
@@ -339,6 +378,7 @@ class DatePicker {
         const nextBtn = document.createElement('button');
         nextBtn.className = 'datepicker-nav';
         nextBtn.innerHTML = '&gt;';
+        nextBtn.setAttribute('aria-label', this.options.locales?.next ?? DEFAULT_LABELS.next);
         nextBtn.disabled = nextDisabled;
         nextBtn.onclick = (e: MouseEvent) => {
             e.stopPropagation();

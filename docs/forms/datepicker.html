@@ -19,9 +19,14 @@
         new DatePicker('#dp-locale', {
             mode: 'single',
             startDay: 1,
+            timePicker: true,
+            format: (date) => date.toLocaleString('de-AT', { dateStyle: 'medium', timeStyle: 'short' }),
             locales: {
-                days:   ['So','Mo','Di','Mi','Do','Fr','Sa'],
-                months: ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+                days:     ['So','Mo','Di','Mi','Do','Fr','Sa'],
+                months:   ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+                set:      'Übernehmen',
+                previous: 'Zurück',
+                next:     'Weiter',
             },
         });
 
@@ -44,14 +49,19 @@ new DatePicker('#my-range', { mode: 'range' });
 // With time picker
 new DatePicker('#my-datetime', { mode: 'single', timePicker: true });
 
-// Localised — German, Monday start
+// Localised — German, Monday start, with time picker
 new DatePicker('#my-de', {
-  mode:     'single',
-  startDay: 1,
+  mode:       'single',
+  startDay:   1,
+  timePicker: true,
+  format: (date) => date.toLocaleString('de-AT', { dateStyle: 'medium', timeStyle: 'short' }),
   locales: {
-    days:   ['So','Mo','Di','Mi','Do','Fr','Sa'],
-    months: ['Januar','Februar','März','April','Mai','Juni',
-             'Juli','August','September','Oktober','November','Dezember'],
+    days:     ['So','Mo','Di','Mi','Do','Fr','Sa'],
+    months:   ['Januar','Februar','März','April','Mai','Juni',
+               'Juli','August','September','Oktober','November','Dezember'],
+    set:      'Übernehmen', // confirm button of the time picker
+    previous: 'Zurück',     // aria-label of the < button
+    next:     'Weiter',     // aria-label of the > button
   },
 });
 
@@ -66,6 +76,12 @@ new DatePicker('#my-minmax', {
   mode: 'single',
   min:  new Date(),                                  // no dates before today
   max:  new Date(new Date().setDate(new Date().getDate() + 30)), // 30 days out
+});
+
+// Open in a specific month (kept within min/max)
+new DatePicker('#my-initial', {
+  mode:        'single',
+  initialDate: new Date(2027, 2, 1),
 });`, 'js');
     </script>
 </head>
@@ -109,13 +125,14 @@ new DatePicker('#my-minmax', {
             </div>
 
             <h2>Localised (German, Monday start)</h2>
+            <p>All visible text and the accessible names of the navigation buttons come from <code>locales</code>. The text in the input comes from <code>format</code>, whose default is always English.</p>
             <div class="docs-demo" style="max-width:320px;">
                 <label for="dp-locale">Datum auswählen</label>
                 <input type="text" id="dp-locale" class="datepicker-input" placeholder="Datum auswählen" readonly/>
             </div>
 
             <h2>Restricted range (min / max)</h2>
-            <p>Only dates within the next 30 days from today are selectable. Days, months, and years fully outside the range are disabled and navigation stops at the boundary.</p>
+            <p>Only dates within the next 30 days from today are selectable. Days, months, and years fully outside the range are disabled and navigation stops at the boundary. If today is outside the range, the calendar opens in the nearest allowed month.</p>
             <div class="docs-demo" style="max-width:320px;">
                 <label for="dp-minmax">Pick a date (next 30 days)</label>
                 <input type="text" id="dp-minmax" class="datepicker-input" placeholder="Select a date" readonly/>
@@ -134,12 +151,9 @@ new DatePicker('#my-minmax', {
                     <tr><td><code>timePicker</code></td><td>boolean</td><td><code>false</code></td><td>Show an Android-style analog clock (hour, then minute) below the calendar.</td></tr>
                     <tr><td><code>min</code></td><td>Date</td><td>—</td><td>Earliest selectable date. Dates before it (and months/years fully before it) are disabled. Omit for no lower bound.</td></tr>
                     <tr><td><code>max</code></td><td>Date</td><td>—</td><td>Latest selectable date. Dates after it (and months/years fully after it) are disabled. Omit for no upper bound.</td></tr>
-                    <tr><td><code>format</code></td><td>(date: Date) =&gt; string</td><td>—</td><td>Custom display format function.</td></tr>
-                    <tr><td><code>locales</code></td><td>{ days: string[], months: string[] }</td><td>English</td><td>Localised day and month names.</td></tr>
-                    <tr><td><code>selectedDate</code></td><td>Date</td><td><code>null</code></td><td>Pre-selected date on init.</td></tr>
-                    <tr><td><code>rangeStart</code></td><td>Date</td><td><code>null</code></td><td>Pre-selected range start.</td></tr>
-                    <tr><td><code>rangeEnd</code></td><td>Date</td><td><code>null</code></td><td>Pre-selected range end.</td></tr>
-                    <tr><td><code>currentDate</code></td><td>Date</td><td>today</td><td>Calendar month shown on open.</td></tr>
+                    <tr><td><code>initialDate</code></td><td>Date</td><td>today</td><td>Month the calendar opens in when nothing is selected yet. A selected date takes priority. A month before <code>min</code> or after <code>max</code> is moved to the month of that limit.</td></tr>
+                    <tr><td><code>format</code></td><td>(date: Date) =&gt; string</td><td><code>toDateString()</code></td><td>Custom display format function. The default is always English, so set this for other languages.</td></tr>
+                    <tr><td><code>locales</code></td><td>{ days: string[], months: string[], set?: string, previous?: string, next?: string }</td><td>English</td><td>Localised texts. <code>days</code> and <code>months</code> are required when you pass <code>locales</code>. <code>set</code> is the confirm button of the time picker (default <code>Set</code>). <code>previous</code> and <code>next</code> are the accessible names of the navigation buttons (defaults <code>Previous</code>, <code>Next</code>).</td></tr>
                 </tbody>
             </table>
         </div>

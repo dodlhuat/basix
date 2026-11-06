@@ -1,6 +1,9 @@
 interface DatePickerLocales {
     days: string[];
     months: string[];
+    set?: string;
+    previous?: string;
+    next?: string;
 }
 interface DatePickerOptions {
     mode?: 'single' | 'range';
@@ -8,6 +11,7 @@ interface DatePickerOptions {
     timePicker?: boolean;
     min?: Date;
     max?: Date;
+    initialDate?: Date;
     locales?: DatePickerLocales;
     format?: (date: Date) => string;
     onSelect?: (date: Date | DateRange) => void;
@@ -43,6 +47,10 @@ declare class DatePicker {
     private attachEvents;
     private show;
     private hide;
+    private getInitialDate;
+    private clampToRange;
+    private setViewMonth;
+    private alignViewForOpen;
     private render;
     private renderTimePicker;
     private getNavDisabled;

@@ -1,5 +1,6 @@
 import { computePosition } from './position.js';
 import { ListenerGroup } from './listeners.js';
+const DEFAULT_LABELS = { set: 'Set', previous: 'Previous', next: 'Next' };
 class DatePicker {
     static CLOCK_OUTER_RADIUS_PERCENT = 38;
     static CLOCK_INNER_RADIUS_PERCENT = 23;
@@ -49,10 +50,8 @@ class DatePicker {
         this.selectedDate = null;
         this.rangeStart = null;
         this.rangeEnd = null;
-        this.viewYear = this.currentDate.getFullYear();
-        this.viewMonth = this.currentDate.getMonth();
         this.viewMode = 'days';
-        this.yearRangeStart = this.viewYear - (this.viewYear % 12);
+        this.setViewMonth(this.clampToRange(this.getInitialDate()));
         this.selectedHours = this.currentDate.getHours();
         this.selectedMinutes = this.currentDate.getMinutes();
         this.init();
@@ -92,8 +91,9 @@ class DatePicker {
     show() {
         if (this.options.timePicker) {
             this.clockMode = 'hours';
-            this.renderTimePicker();
         }
+        this.alignViewForOpen();
+        this.render();
         const isMobile = window.innerWidth <= 640;
         if (isMobile) {
             this.calendar.classList.add('mobile');
@@ -137,6 +137,30 @@ class DatePicker {
         this.showListeners?.destroy();
         this.showListeners = null;
     }
+    getInitialDate() {
+        const { initialDate } = this.options;
+        return initialDate && !Number.isNaN(initialDate.getTime()) ? initialDate : this.currentDate;
+    }
+    clampToRange(date) {
+        const monthIndex = (d) => d.getFullYear() * 12 + d.getMonth();
+        const { min, max } = this.options;
+        if (min && monthIndex(date) < monthIndex(min))
+            return min;
+        if (max && monthIndex(date) > monthIndex(max))
+            return max;
+        return date;
+    }
+    setViewMonth(date) {
+        this.viewYear = date.getFullYear();
+        this.viewMonth = date.getMonth();
+        this.yearRangeStart = this.viewYear - (this.viewYear % 12);
+    }
+    alignViewForOpen() {
+        const target = this.clampToRange(this.selectedDate ?? this.rangeStart ?? new Date(this.viewYear, this.viewMonth));
+        if (target.getFullYear() !== this.viewYear || target.getMonth() !== this.viewMonth) {
+            this.setViewMonth(target);
+        }
+    }
     render() {
         this.calendar.innerHTML = '';
         const header = this.createHeader();
@@ -156,7 +180,7 @@ class DatePicker {
             this.calendar.appendChild(this.createTimePicker());
             const setBtn = document.createElement('button');
             setBtn.className = 'datepicker-set-btn';
-            setBtn.textContent = 'Set';
+            setBtn.textContent = this.options.locales?.set ?? DEFAULT_LABELS.set;
             setBtn.onclick = (e) => {
                 e.stopPropagation();
                 this.hide();
@@ -213,6 +237,7 @@ class DatePicker {
         const prevBtn = document.createElement('button');
         prevBtn.className = 'datepicker-nav';
         prevBtn.innerHTML = '&lt;';
+        prevBtn.setAttribute('aria-label', this.options.locales?.previous ?? DEFAULT_LABELS.previous);
         prevBtn.disabled = prevDisabled;
         prevBtn.onclick = (e) => {
             e.stopPropagation();
@@ -262,6 +287,7 @@ class DatePicker {
         const nextBtn = document.createElement('button');
         nextBtn.className = 'datepicker-nav';
         nextBtn.innerHTML = '&gt;';
+        nextBtn.setAttribute('aria-label', this.options.locales?.next ?? DEFAULT_LABELS.next);
         nextBtn.disabled = nextDisabled;
         nextBtn.onclick = (e) => {
             e.stopPropagation();
