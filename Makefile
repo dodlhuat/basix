@@ -18,6 +18,16 @@ test: build
 		TZ=$$tz node --test --test-force-exit test/*.test.mjs || exit 1; \
 		done
 
+e2e: build
+	npx playwright test
+	node e2e/summarize.mjs
+
+# Accept the current findings as the new baseline (after fixing issues, to lock in the improvement).
+e2e-baseline: build
+	rm -rf e2e/.results
+	UPDATE_BASELINE=1 npx playwright test pages.spec.mjs
+	node e2e/summarize.mjs --update-baseline
+
 build: css
 	npx tsc
 
@@ -35,4 +45,4 @@ deploy: ## rsync the whole repo (minus node_modules/.git) to world4you:web/basix
 		--exclude='/.claude/' \
 		$(CURDIR)/ $(DEPLOY_HOST):$(DEPLOY_DIR)
 
-.PHONY: css lint typecheck test build up down deploy
+.PHONY: css lint typecheck test e2e e2e-baseline build up down deploy

@@ -1,0 +1,2167 @@
+{
+  "desktop-dark": {
+    "docs/components/accordion.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 5,
+        "landmark-one-main": 1,
+        "region": 9
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/alerts.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 2,
+        "landmark-one-main": 1,
+        "region": 11
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/buttons.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 22,
+        "landmark-one-main": 1,
+        "region": 26,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/calendar.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "aria-required-children": 2,
+        "color-contrast": 61,
+        "label-content-name-mismatch": 7,
+        "landmark-one-main": 1,
+        "region": 24,
+        "target-size": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/carousel.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 17,
+        "landmark-one-main": 1,
+        "list": 2,
+        "region": 18,
+        "scrollable-region-focusable": 1,
+        "target-size": 7
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/charts.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 52,
+        "label-content-name-mismatch": 10,
+        "landmark-one-main": 1,
+        "region": 39,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/chat-bubbles.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 12,
+        "landmark-one-main": 1,
+        "region": 11
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/editor.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-input-field-name": 3,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 54,
+        "label-content-name-mismatch": 2,
+        "landmark-one-main": 1,
+        "region": 28
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/gallery.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 16,
+        "landmark-one-main": 1,
+        "region": 14
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/group-picker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 18,
+        "landmark-one-main": 1,
+        "region": 24
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/progress.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 12,
+        "landmark-one-main": 1,
+        "region": 17
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/scrollbar.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 17,
+        "landmark-one-main": 1,
+        "region": 16,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/stepper.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 27,
+        "landmark-one-main": 1,
+        "region": 23
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/table.html": {
+      "problems": [
+        "http 404: /docs/components/svg-icons/icons.svg",
+        "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 32,
+        "landmark-one-main": 1,
+        "region": 46
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/timeline.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 7,
+        "heading-order": 2,
+        "landmark-one-main": 1,
+        "region": 15
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/timespan-picker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 15,
+        "landmark-one-main": 1,
+        "region": 15
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/tree.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 8,
+        "landmark-one-main": 1,
+        "region": 25
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/virtual-dropdown.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 39,
+        "landmark-one-main": 1,
+        "region": 22
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/color-picker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 16,
+        "label": 12,
+        "landmark-one-main": 1,
+        "region": 29
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/datepicker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 62,
+        "landmark-one-main": 1,
+        "region": 42,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/file-uploader.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 11,
+        "landmark-one-main": 1,
+        "region": 18
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/inputs.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 14,
+        "label": 2,
+        "landmark-one-main": 1,
+        "region": 31
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 4
+      }
+    },
+    "docs/forms/range-slider.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 22,
+        "label": 2,
+        "landmark-one-main": 1,
+        "region": 26,
+        "scrollable-region-focusable": 1,
+        "target-size": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/colors.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 25,
+        "landmark-one-main": 1,
+        "region": 16
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/customizing.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 257,
+        "landmark-one-main": 1,
+        "region": 49
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/icons.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 12,
+        "landmark-one-main": 1,
+        "region": 6459
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/layout.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 43,
+        "landmark-one-main": 1,
+        "region": 32
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/typography.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 7,
+        "landmark-one-main": 1,
+        "region": 20
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/index.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 2,
+        "landmark-one-main": 1,
+        "region": 17
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/breadcrumbs.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 11,
+        "landmark-one-main": 1,
+        "landmark-unique": 1,
+        "region": 11
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/dropdown.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 5,
+        "landmark-one-main": 1,
+        "region": 12
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/flyout-menu.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 26,
+        "landmark-one-main": 1,
+        "region": 19
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/push-menu-demo.html": {
+      "problems": [
+        "console: Theme toggle: missing DOM elements {toggleBtn: null, icon: null}"
+      ],
+      "overflowPx": 0,
+      "axeCounts": {
+        "landmark-one-main": 1,
+        "page-has-heading-one": 1,
+        "region": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/push-menu.html": {
+      "problems": [
+        "console: Theme toggle: missing DOM elements {toggleBtn: null, icon: null}"
+      ],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 23,
+        "frame-title": 1,
+        "landmark-one-main": 1,
+        "region": 20,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/sidebar-nav.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 37,
+        "landmark-one-main": 1,
+        "region": 23
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/tabs.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "aria-required-parent": 7,
+        "color-contrast": 7,
+        "landmark-one-main": 1,
+        "list": 2,
+        "region": 16
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/bottom-sheet.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 13,
+        "landmark-one-main": 1,
+        "region": 11
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/lightbox.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 34,
+        "landmark-one-main": 1,
+        "region": 26
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/modal.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 11,
+        "landmark-one-main": 1,
+        "region": 13,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/popover.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 33,
+        "landmark-one-main": 1,
+        "region": 22,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/toast.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 10,
+        "landmark-one-main": 1,
+        "region": 11
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/tooltip.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 22,
+        "landmark-one-main": 1,
+        "region": 18,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/context-menu.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 18,
+        "landmark-one-main": 1,
+        "region": 18
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/scroll.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 13,
+        "landmark-one-main": 1,
+        "region": 14
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/theme.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 14,
+        "landmark-one-main": 1,
+        "region": 15,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    }
+  },
+  "desktop-light": {
+    "docs/components/accordion.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 5,
+        "landmark-one-main": 1,
+        "region": 9
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/alerts.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 5,
+        "landmark-one-main": 1,
+        "region": 11
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/buttons.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 33,
+        "landmark-one-main": 1,
+        "region": 26,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/calendar.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "aria-required-children": 2,
+        "color-contrast": 61,
+        "label-content-name-mismatch": 7,
+        "landmark-one-main": 1,
+        "region": 24,
+        "target-size": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/carousel.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 17,
+        "landmark-one-main": 1,
+        "list": 2,
+        "region": 18,
+        "scrollable-region-focusable": 1,
+        "target-size": 7
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/charts.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 52,
+        "label-content-name-mismatch": 10,
+        "landmark-one-main": 1,
+        "region": 39,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/chat-bubbles.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 15,
+        "landmark-one-main": 1,
+        "region": 11
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/editor.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-input-field-name": 3,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 54,
+        "label-content-name-mismatch": 2,
+        "landmark-one-main": 1,
+        "region": 28
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/gallery.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 16,
+        "landmark-one-main": 1,
+        "region": 14
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/group-picker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 18,
+        "landmark-one-main": 1,
+        "region": 24
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/progress.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 12,
+        "landmark-one-main": 1,
+        "region": 17
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/scrollbar.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 17,
+        "landmark-one-main": 1,
+        "region": 16,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/stepper.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 29,
+        "landmark-one-main": 1,
+        "region": 23
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/table.html": {
+      "problems": [
+        "http 404: /docs/components/svg-icons/icons.svg",
+        "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 32,
+        "landmark-one-main": 1,
+        "region": 46
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/timeline.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 7,
+        "heading-order": 2,
+        "landmark-one-main": 1,
+        "region": 15
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/timespan-picker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 16,
+        "landmark-one-main": 1,
+        "region": 15
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/tree.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 8,
+        "landmark-one-main": 1,
+        "region": 25
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/virtual-dropdown.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 39,
+        "landmark-one-main": 1,
+        "region": 22
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/color-picker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 17,
+        "label": 12,
+        "landmark-one-main": 1,
+        "region": 29
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/datepicker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 62,
+        "landmark-one-main": 1,
+        "region": 42,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/file-uploader.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 10,
+        "landmark-one-main": 1,
+        "region": 18
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/inputs.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 15,
+        "label": 2,
+        "landmark-one-main": 1,
+        "region": 31
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 4
+      }
+    },
+    "docs/forms/range-slider.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 22,
+        "label": 2,
+        "landmark-one-main": 1,
+        "region": 26,
+        "scrollable-region-focusable": 1,
+        "target-size": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/colors.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 25,
+        "landmark-one-main": 1,
+        "region": 16
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/customizing.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 257,
+        "landmark-one-main": 1,
+        "region": 49
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/icons.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 12,
+        "landmark-one-main": 1,
+        "region": 6459
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/layout.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 54,
+        "landmark-one-main": 1,
+        "region": 32
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/typography.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 8,
+        "landmark-one-main": 1,
+        "region": 20
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/index.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 2,
+        "landmark-one-main": 1,
+        "region": 17
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/breadcrumbs.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 11,
+        "landmark-one-main": 1,
+        "landmark-unique": 1,
+        "region": 11
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/dropdown.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 5,
+        "landmark-one-main": 1,
+        "region": 12
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/flyout-menu.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 26,
+        "landmark-one-main": 1,
+        "region": 19
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/push-menu-demo.html": {
+      "problems": [
+        "console: Theme toggle: missing DOM elements {toggleBtn: null, icon: null}"
+      ],
+      "overflowPx": 0,
+      "axeCounts": {
+        "landmark-one-main": 1,
+        "page-has-heading-one": 1,
+        "region": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/push-menu.html": {
+      "problems": [
+        "console: Theme toggle: missing DOM elements {toggleBtn: null, icon: null}"
+      ],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 23,
+        "frame-title": 1,
+        "landmark-one-main": 1,
+        "region": 20,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/sidebar-nav.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 37,
+        "landmark-one-main": 1,
+        "region": 23
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/tabs.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "aria-required-parent": 7,
+        "color-contrast": 7,
+        "landmark-one-main": 1,
+        "list": 2,
+        "region": 16
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/bottom-sheet.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 13,
+        "landmark-one-main": 1,
+        "region": 11
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/lightbox.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 34,
+        "landmark-one-main": 1,
+        "region": 26
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/modal.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 11,
+        "landmark-one-main": 1,
+        "region": 13,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/popover.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 33,
+        "landmark-one-main": 1,
+        "region": 22,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/toast.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 10,
+        "landmark-one-main": 1,
+        "region": 11
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/tooltip.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 22,
+        "landmark-one-main": 1,
+        "region": 18,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/context-menu.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 18,
+        "landmark-one-main": 1,
+        "region": 18
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/scroll.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 13,
+        "landmark-one-main": 1,
+        "region": 14
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/theme.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 14,
+        "landmark-one-main": 1,
+        "region": 15,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    }
+  },
+  "mobile": {
+    "docs/components/accordion.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 4,
+        "landmark-one-main": 1,
+        "region": 9,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/alerts.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 4,
+        "landmark-one-main": 1,
+        "region": 11,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/buttons.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 32,
+        "landmark-one-main": 1,
+        "region": 26,
+        "scrollable-region-focusable": 4
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/calendar.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "aria-required-children": 1,
+        "color-contrast": 60,
+        "label-content-name-mismatch": 4,
+        "landmark-one-main": 1,
+        "region": 24,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/carousel.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 16,
+        "landmark-one-main": 1,
+        "list": 2,
+        "region": 18,
+        "scrollable-region-focusable": 2,
+        "target-size": 7
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/charts.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 51,
+        "label-content-name-mismatch": 10,
+        "landmark-one-main": 1,
+        "region": 39,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/chat-bubbles.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 14,
+        "landmark-one-main": 1,
+        "region": 11,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/editor.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-input-field-name": 3,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 50,
+        "label-content-name-mismatch": 2,
+        "landmark-one-main": 1,
+        "region": 28,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/gallery.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 15,
+        "landmark-one-main": 1,
+        "region": 14,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/group-picker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 17,
+        "landmark-one-main": 1,
+        "region": 24,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/progress.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 10,
+        "landmark-one-main": 1,
+        "region": 17,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/scrollbar.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 16,
+        "landmark-one-main": 1,
+        "region": 16,
+        "scrollable-region-focusable": 3
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/stepper.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 27,
+        "landmark-one-main": 1,
+        "region": 26,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/table.html": {
+      "problems": [
+        "http 404: /docs/components/svg-icons/icons.svg",
+        "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 30,
+        "landmark-one-main": 1,
+        "region": 46,
+        "scrollable-region-focusable": 3
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/timeline.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 5,
+        "heading-order": 2,
+        "landmark-one-main": 1,
+        "region": 15,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/timespan-picker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 15,
+        "landmark-one-main": 1,
+        "region": 15,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/tree.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 7,
+        "landmark-one-main": 1,
+        "region": 25,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/components/virtual-dropdown.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 38,
+        "landmark-one-main": 1,
+        "region": 22,
+        "scrollable-region-focusable": 3
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/color-picker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 16,
+        "label": 12,
+        "landmark-one-main": 1,
+        "region": 29,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/datepicker.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 60,
+        "landmark-one-main": 1,
+        "region": 42,
+        "scrollable-region-focusable": 3
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/file-uploader.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 9,
+        "landmark-one-main": 1,
+        "region": 18,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/forms/inputs.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 14,
+        "label": 2,
+        "landmark-one-main": 1,
+        "region": 31,
+        "scrollable-region-focusable": 5
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 4
+      }
+    },
+    "docs/forms/range-slider.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 21,
+        "label": 2,
+        "landmark-one-main": 1,
+        "region": 26,
+        "scrollable-region-focusable": 4,
+        "target-size": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/colors.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 24,
+        "landmark-one-main": 1,
+        "region": 16,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/customizing.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 252,
+        "landmark-one-main": 1,
+        "region": 49,
+        "scrollable-region-focusable": 5
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/icons.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 11,
+        "landmark-one-main": 1,
+        "region": 6459,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/layout.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 53,
+        "landmark-one-main": 1,
+        "region": 32,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/foundation/typography.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 7,
+        "landmark-one-main": 1,
+        "region": 20,
+        "scrollable-region-focusable": 3
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/index.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 2,
+        "landmark-one-main": 1,
+        "region": 17,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/breadcrumbs.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 10,
+        "landmark-one-main": 1,
+        "landmark-unique": 1,
+        "region": 11,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/dropdown.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "aria-required-children": 2,
+        "aria-required-parent": 5,
+        "color-contrast": 4,
+        "landmark-one-main": 1,
+        "listitem": 5,
+        "region": 12,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/flyout-menu.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 25,
+        "landmark-one-main": 1,
+        "region": 19,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/push-menu-demo.html": {
+      "problems": [
+        "console: Theme toggle: missing DOM elements {toggleBtn: null, icon: null}"
+      ],
+      "overflowPx": 0,
+      "axeCounts": {
+        "landmark-one-main": 1,
+        "page-has-heading-one": 1,
+        "region": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/push-menu.html": {
+      "problems": [
+        "console: Theme toggle: missing DOM elements {toggleBtn: null, icon: null}"
+      ],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 22,
+        "frame-title": 1,
+        "landmark-one-main": 1,
+        "region": 20,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/sidebar-nav.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 36,
+        "landmark-one-main": 1,
+        "region": 23,
+        "scrollable-region-focusable": 3
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/navigation/tabs.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "aria-required-parent": 7,
+        "color-contrast": 5,
+        "landmark-one-main": 1,
+        "list": 2,
+        "region": 16,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/bottom-sheet.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 12,
+        "landmark-one-main": 1,
+        "region": 11,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/lightbox.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 33,
+        "landmark-one-main": 1,
+        "region": 26,
+        "scrollable-region-focusable": 4
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/modal.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 10,
+        "landmark-one-main": 1,
+        "region": 13,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/popover.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 32,
+        "landmark-one-main": 1,
+        "region": 22,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/toast.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 9,
+        "landmark-one-main": 1,
+        "region": 11,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/overlays/tooltip.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 21,
+        "landmark-one-main": 1,
+        "region": 18,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/context-menu.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 17,
+        "landmark-one-main": 1,
+        "region": 18,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/scroll.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 12,
+        "landmark-one-main": 1,
+        "region": 14,
+        "scrollable-region-focusable": 1
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/theme.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {
+        "aria-allowed-attr": 1,
+        "aria-prohibited-attr": 1,
+        "color-contrast": 13,
+        "landmark-one-main": 1,
+        "region": 15,
+        "scrollable-region-focusable": 2
+      },
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    }
+  }
+}
