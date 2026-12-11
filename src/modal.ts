@@ -1,5 +1,8 @@
-import { sanitizeHtml, closeButtonHtml } from './utils.js';
+import { sanitizeHtml, closeButtonHtml, escapeAttr } from './utils.js';
 import { ListenerGroup } from './listeners.js';
+import { FocusTrap, getFocusable, pushDismiss } from './a11y.js';
+
+let modalCount = 0;
 
 type ModalType = 'default' | 'success' | 'error' | 'warning' | 'info';
 
@@ -13,6 +16,10 @@ interface ModalOptions {
     iconBasePath?: string;
     /** Accessible name of the close button. Default `'Close'`. */
     closeLabel?: string;
+    /** Accessible name of the dialog when it has no `header`. With a header, the header names the dialog. */
+    label?: string;
+    /** Selector of the element to focus on open. Default: the first focusable element in the content, else the close button, else the dialog. */
+    initialFocus?: string;
 }
 
 /** Overlay dialog with optional header, footer, close button, and type variants. */
@@ -24,8 +31,14 @@ class Modal {
     private readonly type: ModalType;
     private readonly iconBasePath: string;
     private readonly closeLabel: string;
+    private readonly label?: string;
+    private readonly initialFocus?: string;
+    private readonly headerId = `modal-title-${++modalCount}`;
     private template: string;
     private modalWrapper: HTMLElement | null = null;
+    private focusTrap: FocusTrap | null = null;
+    private releaseDismiss: (() => void) | null = null;
+    private previousOverflow = '';
     private listeners = new ListenerGroup();
 
     public constructor(options: ModalOptions);
@@ -39,6 +52,8 @@ class Modal {
             this.type = contentOrOptions.type ?? 'default';
             this.iconBasePath = contentOrOptions.iconBasePath ?? 'svg-icons/';
             this.closeLabel = contentOrOptions.closeLabel ?? 'Close';
+            this.label = contentOrOptions.label;
+            this.initialFocus = contentOrOptions.initialFocus;
         } else {
             this.content = contentOrOptions;
             this.header = header;
@@ -62,15 +77,19 @@ class Modal {
 
         this.modalWrapper = wrapper;
 
-        const sig = { signal: this.listeners.signal };
-
         if (this.closeable) {
-            wrapper.querySelector('.close')?.addEventListener('click', () => this.hide(), sig);
-            wrapper.querySelector('.modal-background')?.addEventListener('click', (e) => this.handleBackgroundClick(e), sig);
-            document.addEventListener('keydown', (e) => this.handleEscape(e), sig);
+            // Delegated, so the close button keeps working after updateContent() replaced it.
+            wrapper.addEventListener('click', this.handleClick, { signal: this.listeners.signal });
+            this.releaseDismiss = pushDismiss(() => this.hide());
         }
 
+        this.previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
+
+        // The trap covers the wrapper, so popups mounted next to the dialog (DatePicker) stay reachable.
+        const dialog = wrapper.querySelector<HTMLElement>('.modal');
+        this.focusTrap = new FocusTrap(wrapper, { initialFocus: dialog ? this.getInitialFocus(dialog) : null });
+        this.focusTrap.activate();
 
         requestAnimationFrame(() => {
             wrapper.classList.add('is-visible');
@@ -82,8 +101,12 @@ class Modal {
         if (!wrapper) return;
 
         this.listeners.reset();
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        this.focusTrap?.deactivate();
+        this.focusTrap = null;
 
-        document.body.style.overflow = '';
+        document.body.style.overflow = this.previousOverflow;
         wrapper.classList.remove('is-visible');
 
         setTimeout(() => {
@@ -94,20 +117,30 @@ class Modal {
         }, 300);
     }
 
-    private handleEscape(e: KeyboardEvent): void {
-        if (e.key === 'Escape') {
+    private handleClick = (e: MouseEvent): void => {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('.close') || target?.classList.contains('modal-background')) {
             this.hide();
         }
+    };
+
+    private getInitialFocus(dialog: HTMLElement): HTMLElement | null {
+        if (this.initialFocus) {
+            return dialog.querySelector<HTMLElement>(this.initialFocus);
+        }
+        // Content first (e.g. a form field); never a footer action, which may be destructive.
+        const inContent = getFocusable(dialog).find((el) => !el.closest('.close, .header, .footer'));
+        return inContent ?? dialog.querySelector<HTMLElement>('.close') ?? this.makeFocusable(dialog);
     }
 
-    private handleBackgroundClick(e: Event): void {
-        if ((e.target as HTMLElement)?.classList.contains('modal-background')) {
-            this.hide();
-        }
+    private makeFocusable(dialog: HTMLElement): HTMLElement {
+        dialog.tabIndex = -1;
+        return dialog;
     }
 
     private buildTemplate(): string {
-        const parts: string[] = [`<div class="modal modal-${this.type}">`];
+        const name = this.header !== undefined ? `aria-labelledby="${this.headerId}"` : this.label ? `aria-label="${escapeAttr(this.label)}"` : '';
+        const parts: string[] = [`<div class="modal modal-${this.type}" role="dialog" aria-modal="true" ${name}>`];
 
         if (this.closeable) {
             parts.push(closeButtonHtml(this.iconBasePath, this.closeLabel));
@@ -115,7 +148,7 @@ class Modal {
 
         if (this.header !== undefined) {
             const headerClass = `header ${this.type}-bg`;
-            parts.push(`<div class="${headerClass}">${sanitizeHtml(this.header)}</div>`);
+            parts.push(`<div class="${headerClass}" id="${this.headerId}">${sanitizeHtml(this.header)}</div>`);
         }
 
         parts.push(sanitizeHtml(this.content));

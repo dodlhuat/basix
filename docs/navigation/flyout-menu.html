@@ -140,6 +140,18 @@ flyout.destroy();`, 'js');
                     <tr><td><code>destroy()</code></td><td>Removes all event listeners.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>The panel is a modal dialog named by <code>title</code>. While closed it is <code>inert</code>, so its links are not reachable with Tab although the panel is only moved off-screen. Opening moves focus into the panel and keeps Tab inside; closing returns focus to the trigger, which reports its state with <code>aria-expanded</code>. Submenu toggles are buttons with <code>aria-expanded</code>, and collapsed submenus are inert as well.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd> on the trigger</td><td>Open the menu</td></tr>
+                    <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous link, wrapping inside the panel</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd> on a submenu toggle</td><td>Expand or collapse the submenu</td></tr>
+                    <tr><td><kbd>Escape</kbd></td><td>Close and return focus to the trigger</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

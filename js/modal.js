@@ -1,5 +1,7 @@
-import { sanitizeHtml, closeButtonHtml } from './utils.js';
+import { sanitizeHtml, closeButtonHtml, escapeAttr } from './utils.js';
 import { ListenerGroup } from './listeners.js';
+import { FocusTrap, getFocusable, pushDismiss } from './a11y.js';
+let modalCount = 0;
 class Modal {
     content;
     header;
@@ -8,8 +10,14 @@ class Modal {
     type;
     iconBasePath;
     closeLabel;
+    label;
+    initialFocus;
+    headerId = `modal-title-${++modalCount}`;
     template;
     modalWrapper = null;
+    focusTrap = null;
+    releaseDismiss = null;
+    previousOverflow = '';
     listeners = new ListenerGroup();
     constructor(contentOrOptions, header, footer, closeable = true, type = 'default') {
         if (typeof contentOrOptions === 'object') {
@@ -20,6 +28,8 @@ class Modal {
             this.type = contentOrOptions.type ?? 'default';
             this.iconBasePath = contentOrOptions.iconBasePath ?? 'svg-icons/';
             this.closeLabel = contentOrOptions.closeLabel ?? 'Close';
+            this.label = contentOrOptions.label;
+            this.initialFocus = contentOrOptions.initialFocus;
         }
         else {
             this.content = contentOrOptions;
@@ -39,13 +49,15 @@ class Modal {
         wrapper.innerHTML = this.template;
         document.body.append(wrapper);
         this.modalWrapper = wrapper;
-        const sig = { signal: this.listeners.signal };
         if (this.closeable) {
-            wrapper.querySelector('.close')?.addEventListener('click', () => this.hide(), sig);
-            wrapper.querySelector('.modal-background')?.addEventListener('click', (e) => this.handleBackgroundClick(e), sig);
-            document.addEventListener('keydown', (e) => this.handleEscape(e), sig);
+            wrapper.addEventListener('click', this.handleClick, { signal: this.listeners.signal });
+            this.releaseDismiss = pushDismiss(() => this.hide());
         }
+        this.previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
+        const dialog = wrapper.querySelector('.modal');
+        this.focusTrap = new FocusTrap(wrapper, { initialFocus: dialog ? this.getInitialFocus(dialog) : null });
+        this.focusTrap.activate();
         requestAnimationFrame(() => {
             wrapper.classList.add('is-visible');
         });
@@ -55,7 +67,11 @@ class Modal {
         if (!wrapper)
             return;
         this.listeners.reset();
-        document.body.style.overflow = '';
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        this.focusTrap?.deactivate();
+        this.focusTrap = null;
+        document.body.style.overflow = this.previousOverflow;
         wrapper.classList.remove('is-visible');
         setTimeout(() => {
             wrapper.remove();
@@ -64,24 +80,32 @@ class Modal {
             }
         }, 300);
     }
-    handleEscape(e) {
-        if (e.key === 'Escape') {
+    handleClick = (e) => {
+        const target = e.target;
+        if (target?.closest('.close') || target?.classList.contains('modal-background')) {
             this.hide();
         }
+    };
+    getInitialFocus(dialog) {
+        if (this.initialFocus) {
+            return dialog.querySelector(this.initialFocus);
+        }
+        const inContent = getFocusable(dialog).find((el) => !el.closest('.close, .header, .footer'));
+        return inContent ?? dialog.querySelector('.close') ?? this.makeFocusable(dialog);
     }
-    handleBackgroundClick(e) {
-        if (e.target?.classList.contains('modal-background')) {
-            this.hide();
-        }
+    makeFocusable(dialog) {
+        dialog.tabIndex = -1;
+        return dialog;
     }
     buildTemplate() {
-        const parts = [`<div class="modal modal-${this.type}">`];
+        const name = this.header !== undefined ? `aria-labelledby="${this.headerId}"` : this.label ? `aria-label="${escapeAttr(this.label)}"` : '';
+        const parts = [`<div class="modal modal-${this.type}" role="dialog" aria-modal="true" ${name}>`];
         if (this.closeable) {
             parts.push(closeButtonHtml(this.iconBasePath, this.closeLabel));
         }
         if (this.header !== undefined) {
             const headerClass = `header ${this.type}-bg`;
-            parts.push(`<div class="${headerClass}">${sanitizeHtml(this.header)}</div>`);
+            parts.push(`<div class="${headerClass}" id="${this.headerId}">${sanitizeHtml(this.header)}</div>`);
         }
         parts.push(sanitizeHtml(this.content));
         if (this.footer !== undefined) {

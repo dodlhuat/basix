@@ -19,9 +19,13 @@ declare class FlyoutMenu {
     private closeBtn;
     private submenuToggles;
     private menuLinks;
+    private focusTrap;
+    private releaseDismiss;
+    private previousOverflow;
     private listeners;
     constructor(options?: FlyoutMenuOptions);
     private init;
+    private setupAccessibility;
     private hydrateMenu;
     private processListItems;
     private renderHeader;
@@ -30,7 +34,6 @@ declare class FlyoutMenu {
     open(): void;
     close(): void;
     private handleSubmenu;
-    private handleKeydown;
     setDirection(direction: 'left' | 'right'): void;
     destroy(): void;
 }

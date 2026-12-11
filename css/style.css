@@ -229,6 +229,19 @@ a {
   display: none;
 }
 
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .float-right {
   float: right;
 }
@@ -2171,6 +2184,9 @@ button.button-pill {
   transform: translate(-50%, -50%) scale(0.96);
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
+.modal:focus {
+  outline: none;
+}
 .modal button.close {
   display: inline-flex;
   align-items: center;
@@ -3462,6 +3478,7 @@ nav li + li .push-menu-item {
 }
 .tooltip.visible {
   opacity: 1;
+  pointer-events: auto;
   transform: translate(0);
 }
 .tooltip::before {
@@ -5009,6 +5026,13 @@ ul.tree li {
     justify-content: space-between;
   }
 }
+.flyout-menu a:focus-visible,
+.flyout-menu button:focus-visible {
+  outline: 2px solid var(--accent-color-text);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
 .tabs-container {
   display: flex;
   flex-direction: column;
@@ -7426,9 +7450,20 @@ ul.tree li {
   background: var(--divider);
   transition: background 0.15s ease, width 0.15s ease;
 }
-.bottom-sheet-handle:hover::after, .bottom-sheet-handle:active::after {
+.bottom-sheet-handle:hover::after, .bottom-sheet-handle:active::after, .bottom-sheet-handle:focus-visible::after {
   background: var(--secondary-text);
   width: 48px;
+}
+.bottom-sheet-handle:focus-visible {
+  outline: none;
+}
+.bottom-sheet-handle:focus-visible::after {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 4px;
+}
+
+.bottom-sheet:focus {
+  outline: none;
 }
 
 .bottom-sheet-body {

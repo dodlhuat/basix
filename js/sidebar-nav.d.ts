@@ -14,6 +14,8 @@ declare class SidebarNav {
     private opts;
     private touchStartX;
     private touchStartY;
+    private focusTrap;
+    private releaseDismiss;
     private listeners;
     constructor(containerOrSelector: string | HTMLElement, options?: SidebarNavOptions);
     open(): void;
@@ -21,5 +23,7 @@ declare class SidebarNav {
     toggle(): void;
     isOpen(): boolean;
     destroy(): void;
+    private isMobile;
+    private updateInert;
 }
 export { SidebarNav, type SidebarNavOptions };

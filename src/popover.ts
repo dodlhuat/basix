@@ -2,6 +2,7 @@ import { computePosition } from './position.js';
 import type { Placement } from './position.js';
 import { sanitizeHtml } from './utils.js';
 import { ListenerGroup } from './listeners.js';
+import { FocusTrap, pushDismiss } from './a11y.js';
 
 type PopoverPlacement = Placement | 'auto';
 type PopoverAlign = 'start' | 'center' | 'end';
@@ -33,7 +34,8 @@ class Popover {
     private readonly opts: Required<PopoverOptions>;
     private popoverEl: HTMLElement | null = null;
     private hoverTimer: number | null = null;
-    private previouslyFocused: HTMLElement | null = null;
+    private focusTrap: FocusTrap | null = null;
+    private releaseDismiss: (() => void) | null = null;
     private listeners = new ListenerGroup();
     private openListeners: ListenerGroup | null = null;
 
@@ -67,28 +69,33 @@ class Popover {
         if (this.popoverEl) return;
         if (this.opts.triggerMode === 'click') Popover.closeAll();
 
-        this.previouslyFocused = document.activeElement as HTMLElement | null;
-
-        this.popoverEl = this.buildEl();
-        document.body.appendChild(this.popoverEl);
+        const popover = this.buildEl();
+        this.popoverEl = popover;
+        document.body.appendChild(popover);
         this.reposition();
+        Popover.openPopovers.add(this);
+
+        // Bound right away: Escape pressed during the opening frame must already close it.
+        if (this.opts.closeOnEscape) this.releaseDismiss = pushDismiss(() => this.close());
+
+        this.openListeners = new ListenerGroup();
+        const openSig = { signal: this.openListeners.signal };
+        if (this.opts.closeOnOutsideClick) document.addEventListener('pointerdown', (e) => this.onOutsideClick(e), { ...openSig, capture: true });
+
+        // Hover-triggered popovers (tooltips, previews) must never steal keyboard focus just because the pointer
+        // passed over the trigger; the pointer may move onto them without closing them.
+        if (this.opts.triggerMode === 'click') {
+            this.focusTrap = new FocusTrap(popover);
+            this.focusTrap.activate();
+        } else {
+            popover.addEventListener('mouseenter', () => this.cancelHoverClose(), openSig);
+            popover.addEventListener('mouseleave', () => this.onMouseLeave(), openSig);
+        }
 
         requestAnimationFrame(() => {
-            this.popoverEl?.classList.add('is-open');
-            Popover.openPopovers.add(this);
+            if (this.popoverEl !== popover) return;
+            popover.classList.add('is-open');
             this.opts.onOpen();
-
-            this.openListeners = new ListenerGroup();
-            const openSig = { signal: this.openListeners.signal };
-            if (this.opts.closeOnOutsideClick) document.addEventListener('pointerdown', (e) => this.onOutsideClick(e), { ...openSig, capture: true });
-            if (this.opts.closeOnEscape) document.addEventListener('keydown', (e) => this.onEscape(e), openSig);
-
-            // Hover-triggered popovers (tooltips, previews) must never steal
-            // keyboard focus just because the pointer passed over the trigger.
-            if (this.opts.triggerMode === 'click') {
-                this.focusInto();
-                document.addEventListener('keydown', (e) => this.onTrapTab(e), openSig);
-            }
         });
     }
 
@@ -101,16 +108,20 @@ class Popover {
 
         this.openListeners?.destroy();
         this.openListeners = null;
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        this.cancelHoverClose();
 
         this.trigger.removeAttribute('aria-expanded');
         this.trigger.removeAttribute('aria-controls');
 
+        // Returns focus to the trigger while the popover is still in the DOM and focus is inside it.
+        this.focusTrap?.deactivate();
+        this.focusTrap = null;
+
         const el = this.popoverEl;
         setTimeout(() => el.remove(), 200);
         this.popoverEl = null;
-
-        if (this.opts.triggerMode === 'click') this.previouslyFocused?.focus();
-        this.previouslyFocused = null;
     }
 
     public toggle(): void {
@@ -160,6 +171,16 @@ class Popover {
         const safeContent = sanitizeHtml(this.opts.content);
         el.innerHTML = hasStructure ? safeContent : `<div class="popover-body">${safeContent}</div>`;
 
+        // Named by its header, else by the trigger's own name.
+        const header = el.querySelector<HTMLElement>('.popover-header');
+        if (header) {
+            header.id ||= `${id}-title`;
+            el.setAttribute('aria-labelledby', header.id);
+        } else {
+            const triggerName = this.trigger.getAttribute('aria-label') ?? this.trigger.textContent?.trim();
+            if (triggerName) el.setAttribute('aria-label', triggerName);
+        }
+
         this.trigger.setAttribute('aria-expanded', 'true');
         this.trigger.setAttribute('aria-controls', id);
 
@@ -189,63 +210,25 @@ class Popover {
     }
 
     private onMouseEnter(): void {
-        if (this.hoverTimer !== null) clearTimeout(this.hoverTimer);
+        this.cancelHoverClose();
         this.open();
     }
 
     private onMouseLeave(): void {
+        this.cancelHoverClose();
         this.hoverTimer = window.setTimeout(() => this.close(), 120);
+    }
+
+    private cancelHoverClose(): void {
+        if (this.hoverTimer !== null) {
+            clearTimeout(this.hoverTimer);
+            this.hoverTimer = null;
+        }
     }
 
     private onOutsideClick(e: Event): void {
         const t = e.target as Node;
         if (!this.popoverEl?.contains(t) && !this.trigger.contains(t)) this.close();
-    }
-
-    private onEscape(e: KeyboardEvent): void {
-        if (e.key === 'Escape') this.close();
-    }
-
-    private getFocusable(): HTMLElement[] {
-        if (!this.popoverEl) return [];
-        return Array.from(
-            this.popoverEl.querySelectorAll<HTMLElement>(
-                'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
-            ),
-        );
-    }
-
-    private focusInto(): void {
-        if (!this.popoverEl) return;
-
-        const [first] = this.getFocusable();
-        if (first) {
-            first.focus();
-        } else {
-            this.popoverEl.setAttribute('tabindex', '-1');
-            this.popoverEl.focus();
-        }
-    }
-
-    private onTrapTab(e: KeyboardEvent): void {
-        if (e.key !== 'Tab') return;
-
-        const focusable = this.getFocusable();
-        if (!focusable.length) {
-            e.preventDefault();
-            return;
-        }
-
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-        }
     }
 
     private attachTrigger(): void {
@@ -255,6 +238,9 @@ class Popover {
         } else {
             this.trigger.addEventListener('mouseenter', () => this.onMouseEnter(), sig);
             this.trigger.addEventListener('mouseleave', () => this.onMouseLeave(), sig);
+            // Keyboard users get hover popovers on focus, like tooltips.
+            this.trigger.addEventListener('focus', () => this.onMouseEnter(), sig);
+            this.trigger.addEventListener('blur', () => this.onMouseLeave(), sig);
         }
     }
 }

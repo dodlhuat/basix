@@ -10,8 +10,10 @@ const DEFAULT_LABELS = {
     chooseYear: 'Choose year',
 };
 
-// Containers whose focus trap or inertness would lock the popup out if it stayed in <body>.
-const MODAL_HOST_SELECTOR = 'dialog, [aria-modal="true"], .modal-wrapper';
+// Containers whose focus trap or inertness would lock the popup out if it stayed in <body>. Overlay wrappers come
+// first: the dialog element inside them may scroll and would clip the popup.
+const OVERLAY_HOST_SELECTOR = '.modal-wrapper, .bottom-sheet-wrapper';
+const MODAL_HOST_SELECTOR = 'dialog, [aria-modal="true"]';
 
 /** Localised names and labels for the DatePicker. */
 interface DatePickerLocales {
@@ -310,7 +312,7 @@ class DatePicker {
     }
 
     private mountInHost(): void {
-        const host = this.input?.closest<HTMLElement>(MODAL_HOST_SELECTOR) ?? document.body;
+        const host = this.input?.closest<HTMLElement>(OVERLAY_HOST_SELECTOR) ?? this.input?.closest<HTMLElement>(MODAL_HOST_SELECTOR) ?? document.body;
         if (this.calendar.parentElement !== host) {
             host.appendChild(this.backdrop);
             host.appendChild(this.calendar);

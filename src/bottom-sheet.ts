@@ -1,5 +1,8 @@
-import { sanitizeHtml, closeButtonHtml } from './utils.js';
+import { sanitizeHtml, closeButtonHtml, escapeAttr } from './utils.js';
 import { ListenerGroup } from './listeners.js';
+import { FocusTrap, getFocusable, pushDismiss } from './a11y.js';
+
+let sheetCount = 0;
 
 /** Options for configuring a BottomSheet instance. */
 interface BottomSheetOptions {
@@ -12,6 +15,10 @@ interface BottomSheetOptions {
     iconBasePath?: string;
     /** Accessible name of the close button. Default `'Close'`. */
     closeLabel?: string;
+    /** Accessible name of the sheet when it has no `header`. With a header, the header names the sheet. */
+    label?: string;
+    /** Accessible name of the drag handle, which toggles full height from the keyboard. Default `'Full height'`. */
+    handleLabel?: string;
 }
 
 /** Slide-up sheet that attaches to the bottom of the viewport. */
@@ -24,10 +31,17 @@ class BottomSheet {
     private readonly onClose?: () => void;
     private readonly iconBasePath: string;
     private readonly closeLabel: string;
+    private readonly label?: string;
+    private readonly handleLabel: string;
+    private readonly titleId = `bottom-sheet-title-${++sheetCount}`;
 
     private wrapper: HTMLElement | null = null;
     private sheet: HTMLElement | null = null;
     private listeners: ListenerGroup | null = null;
+    private focusTrap: FocusTrap | null = null;
+    private releaseDismiss: (() => void) | null = null;
+    private previousOverflow = '';
+    private snapBeforeFull: 'auto' | 'half' | 'full' = 'auto';
 
     private dragStartY = 0;
     private currentDragY = 0;
@@ -43,6 +57,8 @@ class BottomSheet {
         this.onClose = options.onClose;
         this.iconBasePath = options.iconBasePath ?? 'svg-icons/';
         this.closeLabel = options.closeLabel ?? 'Close';
+        this.label = options.label;
+        this.handleLabel = options.handleLabel ?? 'Full height';
     }
 
     public show(): void {
@@ -60,18 +76,14 @@ class BottomSheet {
 
         if (this.closeable) {
             wrapper.querySelector('.bottom-sheet-backdrop')?.addEventListener('click', () => this.hide(), sig);
-            document.addEventListener(
-                'keydown',
-                (e: KeyboardEvent) => {
-                    if (e.key === 'Escape') this.hide();
-                },
-                sig,
-            );
             wrapper.querySelector('.close')?.addEventListener('click', () => this.hide(), sig);
+            this.releaseDismiss = pushDismiss(() => this.hide());
         }
 
         const handle = wrapper.querySelector<HTMLElement>('.bottom-sheet-handle');
         if (handle) {
+            handle.addEventListener('click', () => this.toggleFullHeight(), sig);
+            handle.addEventListener('keydown', (e: KeyboardEvent) => this.handleHandleKeydown(e), sig);
             handle.addEventListener('touchstart', (e: TouchEvent) => this.handleTouchStart(e), { ...sig, passive: true });
             handle.addEventListener('touchmove', (e: TouchEvent) => this.handleTouchMove(e), { ...sig, passive: false });
             handle.addEventListener('touchend', () => this.handleTouchEnd(), sig);
@@ -83,7 +95,11 @@ class BottomSheet {
             body.addEventListener('scroll', () => this.updateScrollMask(body!), sig);
         }
 
+        this.previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
+
+        this.focusTrap = new FocusTrap(wrapper, { initialFocus: this.sheet ? this.getInitialFocus(this.sheet) : null });
+        this.focusTrap.activate();
 
         requestAnimationFrame(() => {
             wrapper.classList.add('is-visible');
@@ -95,8 +111,12 @@ class BottomSheet {
 
         this.listeners?.destroy();
         this.listeners = null;
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        this.focusTrap?.deactivate();
+        this.focusTrap = null;
 
-        document.body.style.overflow = '';
+        document.body.style.overflow = this.previousOverflow;
         this.wrapper.classList.remove('is-visible');
 
         const wrapper = this.wrapper;
@@ -118,6 +138,32 @@ class BottomSheet {
         if (height !== 'auto') {
             this.sheet.classList.add(`snap-${height}`);
         }
+        this.sheet.querySelector('.bottom-sheet-handle')?.setAttribute('aria-pressed', String(height === 'full'));
+    }
+
+    private toggleFullHeight(): void {
+        if (this.snapHeight === 'full') {
+            this.snapTo(this.snapBeforeFull === 'full' ? 'auto' : this.snapBeforeFull);
+        } else {
+            this.snapBeforeFull = this.snapHeight;
+            this.snapTo('full');
+        }
+    }
+
+    private handleHandleKeydown(e: KeyboardEvent): void {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.toggleFullHeight();
+        }
+    }
+
+    private getInitialFocus(sheet: HTMLElement): HTMLElement {
+        // Content first (e.g. a form field); never a footer action, which may be destructive.
+        const inContent = getFocusable(sheet).find((el) => !!el.closest('.bottom-sheet-body'));
+        const fallback = inContent ?? sheet.querySelector<HTMLElement>('.close');
+        if (fallback) return fallback;
+        sheet.tabIndex = -1;
+        return sheet;
     }
 
     private handleTouchStart(e: TouchEvent): void {
@@ -177,16 +223,18 @@ class BottomSheet {
         const headerHtml =
             this.header !== undefined
                 ? `<div class="bottom-sheet-header has-divider">
-                <span class="title">${sanitizeHtml(this.header)}</span>
+                <span class="title" id="${this.titleId}">${sanitizeHtml(this.header)}</span>
                 ${closeButton}
                </div>`
                 : '';
 
+        const name = this.header !== undefined ? `aria-labelledby="${this.titleId}"` : this.label ? `aria-label="${escapeAttr(this.label)}"` : '';
+
         const footerHtml = this.footer !== undefined ? `<div class="bottom-sheet-footer">${sanitizeHtml(this.footer)}</div>` : '';
 
         return `
-            <div class="bottom-sheet${snapClass}">
-                <div class="bottom-sheet-handle" role="button" aria-label="Drag to dismiss"></div>
+            <div class="bottom-sheet${snapClass}" role="dialog" aria-modal="true" ${name}>
+                <div class="bottom-sheet-handle" role="button" tabindex="0" aria-label="${escapeAttr(this.handleLabel)}" aria-pressed="${this.snapHeight === 'full'}"></div>
                 ${headerHtml}
                 <div class="bottom-sheet-body">${sanitizeHtml(this.content)}</div>
                 ${footerHtml}

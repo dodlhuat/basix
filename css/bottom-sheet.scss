@@ -90,10 +90,25 @@
   }
 
   &:hover::after,
-  &:active::after {
+  &:active::after,
+  &:focus-visible::after {
     background: var(--secondary-text);
     width: 48px;
   }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 4px;
+    }
+  }
+}
+
+// Focused only as a fallback when the sheet has nothing focusable.
+.bottom-sheet:focus {
+  outline: none;
 }
 
 .bottom-sheet-body {

@@ -1,6 +1,10 @@
 import { computePosition } from './position.js';
 import { ListenerGroup } from './listeners.js';
 import { sanitizeHtml } from './utils.js';
+import { pushDismiss } from './a11y.js';
+
+// Grace period for moving the pointer from the trigger onto the tooltip (WCAG 1.4.13).
+const HIDE_DELAY = 120;
 
 /** Configuration options for a Tooltip instance. */
 interface TooltipOptions {
@@ -23,6 +27,8 @@ class Tooltip {
     private readonly options: Required<TooltipOptions>;
     private tooltipElement: HTMLDivElement | null = null;
     private showTimeout: number | null = null;
+    private hideTimeout: number | null = null;
+    private releaseDismiss: (() => void) | null = null;
     private isVisible = false;
     private listeners = new ListenerGroup();
 
@@ -69,17 +75,24 @@ class Tooltip {
     }
 
     public show(): void {
+        this.cancelHide();
         if (this.showTimeout !== null) {
             clearTimeout(this.showTimeout);
         }
+        if (this.isVisible) return;
 
         this.showTimeout = window.setTimeout(() => {
+            this.showTimeout = null;
             Tooltip.hideActive();
             this.createTooltip();
             this.position();
+            // Escape dismisses the tooltip without moving focus (WCAG 1.4.13).
+            this.releaseDismiss = pushDismiss(() => this.hide());
 
+            const tooltip = this.tooltipElement;
             requestAnimationFrame(() => {
-                this.tooltipElement?.classList.add('visible');
+                if (!tooltip || this.tooltipElement !== tooltip) return;
+                tooltip.classList.add('visible');
                 this.isVisible = true;
                 Tooltip.activeTooltip = this;
             });
@@ -87,24 +100,33 @@ class Tooltip {
     }
 
     public hide(): void {
+        this.cancelHide();
         if (this.showTimeout !== null) {
             clearTimeout(this.showTimeout);
             this.showTimeout = null;
         }
 
-        if (!this.tooltipElement) return;
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
 
-        this.tooltipElement.classList.remove('visible');
+        const tooltip = this.tooltipElement;
+        if (!tooltip) return;
+
+        tooltip.classList.remove('visible');
         this.isVisible = false;
+        this.tooltipElement = null;
+        this.restoreDescribedBy();
+        if (Tooltip.activeTooltip === this) {
+            Tooltip.activeTooltip = null;
+        }
 
-        setTimeout(() => {
-            this.tooltipElement?.remove();
-            this.tooltipElement = null;
+        setTimeout(() => tooltip.remove(), 200);
+    }
 
-            if (Tooltip.activeTooltip === this) {
-                Tooltip.activeTooltip = null;
-            }
-        }, 200);
+    public destroy(): void {
+        this.hide();
+        this.listeners.destroy();
+        this.restoreDescribedBy();
     }
 
     private static hideActive(): void {
@@ -132,12 +154,41 @@ class Tooltip {
             tooltip.classList.add(this.options.className);
         }
 
+        // Hovering the tooltip itself keeps it open, so the pointer can move onto it.
+        const sig = { signal: this.listeners.signal };
+        tooltip.addEventListener('mouseenter', () => this.cancelHide(), sig);
+        tooltip.addEventListener('mouseleave', () => this.scheduleHide(), sig);
+
         document.body.appendChild(tooltip);
         this.tooltipElement = tooltip;
 
-        const previousDescribedBy = this.trigger.getAttribute('aria-describedby');
-        this.trigger.setAttribute('aria-describedby', tooltip.id);
-        this.trigger.setAttribute('data-previous-describedby', previousDescribedBy || '');
+        // Added to an existing description rather than replacing it; restored when the tooltip hides.
+        const previousDescribedBy = this.trigger.getAttribute('aria-describedby') ?? '';
+        this.trigger.setAttribute('data-previous-describedby', previousDescribedBy);
+        this.trigger.setAttribute('aria-describedby', `${previousDescribedBy} ${tooltip.id}`.trim());
+    }
+
+    private restoreDescribedBy(): void {
+        if (!this.trigger.hasAttribute('data-previous-describedby')) return;
+        const previousDescribedBy = this.trigger.getAttribute('data-previous-describedby');
+        if (previousDescribedBy) {
+            this.trigger.setAttribute('aria-describedby', previousDescribedBy);
+        } else {
+            this.trigger.removeAttribute('aria-describedby');
+        }
+        this.trigger.removeAttribute('data-previous-describedby');
+    }
+
+    private scheduleHide(): void {
+        this.cancelHide();
+        this.hideTimeout = window.setTimeout(() => this.hide(), HIDE_DELAY);
+    }
+
+    private cancelHide(): void {
+        if (this.hideTimeout !== null) {
+            clearTimeout(this.hideTimeout);
+            this.hideTimeout = null;
+        }
     }
 
     private position(): void {
@@ -156,22 +207,9 @@ class Tooltip {
     private attachEvents(): void {
         const sig = { signal: this.listeners.signal };
         this.trigger.addEventListener('mouseenter', () => this.show(), sig);
-        this.trigger.addEventListener('mouseleave', () => this.hide(), sig);
+        this.trigger.addEventListener('mouseleave', () => this.scheduleHide(), sig);
         this.trigger.addEventListener('focus', () => this.show(), sig);
         this.trigger.addEventListener('blur', () => this.hide(), sig);
-    }
-
-    public destroy(): void {
-        this.hide();
-        this.listeners.destroy();
-
-        const previousDescribedBy = this.trigger.getAttribute('data-previous-describedby');
-        if (previousDescribedBy) {
-            this.trigger.setAttribute('aria-describedby', previousDescribedBy);
-        } else {
-            this.trigger.removeAttribute('aria-describedby');
-        }
-        this.trigger.removeAttribute('data-previous-describedby');
     }
 }
 

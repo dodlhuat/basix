@@ -121,6 +121,16 @@ tip.destroy();`, 'js');
                     <tr><td><code>Tooltip.initializeAll()</code></td><td>Initialises all <code>[data-tooltip]</code> elements on the page.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>Tooltips appear on hover and on keyboard focus. The tooltip has <code>role="tooltip"</code> and is added to the trigger's <code>aria-describedby</code> while visible (an existing description is kept). Following WCAG 1.4.13, the pointer can move from the trigger onto the tooltip without it closing, and Escape hides it without moving focus. Put tooltips on focusable elements so keyboard users can reach them, and don't put essential information only in a tooltip.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd> to the trigger</td><td>Show the tooltip</td></tr>
+                    <tr><td><kbd>Escape</kbd></td><td>Hide the tooltip; focus stays on the trigger</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

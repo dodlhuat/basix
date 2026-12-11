@@ -1,4 +1,5 @@
 import { ListenerGroup } from './listeners.js';
+import { FocusTrap, pushDismiss } from './a11y.js';
 import { escapeAttr } from './utils.js';
 
 /** A single image entry for the Lightbox gallery. */
@@ -34,6 +35,9 @@ class Lightbox {
     private captionEl: HTMLElement | null = null;
     private counterEl: HTMLElement | null = null;
     private isZoomed = false;
+    private focusTrap: FocusTrap | null = null;
+    private releaseDismiss: (() => void) | null = null;
+    private previousOverflow = '';
     private listeners = new ListenerGroup();
 
     public constructor(options: LightboxOptions) {
@@ -71,6 +75,7 @@ class Lightbox {
         if (this.closeable) {
             wrapper.querySelector('.lightbox-close')?.addEventListener('click', () => this.hide(), sig);
             wrapper.querySelector('.lightbox-background')?.addEventListener('click', (e) => this.handleBackgroundClick(e), sig);
+            this.releaseDismiss = pushDismiss(() => this.hide());
         }
 
         document.addEventListener('keydown', (e) => this.handleKeydown(e), sig);
@@ -84,13 +89,17 @@ class Lightbox {
 
         this.addTouchSupport();
 
+        this.previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         this.loadImage(this.currentIndex);
         this.updateNav();
 
+        // Created now so it remembers the opener; activated once the wrapper is visible and can take focus.
+        const trap = new FocusTrap(wrapper, { initialFocus: wrapper });
+        this.focusTrap = trap;
         requestAnimationFrame(() => {
             wrapper.classList.add('is-visible');
-            wrapper.focus();
+            if (this.focusTrap === trap) trap.activate();
         });
 
         this.onOpen?.();
@@ -101,8 +110,12 @@ class Lightbox {
         if (!wrapper) return;
 
         this.listeners.reset();
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        this.focusTrap?.deactivate();
+        this.focusTrap = null;
 
-        document.body.style.overflow = '';
+        document.body.style.overflow = this.previousOverflow;
         wrapper.classList.remove('is-visible');
 
         setTimeout(() => {
@@ -212,41 +225,12 @@ class Lightbox {
 
     private handleKeydown(e: KeyboardEvent): void {
         switch (e.key) {
-            case 'Escape':
-                if (this.closeable) this.hide();
-                break;
             case 'ArrowRight':
                 this.next();
                 break;
             case 'ArrowLeft':
                 this.prev();
                 break;
-            case 'Tab':
-                this.trapFocus(e);
-                break;
-        }
-    }
-
-    private trapFocus(e: KeyboardEvent): void {
-        if (!this.wrapper) return;
-        const focusable = Array.from(this.wrapper.querySelectorAll<HTMLElement>('button:not([hidden]), [tabindex]:not([tabindex="-1"]):not([hidden])')).filter(
-            (el) => el.offsetParent !== null,
-        );
-
-        if (focusable.length === 0) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (e.shiftKey) {
-            if (document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            }
-        } else {
-            if (document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-            }
         }
     }
 

@@ -1,5 +1,7 @@
 import { ListenerGroup } from './listeners.js';
 import { escapeHtml, sanitizeHtml } from './utils.js';
+import { FocusTrap, pushDismiss } from './a11y.js';
+let submenuCount = 0;
 class FlyoutMenu {
     options;
     menuTrigger;
@@ -8,6 +10,9 @@ class FlyoutMenu {
     closeBtn = null;
     submenuToggles = null;
     menuLinks = null;
+    focusTrap = null;
+    releaseDismiss = null;
+    previousOverflow = '';
     listeners = new ListenerGroup();
     constructor(options = {}) {
         this.options = {
@@ -42,7 +47,33 @@ class FlyoutMenu {
         this.submenuToggles = this.flyoutMenu.querySelectorAll(this.options.submenuToggleSelector);
         this.menuLinks = this.flyoutMenu.querySelectorAll('a');
         this.setDirection(this.options.direction);
+        this.setupAccessibility(this.flyoutMenu);
         this.bindEvents();
+    }
+    setupAccessibility(menu) {
+        if (!menu.hasAttribute('role'))
+            menu.setAttribute('role', 'dialog');
+        menu.setAttribute('aria-modal', 'true');
+        if (!menu.hasAttribute('aria-label') && !menu.hasAttribute('aria-labelledby')) {
+            menu.setAttribute('aria-label', this.options.title);
+        }
+        menu.inert = !menu.classList.contains('is-open');
+        if (this.menuTrigger) {
+            this.menuTrigger.setAttribute('aria-expanded', String(!menu.inert));
+            if (menu.id)
+                this.menuTrigger.setAttribute('aria-controls', menu.id);
+        }
+        this.submenuToggles?.forEach((toggle) => {
+            const submenu = toggle.nextElementSibling;
+            if (!submenu)
+                return;
+            submenu.id ||= `flyout-submenu-${++submenuCount}`;
+            toggle.setAttribute('type', 'button');
+            toggle.setAttribute('aria-controls', submenu.id);
+            const expanded = submenu.classList.contains('is-open');
+            toggle.setAttribute('aria-expanded', String(expanded));
+            submenu.inert = !expanded;
+        });
     }
     hydrateMenu() {
         if (!this.flyoutMenu)
@@ -90,7 +121,7 @@ class FlyoutMenu {
         header.className = 'flyout-header';
         header.innerHTML = `
             <span class="flyout-title">${escapeHtml(this.options.title)}</span>
-            <button class="close-menu" aria-label="Close Menu">
+            <button type="button" class="close-menu" aria-label="Close menu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -120,18 +151,33 @@ class FlyoutMenu {
         this.menuLinks?.forEach((link) => {
             link.addEventListener('click', () => this.close(), sig);
         });
-        document.addEventListener('keydown', (e) => this.handleKeydown(e), sig);
     }
     open() {
-        this.flyoutMenu?.classList.add('is-open');
+        const menu = this.flyoutMenu;
+        if (!menu || this.focusTrap)
+            return;
+        menu.classList.add('is-open');
+        menu.inert = false;
         this.flyoutOverlay?.classList.add('is-visible');
+        this.previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         this.menuTrigger?.setAttribute('aria-expanded', 'true');
+        this.focusTrap = new FocusTrap(menu);
+        this.focusTrap.activate();
+        this.releaseDismiss = pushDismiss(() => this.close());
     }
     close() {
-        this.flyoutMenu?.classList.remove('is-open');
+        const menu = this.flyoutMenu;
+        if (!menu || !this.focusTrap)
+            return;
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        this.focusTrap.deactivate();
+        this.focusTrap = null;
+        menu.classList.remove('is-open');
+        menu.inert = true;
         this.flyoutOverlay?.classList.remove('is-visible');
-        document.body.style.overflow = '';
+        document.body.style.overflow = this.previousOverflow;
         this.menuTrigger?.setAttribute('aria-expanded', 'false');
     }
     handleSubmenu(e, toggle) {
@@ -149,16 +195,18 @@ class FlyoutMenu {
                 const siblingToggle = sibling.querySelector('.submenu-toggle');
                 if (siblingSubmenu?.classList.contains('is-open')) {
                     siblingSubmenu.classList.remove('is-open');
+                    siblingSubmenu.inert = true;
                     siblingToggle?.classList.remove('active');
+                    siblingToggle?.setAttribute('aria-expanded', 'false');
                 }
             }
         });
-        toggle.classList.toggle('active');
-        submenu?.classList.toggle('is-open');
-    }
-    handleKeydown(e) {
-        if (e.key === 'Escape' && this.flyoutMenu?.classList.contains('is-open')) {
-            this.close();
+        const expanded = !toggle.classList.contains('active');
+        toggle.classList.toggle('active', expanded);
+        toggle.setAttribute('aria-expanded', String(expanded));
+        if (submenu) {
+            submenu.classList.toggle('is-open', expanded);
+            submenu.inert = !expanded;
         }
     }
     setDirection(direction) {
@@ -169,8 +217,10 @@ class FlyoutMenu {
         this.options.direction = direction;
     }
     destroy() {
+        this.close();
         this.listeners.destroy();
-        document.body.style.overflow = '';
+        if (this.flyoutMenu)
+            this.flyoutMenu.inert = false;
     }
 }
 export { FlyoutMenu };

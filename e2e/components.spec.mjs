@@ -49,17 +49,14 @@ test.describe('Modal', () => {
     });
 
     test('is exposed as a named modal dialog', async ({ page }) => {
-        known('Phase 2.2: Modal has no role="dialog", aria-modal or accessible name');
         await expect(page.getByRole('dialog', { name: 'Default Modal' })).toBeVisible();
     });
 
     test('moves focus into the dialog', async ({ page }) => {
-        known('Phase 2.2: focus stays on the trigger behind the modal');
         await expect.poll(() => activeInside(page, '.modal')).toBe(true);
     });
 
     test('keeps Tab inside the dialog', async ({ page }) => {
-        known('Phase 2.2: no focus trap, Tab reaches the page behind');
         await focusInside(page, '.modal');
         expect(await tabStaysInside(page, '.modal-wrapper')).toBe(true);
     });
@@ -70,7 +67,6 @@ test.describe('Modal', () => {
     });
 
     test('Escape closes and returns focus to the trigger', async ({ page }) => {
-        known('Phase 2.2: focus is not restored to the trigger');
         await focusInside(page, '.modal');
         await page.keyboard.press('Escape');
         await expect(page.locator('.modal-wrapper.is-visible')).toHaveCount(0);
@@ -88,12 +84,10 @@ test.describe('BottomSheet', () => {
     });
 
     test('is exposed as a named modal dialog', async ({ page }) => {
-        known('Phase 2.3: BottomSheet has no role="dialog" or name');
         await expect(page.getByRole('dialog', { name: 'Auto height' })).toBeVisible();
     });
 
     test('moves focus into the sheet', async ({ page }) => {
-        known('Phase 2.3: focus stays on the trigger');
         await expect.poll(() => activeInside(page, '.bottom-sheet')).toBe(true);
     });
 
@@ -102,13 +96,11 @@ test.describe('BottomSheet', () => {
     });
 
     test('drag handle is not an unnamed fake button', async ({ page }) => {
-        known('Phase 2.3: handle has role="button" but no keyboard action and no tab stop');
         const handle = page.locator('.bottom-sheet-handle');
         await expect(handle).toHaveJSProperty('tabIndex', 0);
     });
 
     test('Escape closes and returns focus to the trigger', async ({ page }) => {
-        known('Phase 2.3: focus is not restored to the trigger');
         await focusInside(page, '.bottom-sheet');
         await page.keyboard.press('Escape');
         await expect(page.locator('.bottom-sheet-wrapper.is-visible')).toHaveCount(0);
@@ -128,8 +120,7 @@ test.describe('Popover', () => {
         await keyboardOpen(page, '#pop-bottom');
         await expect(page.locator('.popover-body', { hasText: 'Flips to top' })).toBeVisible();
         await expect(page.locator('#pop-bottom')).toHaveAttribute('aria-expanded', 'true');
-        // Popover binds Escape one animation frame after opening; wait for it to be fully open.
-        await expect(page.locator('.is-open', { has: page.locator('.popover-body', { hasText: 'Flips to top' }) })).toHaveCount(1);
+        // Escape right after opening must work (it used to be bound one frame late).
         await page.keyboard.press('Escape');
         await expect(page.locator('.popover-body', { hasText: 'Flips to top' })).toBeHidden();
         await expect.poll(() => activeIs(page, '#pop-bottom')).toBe(true);
@@ -162,13 +153,53 @@ test.describe('Tooltip', () => {
         expect(await tip.getAttribute('id')).toBe(describedBy);
     });
 
+    test('stays open while the pointer moves onto it (WCAG 1.4.13)', async ({ page }) => {
+        const trigger = page.locator('#tip-top');
+        await trigger.hover();
+        const tip = page.getByRole('tooltip');
+        await expect(tip).toHaveClass(/visible/);
+        const box = await tip.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+        await page.waitForTimeout(300);
+        await expect(tip).toBeVisible();
+        await page.mouse.move(0, 0);
+        await expect(tip).toBeHidden();
+    });
+
     test('Escape dismisses it without moving focus (WCAG 1.4.13)', async ({ page }) => {
-        known('Phase 2.7: Tooltip ignores Escape');
         await page.locator('#tip-top').focus();
         await expect(page.getByRole('tooltip')).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(page.getByRole('tooltip')).toBeHidden();
         await expect.poll(() => activeIs(page, '#tip-top')).toBe(true);
+    });
+});
+
+// ── Accessibility helpers (docs demo) ────────────────────────────────────
+
+test.describe('a11y helpers', () => {
+    test.beforeEach(async ({ page }, testInfo) => {
+        desktopOnly(testInfo);
+        await page.goto('/docs/utilities/a11y.html');
+    });
+
+    test('FocusTrap + pushDismiss: focus moves in, Tab wraps, Escape returns focus', async ({ page }) => {
+        await keyboardOpen(page, '#demo-open');
+        await expect.poll(() => activeIs(page, '#demo-name')).toBe(true);
+        expect(await tabStaysInside(page, '#demo-panel', 5)).toBe(true);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#demo-panel')).toBeHidden();
+        await expect.poll(() => activeIs(page, '#demo-open')).toBe(true);
+    });
+
+    test('RovingFocus: one Tab stop, arrows skip disabled items', async ({ page }) => {
+        const buttons = page.locator('#demo-toolbar button');
+        await buttons.first().focus();
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('ArrowRight');
+        await expect(buttons.nth(3)).toBeFocused();
+        await expect(buttons.nth(0)).toHaveAttribute('tabindex', '-1');
+        await expect(buttons.nth(3)).toHaveAttribute('tabindex', '0');
     });
 });
 
@@ -219,7 +250,6 @@ test.describe('Lightbox', () => {
     });
 
     test('Escape closes and returns focus to the trigger', async ({ page }) => {
-        known('Phase 2.4: Lightbox moves focus in but does not restore it on close');
         await expect.poll(() => activeInside(page, '.lightbox-wrapper')).toBe(true);
         await page.keyboard.press('Escape');
         await expect(page.locator('.lightbox-wrapper.is-visible')).toHaveCount(0);
@@ -267,7 +297,6 @@ test.describe('FlyoutMenu', () => {
     });
 
     test('moves focus into the panel and back on Escape', async ({ page }) => {
-        known('Phase 2.5: focus stays on the trigger and is not managed');
         await expect.poll(() => activeInside(page, '.flyout-menu')).toBe(true);
         await page.keyboard.press('Escape');
         await expect.poll(() => activeIs(page, '#demo-flyout-trigger')).toBe(true);
@@ -460,7 +489,6 @@ test.describe('Docs sidebar (mobile)', () => {
         await expect(toggle).toBeVisible();
         await toggle.click();
         await expect(page.locator('#docs-sidebar')).toBeInViewport();
-        known('Phase 2.6: SidebarNav does not move focus into the open navigation or close on Escape');
         await expect.poll(() => activeInside(page, '#docs-sidebar')).toBe(true);
         await page.keyboard.press('Escape');
         await expect(page.locator('#docs-sidebar')).not.toBeInViewport();

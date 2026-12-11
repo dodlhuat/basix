@@ -25,6 +25,8 @@
 
   &.visible {
     opacity: 1;
+    // Hoverable (WCAG 1.4.13): the pointer can move onto a visible tooltip without it closing.
+    pointer-events: auto;
     transform: translate(0);
   }
 

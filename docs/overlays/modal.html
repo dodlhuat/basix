@@ -85,6 +85,18 @@ new Modal({
                     <tr><td><code>type</code></td><td>default | success | error | warning | info</td><td><code>'default'</code></td><td>Applies a semantic colour to the modal header.</td></tr>
                     <tr><td><code>closeable</code></td><td>boolean</td><td><code>true</code></td><td>Shows × button and enables backdrop/Escape dismissal.</td></tr>
                     <tr><td><code>closeLabel</code></td><td>string</td><td><code>'Close'</code></td><td>Accessible name of the close button.</td></tr>
+                    <tr><td><code>label</code></td><td>string</td><td>—</td><td>Accessible name of the dialog when it has no <code>header</code>.</td></tr>
+                    <tr><td><code>initialFocus</code></td><td>string</td><td>—</td><td>Selector of the element to focus on open.</td></tr>
+                </tbody>
+            </table>
+
+            <h2>Accessibility</h2>
+            <p>The modal follows the WAI-ARIA dialog (modal) pattern: <code>role="dialog"</code> with <code>aria-modal="true"</code>, named by its header (or the <code>label</code> option). On open, focus moves to the first focusable element in the content, else to the close button — never to a footer action, which may be destructive; use <code>initialFocus</code> to choose. Tab stays inside the modal, and closing returns focus to the element that opened it. With nested overlays, Escape closes only the topmost one.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous control, wrapping inside the modal</td></tr>
+                    <tr><td><kbd>Escape</kbd></td><td>Close (when <code>closeable</code>)</td></tr>
                 </tbody>
             </table>
         </main>

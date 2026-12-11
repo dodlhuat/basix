@@ -13,17 +13,22 @@ declare class Tooltip {
     private readonly options;
     private tooltipElement;
     private showTimeout;
+    private hideTimeout;
+    private releaseDismiss;
     private isVisible;
     private listeners;
     constructor(trigger: HTMLElement, content: string, options?: TooltipOptions);
     static initializeAll(): void;
     show(): void;
     hide(): void;
+    destroy(): void;
     private static hideActive;
     private createTooltip;
+    private restoreDescribedBy;
+    private scheduleHide;
+    private cancelHide;
     private position;
     private attachEvents;
-    destroy(): void;
 }
 export { Tooltip };
 export type { TooltipOptions };

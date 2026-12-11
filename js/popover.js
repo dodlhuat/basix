@@ -1,6 +1,7 @@
 import { computePosition } from './position.js';
 import { sanitizeHtml } from './utils.js';
 import { ListenerGroup } from './listeners.js';
+import { FocusTrap, pushDismiss } from './a11y.js';
 const ARROW_SIZE = 6;
 class Popover {
     static openPopovers = new Set();
@@ -9,7 +10,8 @@ class Popover {
     opts;
     popoverEl = null;
     hoverTimer = null;
-    previouslyFocused = null;
+    focusTrap = null;
+    releaseDismiss = null;
     listeners = new ListenerGroup();
     openListeners = null;
     constructor(triggerEl, options) {
@@ -40,24 +42,30 @@ class Popover {
             return;
         if (this.opts.triggerMode === 'click')
             Popover.closeAll();
-        this.previouslyFocused = document.activeElement;
-        this.popoverEl = this.buildEl();
-        document.body.appendChild(this.popoverEl);
+        const popover = this.buildEl();
+        this.popoverEl = popover;
+        document.body.appendChild(popover);
         this.reposition();
+        Popover.openPopovers.add(this);
+        if (this.opts.closeOnEscape)
+            this.releaseDismiss = pushDismiss(() => this.close());
+        this.openListeners = new ListenerGroup();
+        const openSig = { signal: this.openListeners.signal };
+        if (this.opts.closeOnOutsideClick)
+            document.addEventListener('pointerdown', (e) => this.onOutsideClick(e), { ...openSig, capture: true });
+        if (this.opts.triggerMode === 'click') {
+            this.focusTrap = new FocusTrap(popover);
+            this.focusTrap.activate();
+        }
+        else {
+            popover.addEventListener('mouseenter', () => this.cancelHoverClose(), openSig);
+            popover.addEventListener('mouseleave', () => this.onMouseLeave(), openSig);
+        }
         requestAnimationFrame(() => {
-            this.popoverEl?.classList.add('is-open');
-            Popover.openPopovers.add(this);
+            if (this.popoverEl !== popover)
+                return;
+            popover.classList.add('is-open');
             this.opts.onOpen();
-            this.openListeners = new ListenerGroup();
-            const openSig = { signal: this.openListeners.signal };
-            if (this.opts.closeOnOutsideClick)
-                document.addEventListener('pointerdown', (e) => this.onOutsideClick(e), { ...openSig, capture: true });
-            if (this.opts.closeOnEscape)
-                document.addEventListener('keydown', (e) => this.onEscape(e), openSig);
-            if (this.opts.triggerMode === 'click') {
-                this.focusInto();
-                document.addEventListener('keydown', (e) => this.onTrapTab(e), openSig);
-            }
         });
     }
     close() {
@@ -68,14 +76,16 @@ class Popover {
         this.opts.onClose();
         this.openListeners?.destroy();
         this.openListeners = null;
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        this.cancelHoverClose();
         this.trigger.removeAttribute('aria-expanded');
         this.trigger.removeAttribute('aria-controls');
+        this.focusTrap?.deactivate();
+        this.focusTrap = null;
         const el = this.popoverEl;
         setTimeout(() => el.remove(), 200);
         this.popoverEl = null;
-        if (this.opts.triggerMode === 'click')
-            this.previouslyFocused?.focus();
-        this.previouslyFocused = null;
     }
     toggle() {
         if (this.popoverEl) {
@@ -119,6 +129,16 @@ class Popover {
         const hasStructure = /class="popover-(header|body|footer|menu)/.test(this.opts.content);
         const safeContent = sanitizeHtml(this.opts.content);
         el.innerHTML = hasStructure ? safeContent : `<div class="popover-body">${safeContent}</div>`;
+        const header = el.querySelector('.popover-header');
+        if (header) {
+            header.id ||= `${id}-title`;
+            el.setAttribute('aria-labelledby', header.id);
+        }
+        else {
+            const triggerName = this.trigger.getAttribute('aria-label') ?? this.trigger.textContent?.trim();
+            if (triggerName)
+                el.setAttribute('aria-label', triggerName);
+        }
         this.trigger.setAttribute('aria-expanded', 'true');
         this.trigger.setAttribute('aria-controls', id);
         return el;
@@ -143,57 +163,23 @@ class Popover {
         this.toggle();
     }
     onMouseEnter() {
-        if (this.hoverTimer !== null)
-            clearTimeout(this.hoverTimer);
+        this.cancelHoverClose();
         this.open();
     }
     onMouseLeave() {
+        this.cancelHoverClose();
         this.hoverTimer = window.setTimeout(() => this.close(), 120);
+    }
+    cancelHoverClose() {
+        if (this.hoverTimer !== null) {
+            clearTimeout(this.hoverTimer);
+            this.hoverTimer = null;
+        }
     }
     onOutsideClick(e) {
         const t = e.target;
         if (!this.popoverEl?.contains(t) && !this.trigger.contains(t))
             this.close();
-    }
-    onEscape(e) {
-        if (e.key === 'Escape')
-            this.close();
-    }
-    getFocusable() {
-        if (!this.popoverEl)
-            return [];
-        return Array.from(this.popoverEl.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'));
-    }
-    focusInto() {
-        if (!this.popoverEl)
-            return;
-        const [first] = this.getFocusable();
-        if (first) {
-            first.focus();
-        }
-        else {
-            this.popoverEl.setAttribute('tabindex', '-1');
-            this.popoverEl.focus();
-        }
-    }
-    onTrapTab(e) {
-        if (e.key !== 'Tab')
-            return;
-        const focusable = this.getFocusable();
-        if (!focusable.length) {
-            e.preventDefault();
-            return;
-        }
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-        }
-        else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-        }
     }
     attachTrigger() {
         const sig = { signal: this.listeners.signal };
@@ -203,6 +189,8 @@ class Popover {
         else {
             this.trigger.addEventListener('mouseenter', () => this.onMouseEnter(), sig);
             this.trigger.addEventListener('mouseleave', () => this.onMouseLeave(), sig);
+            this.trigger.addEventListener('focus', () => this.onMouseEnter(), sig);
+            this.trigger.addEventListener('blur', () => this.onMouseLeave(), sig);
         }
     }
 }

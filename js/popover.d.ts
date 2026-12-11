@@ -22,7 +22,8 @@ declare class Popover {
     private readonly opts;
     private popoverEl;
     private hoverTimer;
-    private previouslyFocused;
+    private focusTrap;
+    private releaseDismiss;
     private listeners;
     private openListeners;
     constructor(triggerEl: HTMLElement | string, options: PopoverOptions);
@@ -38,11 +39,8 @@ declare class Popover {
     private onClick;
     private onMouseEnter;
     private onMouseLeave;
+    private cancelHoverClose;
     private onOutsideClick;
-    private onEscape;
-    private getFocusable;
-    private focusInto;
-    private onTrapTab;
     private attachTrigger;
 }
 export { Popover };

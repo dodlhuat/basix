@@ -39,6 +39,18 @@ Accessibility and contrast fixes (UX plan, phase 1). Most changes are visual; th
 - **`CodeViewer`** — the code area is a labelled group and becomes focusable while it scrolls horizontally, so keyboard users can scroll it. The copy button has `type="button"`.
 - **Docs** — content is in a `<main>` landmark and the top bar is a `<header>`; the theme toggle is a `<button>`; table demos have `data-label` for the mobile card layout and use the correct `badge-*` classes; demo inputs are labelled.
 
+Keyboard and focus handling for overlays (UX plan, phase 2):
+
+- **New: `a11y.js` helpers** — `FocusTrap`, `RovingFocus`, `getFocusable`, `pushDismiss` (one Escape stack: only the topmost overlay closes) and `announce` (shared live region), plus a `.visually-hidden` utility class. See "Accessibility helpers" below and the new docs page.
+- **`Modal`** — the dialog is `role="dialog"` with `aria-modal="true"`, named by the header (new `label` option without one). Focus moves in on open (first focusable element in the content, else the close button; new `initialFocus` option), Tab stays inside, and closing returns focus to the opener. `document.body` overflow is restored to its previous value instead of cleared. The close button keeps working after `updateContent()` (its listener was lost before).
+- **`BottomSheet`** — same dialog behaviour as `Modal` (new `label` option). **Breaking (markup):** the drag handle is now a focusable toggle (`tabindex="0"`, `aria-pressed`, name from the new `handleLabel`, default `'Full height'`); Enter, Space or a click toggles full height. Its old name "Drag to dismiss" is gone.
+- **`Lightbox`** — focus returns to the opener on close; the focus trap and Escape use the shared helpers.
+- **`FlyoutMenu`** — **breaking (behaviour):** the panel gets `role="dialog"`, `aria-modal` and `aria-label` (from `title`) and is `inert` while closed, so its links are no longer reachable with Tab when the menu is off-screen. Opening moves focus in, Tab stays inside, Escape or closing returns focus to the trigger (`aria-expanded`, `aria-controls`). Submenu toggles report `aria-expanded`; collapsed submenus are inert. The close button is named "Close menu". Focus rings were added inside the panel.
+- **`SidebarNav`** — below the breakpoint the closed drawer is `inert`; opening it moves focus to the active link and traps Tab, Escape closes it and returns focus to the toggle (`aria-expanded`, `aria-controls`). Desktop behaviour is unchanged.
+- **`Tooltip`** — Escape hides it without moving focus; the pointer can move onto the tooltip without it closing (WCAG 1.4.13; a visible tooltip now receives pointer events). `aria-describedby` is restored when the tooltip hides and an existing description is kept instead of replaced.
+- **`Popover`** — Escape works from the first moment (it was bound one frame late). Click popovers are named (header, else trigger name) and use the shared focus trap; hover popovers also open on keyboard focus and stay open while hovered.
+- **`DatePicker`** — inside a `Modal` or `BottomSheet` the popup is mounted in the overlay's wrapper, so the dialog's scroll container does not clip it.
+
 ### 1.7.0 → 1.8.0
 
 Backward-compatible. No code changes are needed; pickers without the new options look and behave as before for mouse users. The markup of the popup gained ARIA roles and focusable buttons (see below), so check custom CSS that targets `.datepicker-month` / `.datepicker-year` as `div`s.
@@ -531,7 +543,7 @@ Required selectors: `.navigation` (the checkbox), `.push-menu` (the `<nav>`), `.
 
 ### Flyout Menu
 
-The Flyout Menu component creates slide-in navigation menus with nested submenus. Supports left/right direction, header/footer and keyboard navigation (Escape to close).
+The Flyout Menu component creates slide-in navigation menus with nested submenus. Supports left/right direction, header/footer and keyboard use: the panel is a modal dialog named by `title`, inert while closed, takes focus on open, keeps Tab inside, and Escape closes it and returns focus to the trigger. Submenu toggles report `aria-expanded`.
 
 ``` html
 <button id="my-trigger">Open menu</button>
@@ -583,7 +595,7 @@ flyout.destroy();
 
 ### Sidebar Nav
 
-The SidebarNav component wraps an always-visible sidebar on desktop that collapses into a slide-in drawer on mobile — a backdrop, swipe-to-open/close gestures, and auto-scroll to the active nav item on init.
+The SidebarNav component wraps an always-visible sidebar on desktop that collapses into a slide-in drawer on mobile — a backdrop, swipe-to-open/close gestures, and auto-scroll to the active nav item on init. On mobile the closed drawer is inert; opening it moves focus to the active link and keeps Tab inside, and Escape closes it and returns focus to the toggle (which reports `aria-expanded`).
 
 ``` html
 <div class="sidebar-layout">
@@ -620,7 +632,7 @@ nav.destroy();
 
 ### Popover
 
-The Popover component attaches a floating content panel to any trigger element. Supports click and hover trigger modes, four placement directions, optional arrow, and stacks correctly when multiple popovers exist.
+The Popover component attaches a floating content panel to any trigger element. Supports click and hover trigger modes, four placement directions, optional arrow, and stacks correctly when multiple popovers exist. Click popovers are named dialogs (by `.popover-header`, else the trigger's name) that take focus, keep Tab inside and return focus to the trigger on close; hover popovers also open on keyboard focus and stay open while the pointer is over them. Escape closes the topmost popover.
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -674,7 +686,7 @@ The Dropdown Menu allows to create multi-level dropdown menus with nested submen
 
 ### Modal
 
-The Modal component creates dialog overlays with header, content, and footer sections. Supports type variants (success, error, warning, info) and closes on Escape key or backdrop click.
+The Modal component creates dialog overlays with header, content, and footer sections. Supports type variants (success, error, warning, info) and closes on Escape key or backdrop click. It is a `role="dialog"` with `aria-modal="true"`, named by its header (or `label`). Focus moves into the modal on open (first focusable element in the content, else the close button), Tab stays inside, and closing returns focus to the opener. With nested overlays Escape closes only the topmost one.
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -685,6 +697,8 @@ The Modal component creates dialog overlays with header, content, and footer sec
 | `type` | ModalType | `'default'` | `'default'`, `'success'`, `'error'`, `'warning'`, or `'info'` |
 | `iconBasePath` | string | `'svg-icons/'` | Base path to the SVG icon sprite, used by the close icon |
 | `closeLabel` | string | `'Close'` | Accessible name of the close button |
+| `label` | string | — | Accessible name of the dialog when it has no `header` |
+| `initialFocus` | string | — | Selector of the element to focus on open |
 
 ``` js
 const modal = new Modal({
@@ -722,7 +736,7 @@ toast.hide();
 
 ### Bottom Sheet
 
-The Bottom Sheet component slides up a panel from the bottom of the screen. On desktop it centers as a floating panel. Supports drag-to-dismiss, snap heights, header/footer slots, and an optional close button.
+The Bottom Sheet component slides up a panel from the bottom of the screen. On desktop it centers as a floating panel. Supports drag-to-dismiss, snap heights, header/footer slots, and an optional close button. It is a named `role="dialog"` with `aria-modal="true"`: focus moves in on open, Tab stays inside, Escape closes and focus returns to the opener. The drag handle is a keyboard control too (Enter/Space toggles full height).
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -734,6 +748,8 @@ The Bottom Sheet component slides up a panel from the bottom of the screen. On d
 | `onClose` | function | — | Callback fired after the dismiss animation completes |
 | `iconBasePath` | string | `'svg-icons/'` | Base path to the SVG icon sprite, used by the close icon |
 | `closeLabel` | string | `'Close'` | Accessible name of the close button |
+| `label` | string | — | Accessible name of the sheet when it has no `header` |
+| `handleLabel` | string | `'Full height'` | Accessible name of the drag handle |
 
 ``` js
 const sheet = new BottomSheet({
@@ -750,7 +766,7 @@ sheet.snapTo('full');
 
 ### Lightbox
 
-The Lightbox component opens images in a fullscreen overlay with an optional gallery mode. Supports keyboard navigation (← →, Escape), touch swipe, click-to-zoom, adjacent image preloading, focus trap, and a static `bind()` method for declarative HTML wiring.
+The Lightbox component opens images in a fullscreen overlay with an optional gallery mode. Supports keyboard navigation (← →, Escape), touch swipe, click-to-zoom, adjacent image preloading, focus trap with focus returned to the opener on close, and a static `bind()` method for declarative HTML wiring.
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -792,7 +808,7 @@ Lightbox.bind();
 
 ### Tooltip
 
-The Tooltip component shows contextual information on hover.
+The Tooltip component shows contextual information on hover and keyboard focus. While visible it is part of the trigger's `aria-describedby` (an existing description is kept); the pointer can move onto the tooltip without it closing, and Escape hides it without moving focus (WCAG 1.4.13).
 
 ``` html
 <button class="tooltip-trigger" data-tooltip="This is a simple tooltip">Hover me</button>
@@ -1726,6 +1742,28 @@ Theme.setTheme('dark');       // set explicitly and persist
 Theme.resetToSystem();        // clear saved preference, follow OS setting again
 Theme.hasSavedPreference();   // boolean — true once the user has toggled manually
 ```
+
+### Accessibility helpers
+
+`a11y.js` contains the building blocks the overlays use. Use them for custom dialogs and composite widgets.
+
+``` js
+import { FocusTrap, RovingFocus, getFocusable, pushDismiss, announce } from '@dodlhuat/basix/js/a11y.js';
+
+// Dialog-like panel: focus in, Tab wraps, Escape closes the topmost overlay, focus returns to the opener
+const trap = new FocusTrap(panel, { initialFocus: '#name' }); // initialFocus: element | selector | null (container)
+const open = () => { panel.hidden = false; trap.activate(); release = pushDismiss(close); };
+const close = () => { release(); trap.deactivate(); panel.hidden = true; };
+let release;
+
+// One Tab stop for a toolbar, tab list, listbox, menu or tree
+const roving = new RovingFocus(toolbar, { selector: 'button', orientation: 'horizontal', loop: true });
+
+announce('Changes saved');             // polite live region; announce(text, 'assertive') for errors
+getFocusable(container);               // visible, enabled, tabbable elements
+```
+
+`.visually-hidden` hides content on screen but keeps it for screen readers.
 
 ### Scroll Utility
 

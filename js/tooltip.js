@@ -1,6 +1,8 @@
 import { computePosition } from './position.js';
 import { ListenerGroup } from './listeners.js';
 import { sanitizeHtml } from './utils.js';
+import { pushDismiss } from './a11y.js';
+const HIDE_DELAY = 120;
 class Tooltip {
     static activeTooltip = null;
     static idCounter = 0;
@@ -9,6 +11,8 @@ class Tooltip {
     options;
     tooltipElement = null;
     showTimeout = null;
+    hideTimeout = null;
+    releaseDismiss = null;
     isVisible = false;
     listeners = new ListenerGroup();
     constructor(trigger, content, options = {}) {
@@ -48,36 +52,52 @@ class Tooltip {
         });
     }
     show() {
+        this.cancelHide();
         if (this.showTimeout !== null) {
             clearTimeout(this.showTimeout);
         }
+        if (this.isVisible)
+            return;
         this.showTimeout = window.setTimeout(() => {
+            this.showTimeout = null;
             Tooltip.hideActive();
             this.createTooltip();
             this.position();
+            this.releaseDismiss = pushDismiss(() => this.hide());
+            const tooltip = this.tooltipElement;
             requestAnimationFrame(() => {
-                this.tooltipElement?.classList.add('visible');
+                if (!tooltip || this.tooltipElement !== tooltip)
+                    return;
+                tooltip.classList.add('visible');
                 this.isVisible = true;
                 Tooltip.activeTooltip = this;
             });
         }, this.options.delay);
     }
     hide() {
+        this.cancelHide();
         if (this.showTimeout !== null) {
             clearTimeout(this.showTimeout);
             this.showTimeout = null;
         }
-        if (!this.tooltipElement)
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        const tooltip = this.tooltipElement;
+        if (!tooltip)
             return;
-        this.tooltipElement.classList.remove('visible');
+        tooltip.classList.remove('visible');
         this.isVisible = false;
-        setTimeout(() => {
-            this.tooltipElement?.remove();
-            this.tooltipElement = null;
-            if (Tooltip.activeTooltip === this) {
-                Tooltip.activeTooltip = null;
-            }
-        }, 200);
+        this.tooltipElement = null;
+        this.restoreDescribedBy();
+        if (Tooltip.activeTooltip === this) {
+            Tooltip.activeTooltip = null;
+        }
+        setTimeout(() => tooltip.remove(), 200);
+    }
+    destroy() {
+        this.hide();
+        this.listeners.destroy();
+        this.restoreDescribedBy();
     }
     static hideActive() {
         if (Tooltip.activeTooltip) {
@@ -101,11 +121,36 @@ class Tooltip {
         if (this.options.className) {
             tooltip.classList.add(this.options.className);
         }
+        const sig = { signal: this.listeners.signal };
+        tooltip.addEventListener('mouseenter', () => this.cancelHide(), sig);
+        tooltip.addEventListener('mouseleave', () => this.scheduleHide(), sig);
         document.body.appendChild(tooltip);
         this.tooltipElement = tooltip;
-        const previousDescribedBy = this.trigger.getAttribute('aria-describedby');
-        this.trigger.setAttribute('aria-describedby', tooltip.id);
-        this.trigger.setAttribute('data-previous-describedby', previousDescribedBy || '');
+        const previousDescribedBy = this.trigger.getAttribute('aria-describedby') ?? '';
+        this.trigger.setAttribute('data-previous-describedby', previousDescribedBy);
+        this.trigger.setAttribute('aria-describedby', `${previousDescribedBy} ${tooltip.id}`.trim());
+    }
+    restoreDescribedBy() {
+        if (!this.trigger.hasAttribute('data-previous-describedby'))
+            return;
+        const previousDescribedBy = this.trigger.getAttribute('data-previous-describedby');
+        if (previousDescribedBy) {
+            this.trigger.setAttribute('aria-describedby', previousDescribedBy);
+        }
+        else {
+            this.trigger.removeAttribute('aria-describedby');
+        }
+        this.trigger.removeAttribute('data-previous-describedby');
+    }
+    scheduleHide() {
+        this.cancelHide();
+        this.hideTimeout = window.setTimeout(() => this.hide(), HIDE_DELAY);
+    }
+    cancelHide() {
+        if (this.hideTimeout !== null) {
+            clearTimeout(this.hideTimeout);
+            this.hideTimeout = null;
+        }
     }
     position() {
         if (!this.tooltipElement)
@@ -121,21 +166,9 @@ class Tooltip {
     attachEvents() {
         const sig = { signal: this.listeners.signal };
         this.trigger.addEventListener('mouseenter', () => this.show(), sig);
-        this.trigger.addEventListener('mouseleave', () => this.hide(), sig);
+        this.trigger.addEventListener('mouseleave', () => this.scheduleHide(), sig);
         this.trigger.addEventListener('focus', () => this.show(), sig);
         this.trigger.addEventListener('blur', () => this.hide(), sig);
-    }
-    destroy() {
-        this.hide();
-        this.listeners.destroy();
-        const previousDescribedBy = this.trigger.getAttribute('data-previous-describedby');
-        if (previousDescribedBy) {
-            this.trigger.setAttribute('aria-describedby', previousDescribedBy);
-        }
-        else {
-            this.trigger.removeAttribute('aria-describedby');
-        }
-        this.trigger.removeAttribute('data-previous-describedby');
     }
 }
 export { Tooltip };

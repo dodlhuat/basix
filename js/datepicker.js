@@ -8,7 +8,8 @@ const DEFAULT_LABELS = {
     chooseMonth: 'Choose month',
     chooseYear: 'Choose year',
 };
-const MODAL_HOST_SELECTOR = 'dialog, [aria-modal="true"], .modal-wrapper';
+const OVERLAY_HOST_SELECTOR = '.modal-wrapper, .bottom-sheet-wrapper';
+const MODAL_HOST_SELECTOR = 'dialog, [aria-modal="true"]';
 class DatePicker {
     static CLOCK_OUTER_RADIUS_PERCENT = 38;
     static CLOCK_INNER_RADIUS_PERCENT = 23;
@@ -195,7 +196,7 @@ class DatePicker {
         }
     }
     mountInHost() {
-        const host = this.input?.closest(MODAL_HOST_SELECTOR) ?? document.body;
+        const host = this.input?.closest(OVERLAY_HOST_SELECTOR) ?? this.input?.closest(MODAL_HOST_SELECTOR) ?? document.body;
         if (this.calendar.parentElement !== host) {
             host.appendChild(this.backdrop);
             host.appendChild(this.calendar);

@@ -53,6 +53,11 @@
   transform: translate(-50%, -50%) scale(0.96);
   transition: opacity 0.25s ease, transform 0.25s ease;
 
+  // Focused only as a fallback when the dialog has nothing focusable; the dialog itself is not a control.
+  &:focus {
+    outline: none;
+  }
+
   button.close {
     @include close-button;
     position: absolute;

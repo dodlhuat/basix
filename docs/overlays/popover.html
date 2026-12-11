@@ -143,7 +143,7 @@ Popover.closeAll();`, 'js');
 
             <!-- Trigger modes -->
             <h2>Trigger modes</h2>
-            <p><code>triggerMode: 'click'</code> (default) toggles on click and closes other open popovers. <code>triggerMode: 'hover'</code> opens on mouseenter with a 120 ms close delay.</p>
+            <p><code>triggerMode: 'click'</code> (default) toggles on click and closes other open popovers. <code>triggerMode: 'hover'</code> opens on mouseenter and on keyboard focus, with a 120 ms close delay; the pointer can move onto the popover without closing it.</p>
             <div class="docs-demo centered">
                 <button class="button" id="pop-hover">Hover me</button>
             </div>
@@ -199,6 +199,17 @@ Popover.closeAll();`, 'js');
                     <tr><td><code>destroy()</code></td><td>Removes event listeners and closes the popover.</td></tr>
                     <tr><td><code>isOpen</code></td><td>Boolean — whether the popover is currently open.</td></tr>
                     <tr><td><code>Popover.closeAll()</code></td><td>Closes all currently open popovers.</td></tr>
+                </tbody>
+            </table>
+
+            <h2>Accessibility</h2>
+            <p>A click popover is a <code>role="dialog"</code> named by its <code>.popover-header</code> (else by the trigger's name). The trigger reports <code>aria-expanded</code> and <code>aria-controls</code>. Opening moves focus into the popover and keeps Tab inside; closing returns focus to the trigger. Hover popovers also open when the trigger gets keyboard focus, never take focus themselves, and stay open while the pointer is over them.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd> on the trigger</td><td>Open or close a click popover</td></tr>
+                    <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous control, wrapping inside the popover</td></tr>
+                    <tr><td><kbd>Escape</kbd></td><td>Close the topmost popover and return focus to its trigger</td></tr>
                 </tbody>
             </table>
         </main>

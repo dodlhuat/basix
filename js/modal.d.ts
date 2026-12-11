@@ -7,6 +7,8 @@ interface ModalOptions {
     type?: ModalType;
     iconBasePath?: string;
     closeLabel?: string;
+    label?: string;
+    initialFocus?: string;
 }
 declare class Modal {
     private content;
@@ -16,15 +18,22 @@ declare class Modal {
     private readonly type;
     private readonly iconBasePath;
     private readonly closeLabel;
+    private readonly label?;
+    private readonly initialFocus?;
+    private readonly headerId;
     private template;
     private modalWrapper;
+    private focusTrap;
+    private releaseDismiss;
+    private previousOverflow;
     private listeners;
     constructor(options: ModalOptions);
     constructor(content: string, header?: string, footer?: string, closeable?: boolean, type?: ModalType);
     show(): void;
     hide(): void;
-    private handleEscape;
-    private handleBackgroundClick;
+    private handleClick;
+    private getInitialFocus;
+    private makeFocusable;
     private buildTemplate;
     updateContent(content: string): void;
     isVisible(): boolean;

@@ -1,4 +1,5 @@
 import { ListenerGroup } from './listeners.js';
+import { FocusTrap, getFocusable, pushDismiss } from './a11y.js';
 import { escapeAttr } from './utils.js';
 class SidebarNav {
     nav;
@@ -8,6 +9,8 @@ class SidebarNav {
     opts;
     touchStartX = 0;
     touchStartY = 0;
+    focusTrap = null;
+    releaseDismiss = null;
     listeners = new ListenerGroup();
     constructor(containerOrSelector, options = {}) {
         const container = typeof containerOrSelector === 'string' ? document.querySelector(containerOrSelector) : containerOrSelector;
@@ -27,8 +30,9 @@ class SidebarNav {
         this.toggleBtn?.addEventListener('click', () => this.toggle(), sig);
         this.backdrop?.addEventListener('click', () => this.close(), sig);
         window.addEventListener('resize', () => {
-            if (window.innerWidth > this.opts.breakpoint)
+            if (!this.isMobile())
                 this.close();
+            this.updateInert();
         }, sig);
         document.addEventListener('touchstart', (e) => {
             this.touchStartX = e.touches[0].clientX;
@@ -52,16 +56,41 @@ class SidebarNav {
         this.closeBtn.className = 'sidebar-close';
         this.closeBtn.setAttribute('aria-label', 'Close navigation');
         this.closeBtn.innerHTML = `<svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(this.opts.iconBasePath)}icons.svg#close"/></svg>`;
+        this.closeBtn.setAttribute('type', 'button');
         this.closeBtn.addEventListener('click', () => this.close(), sig);
         this.nav?.append(this.closeBtn);
+        if (this.toggleBtn) {
+            this.toggleBtn.setAttribute('aria-expanded', 'false');
+            if (this.nav?.id)
+                this.toggleBtn.setAttribute('aria-controls', this.nav.id);
+        }
+        this.updateInert();
     }
     open() {
-        this.nav?.classList.add('is-open');
+        const nav = this.nav;
+        if (!nav || this.isOpen())
+            return;
+        nav.classList.add('is-open');
         this.backdrop?.classList.add('is-visible');
+        this.toggleBtn?.setAttribute('aria-expanded', 'true');
+        this.updateInert();
+        if (this.isMobile()) {
+            const active = nav.querySelector(this.opts.activeSelector);
+            const initialFocus = active && getFocusable(nav).includes(active) ? active : undefined;
+            this.focusTrap = new FocusTrap(nav, { initialFocus });
+            this.focusTrap.activate();
+            this.releaseDismiss = pushDismiss(() => this.close());
+        }
     }
     close() {
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        this.focusTrap?.deactivate();
+        this.focusTrap = null;
         this.nav?.classList.remove('is-open');
         this.backdrop?.classList.remove('is-visible');
+        this.toggleBtn?.setAttribute('aria-expanded', 'false');
+        this.updateInert();
     }
     toggle() {
         if (this.nav?.classList.contains('is-open')) {
@@ -75,8 +104,18 @@ class SidebarNav {
         return this.nav?.classList.contains('is-open') ?? false;
     }
     destroy() {
+        this.close();
         this.listeners.destroy();
         this.closeBtn?.remove();
+        if (this.nav)
+            this.nav.inert = false;
+    }
+    isMobile() {
+        return window.innerWidth <= this.opts.breakpoint;
+    }
+    updateInert() {
+        if (this.nav)
+            this.nav.inert = this.isMobile() && !this.isOpen();
     }
 }
 export { SidebarNav };

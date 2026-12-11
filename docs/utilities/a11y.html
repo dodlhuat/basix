@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0"/>
+    <title>Accessibility helpers — Basix Docs</title>
+    <link rel="stylesheet" href="../../css/style.css"/>
+    <script type="module">
+        import { DocsNav } from '../../js/docs-nav.js';
+        import { Theme } from '../../js/theme.js';
+        import { CodeViewer } from '../../js/code-viewer.js';
+        import { FocusTrap, RovingFocus, pushDismiss, announce } from '../../js/a11y.js';
+        new DocsNav();
+        Theme.init();
+
+        // ── Custom dialog demo ─────────────────────────────────────────
+        const panel = document.getElementById('demo-panel');
+        const trap = new FocusTrap(panel);
+        let release = null;
+        const closePanel = () => {
+            release?.();
+            release = null;
+            trap.deactivate();
+            panel.hidden = true;
+        };
+        document.getElementById('demo-open').addEventListener('click', () => {
+            panel.hidden = false;
+            trap.activate();
+            release = pushDismiss(closePanel);
+        });
+        document.getElementById('demo-close').addEventListener('click', closePanel);
+
+        // ── Toolbar demo ───────────────────────────────────────────────
+        new RovingFocus(document.getElementById('demo-toolbar'), { selector: 'button', orientation: 'horizontal' });
+
+        // ── Announce demo ──────────────────────────────────────────────
+        document.getElementById('demo-announce').addEventListener('click', () => announce('Changes saved'));
+
+        new CodeViewer('#code-trap', `import { FocusTrap, pushDismiss } from '@dodlhuat/basix/js/a11y.js';
+
+const trap = new FocusTrap(panel);          // options: { initialFocus, returnFocus }
+let releaseEscape = null;
+
+function open() {
+  panel.hidden = false;
+  trap.activate();                          // remembers the opener, moves focus in
+  releaseEscape = pushDismiss(close);       // Escape closes only the topmost overlay
+}
+
+function close() {
+  releaseEscape?.();
+  trap.deactivate();                        // returns focus to the opener
+  panel.hidden = true;
+}`, 'javascript');
+
+        new CodeViewer('#code-roving', `import { RovingFocus } from '@dodlhuat/basix/js/a11y.js';
+
+const roving = new RovingFocus(toolbar, {
+  selector: 'button',
+  orientation: 'horizontal', // 'horizontal' | 'vertical' | 'both'
+  loop: true,
+  onMove: (item) => {},
+});
+roving.update();   // after items changed
+roving.destroy();`, 'javascript');
+
+        new CodeViewer('#code-announce', `import { announce, getFocusable } from '@dodlhuat/basix/js/a11y.js';
+
+announce('Changes saved');            // polite
+announce('Upload failed', 'assertive');
+
+getFocusable(container);              // visible, enabled, tabbable elements in DOM order`, 'javascript');
+    </script>
+</head>
+<body class="primary-light-bg primary">
+<div class="sidebar-layout">
+    <aside class="sidebar-nav" id="docs-sidebar"></aside>
+    <div class="sidebar-backdrop" id="docs-sidebar-backdrop"></div>
+    <div class="sidebar-main">
+        <header class="docs-topbar">
+            <div class="docs-breadcrumb" id="docs-breadcrumb"></div>
+            <div class="docs-topbar-actions">
+                <button class="sidebar-toggle" id="docs-mobile-toggle" aria-label="Open navigation">
+                    <svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#menu"/></svg>
+                </button>
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
+                </button>
+            </div>
+        </header>
+        <main class="docs-content">
+            <h1>Accessibility helpers</h1>
+            <p class="docs-lead">Small building blocks the Basix overlays and widgets use for keyboard and screen-reader support. Use them for your own dialogs, panels and composite widgets so they behave like the built-in components.</p>
+            <p class="docs-import">{ FocusTrap, RovingFocus, getFocusable, pushDismiss, announce } from '/basix/js/a11y.js'</p>
+
+            <h2>Focus trap and Escape</h2>
+            <p><code>FocusTrap</code> keeps <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> inside a container, moves focus in on <code>activate()</code> and returns it to the opener on <code>deactivate()</code>. Nested traps work: only the most recently activated one reacts. <code>pushDismiss(handler)</code> registers an Escape handler; only the topmost one runs, so a date picker inside a modal closes first. It returns a function that unregisters the handler.</p>
+            <div class="docs-demo">
+                <button type="button" class="button-primary" id="demo-open">Open panel</button>
+                <div id="demo-panel" role="dialog" aria-modal="true" aria-labelledby="demo-panel-title" hidden style="margin-top:1rem;padding:1rem;border:1px solid var(--divider);border-radius:0.5rem;background:var(--background);max-width:22rem;">
+                    <p id="demo-panel-title" style="margin:0 0 0.75rem;font-weight:600;">Custom panel</p>
+                    <label for="demo-name">Name</label>
+                    <input id="demo-name" type="text"/>
+                    <div style="display:flex;gap:0.5rem;margin-top:0.75rem;">
+                        <button type="button" id="demo-close">Close</button>
+                        <button type="button" class="button-primary">Save</button>
+                    </div>
+                </div>
+            </div>
+            <div id="code-trap"></div>
+
+            <h2>Roving focus</h2>
+            <p><code>RovingFocus</code> gives a group of items a single Tab stop and moves between them with the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> — the pattern for toolbars, tab lists, listboxes, menus and trees. Disabled and hidden items are skipped.</p>
+            <div class="docs-demo">
+                <div id="demo-toolbar" role="toolbar" aria-label="Text formatting" style="display:flex;gap:0.25rem;">
+                    <button type="button">Bold</button>
+                    <button type="button">Italic</button>
+                    <button type="button" disabled>Underline</button>
+                    <button type="button">Link</button>
+                </div>
+            </div>
+            <div id="code-roving"></div>
+
+            <h2>Announcements</h2>
+            <p><code>announce(message, politeness)</code> reads a message to screen-reader users through a shared, visually hidden live region — for results of an action that has no other visible focus change. <code>getFocusable(container)</code> lists the tabbable elements inside a container.</p>
+            <div class="docs-demo">
+                <button type="button" id="demo-announce">Announce “Changes saved”</button>
+            </div>
+            <div id="code-announce"></div>
+
+            <h2>API</h2>
+            <table class="docs-props-table">
+                <thead><tr><th>Export</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code>new FocusTrap(container, { initialFocus?, returnFocus? })</code></td><td><code>activate()</code>, <code>deactivate()</code>, <code>isActive()</code>. <code>initialFocus</code>: element or selector; <code>null</code> focuses the container. Default: the first focusable element.</td></tr>
+                    <tr><td><code>new RovingFocus(container, { selector, orientation?, loop?, onMove? })</code></td><td><code>update()</code>, <code>focus(item)</code>, <code>destroy()</code>.</td></tr>
+                    <tr><td><code>pushDismiss(handler)</code></td><td>Registers an Escape handler for the topmost overlay; returns an unregister function. Escape already consumed with <code>preventDefault()</code> is ignored.</td></tr>
+                    <tr><td><code>announce(message, politeness = 'polite')</code></td><td>Speaks a message through a shared live region.</td></tr>
+                    <tr><td><code>getFocusable(container)</code></td><td>Visible, enabled, tabbable elements in DOM order.</td></tr>
+                </tbody>
+            </table>
+            <p>The <code>.visually-hidden</code> utility class hides content on screen while keeping it available to screen readers.</p>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -7,6 +7,8 @@ interface BottomSheetOptions {
     onClose?: () => void;
     iconBasePath?: string;
     closeLabel?: string;
+    label?: string;
+    handleLabel?: string;
 }
 declare class BottomSheet {
     private readonly content;
@@ -17,9 +19,16 @@ declare class BottomSheet {
     private readonly onClose?;
     private readonly iconBasePath;
     private readonly closeLabel;
+    private readonly label?;
+    private readonly handleLabel;
+    private readonly titleId;
     private wrapper;
     private sheet;
     private listeners;
+    private focusTrap;
+    private releaseDismiss;
+    private previousOverflow;
+    private snapBeforeFull;
     private dragStartY;
     private currentDragY;
     private isDragging;
@@ -28,6 +37,9 @@ declare class BottomSheet {
     show(): void;
     hide(): void;
     snapTo(height: 'auto' | 'half' | 'full'): void;
+    private toggleFullHeight;
+    private handleHandleKeydown;
+    private getInitialFocus;
     private handleTouchStart;
     private handleTouchMove;
     private handleTouchEnd;

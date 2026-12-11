@@ -304,3 +304,12 @@
     justify-content: space-between;
   }
 }
+
+// The panel is dark in both themes, so focus uses its light text tone instead of the accent. Drawn inside the
+// element: list items clip overflow for the slide-in animation.
+.flyout-menu a:focus-visible,
+.flyout-menu button:focus-visible {
+  outline: 2px solid var(--accent-color-text);
+  outline-offset: -2px;
+  border-radius: 4px;
+}

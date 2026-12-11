@@ -298,9 +298,7 @@
     "docs/navigation/flyout-menu.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "region": 4
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -391,6 +389,15 @@
       }
     },
     "docs/overlays/tooltip.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {},
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/a11y.html": {
       "problems": [],
       "overflowPx": 0,
       "axeCounts": {},
@@ -726,9 +733,7 @@
     "docs/navigation/flyout-menu.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "region": 4
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -819,6 +824,15 @@
       }
     },
     "docs/overlays/tooltip.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {},
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/a11y.html": {
       "problems": [],
       "overflowPx": 0,
       "axeCounts": {},
@@ -1157,9 +1171,7 @@
     "docs/navigation/flyout-menu.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "region": 4
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -1250,6 +1262,15 @@
       }
     },
     "docs/overlays/tooltip.html": {
+      "problems": [],
+      "overflowPx": 0,
+      "axeCounts": {},
+      "focus": {
+        "noIndicator": 0,
+        "hidden": 0
+      }
+    },
+    "docs/utilities/a11y.html": {
       "problems": [],
       "overflowPx": 0,
       "axeCounts": {},

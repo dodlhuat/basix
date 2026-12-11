@@ -26,6 +26,9 @@ declare class Lightbox {
     private captionEl;
     private counterEl;
     private isZoomed;
+    private focusTrap;
+    private releaseDismiss;
+    private previousOverflow;
     private listeners;
     constructor(options: LightboxOptions);
     show(): void;
@@ -39,7 +42,6 @@ declare class Lightbox {
     private updateNav;
     private toggleZoom;
     private handleKeydown;
-    private trapFocus;
     private handleBackgroundClick;
     private addTouchSupport;
     private buildTemplate;

@@ -126,6 +126,17 @@ nav.destroy();  // remove all listeners`, 'js');
                     <tr><td><code>.is-visible</code></td><td><code>.sidebar-backdrop</code></td><td>Added by JS when the backdrop is shown.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>On desktop the sidebar is ordinary page navigation. Below the breakpoint the closed drawer is <code>inert</code>, so its off-screen links are not Tab stops. The toggle reports <code>aria-expanded</code> and points to the nav with <code>aria-controls</code> (when the nav has an <code>id</code>). Opening the drawer moves focus to the active link (else the first focusable element) and keeps Tab inside; closing returns focus to the toggle.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd> on the toggle</td><td>Open or close the drawer</td></tr>
+                    <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous link, wrapping inside the open drawer</td></tr>
+                    <tr><td><kbd>Escape</kbd></td><td>Close the drawer and return focus to the toggle</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

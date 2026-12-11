@@ -72,6 +72,7 @@ const NAV = [
         items: [
             { label: 'Theme',            href: 'utilities/theme.html' },
             { label: 'Scroll',           href: 'utilities/scroll.html' },
+            { label: 'Accessibility',    href: 'utilities/a11y.html' },
             { label: 'Context Menu',     href: 'utilities/context-menu.html' },
         ],
     },
