@@ -24,6 +24,9 @@ class Scrollbar {
         this.content = elements.content;
         this.track = elements.track;
         this.thumb = elements.thumb;
+        if (!this.viewport.hasAttribute('tabindex')) {
+            this.viewport.tabIndex = 0;
+        }
         this.MIN_THUMB_HEIGHT = this.getMinThumbHeight();
         this.resizeObserver = new ResizeObserver(() => this.updateThumb());
         this.attachEventListeners();

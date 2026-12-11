@@ -15,6 +15,7 @@
 
         // ── JS Data Table demo ──────────────────────────────────────────
         new Table('#js-table-demo', {
+            iconBasePath: '../../svg-icons/',
             columns: [
                 { key: 'name',       label: 'Name',       sortable: true  },
                 { key: 'role',       label: 'Role',       sortable: true  },
@@ -53,14 +54,14 @@
   </thead>
   <tbody>
     <tr>
-      <td>Alice Müller</td>
-      <td>Admin</td>
-      <td><span class="badge success solid">Active</span></td>
+      <td data-label="Name">Alice Müller</td>
+      <td data-label="Role">Admin</td>
+      <td data-label="Status"><span class="badge badge-success badge-solid">Active</span></td>
     </tr>
     <tr>
-      <td>Bob Schmitt</td>
-      <td>Editor</td>
-      <td><span class="badge warning solid">Pending</span></td>
+      <td data-label="Name">Bob Schmitt</td>
+      <td data-label="Role">Editor</td>
+      <td data-label="Status"><span class="badge badge-warning badge-solid">Pending</span></td>
     </tr>
   </tbody>
 </table>`, 'html');
@@ -107,18 +108,18 @@ table.destroy();          // remove listeners and clear container`, 'js');
     <aside class="sidebar-nav" id="docs-sidebar"></aside>
     <div class="sidebar-backdrop" id="docs-sidebar-backdrop"></div>
     <div class="sidebar-main">
-        <div class="docs-topbar">
+        <header class="docs-topbar">
             <div class="docs-breadcrumb" id="docs-breadcrumb"></div>
             <div class="docs-topbar-actions">
                 <button class="sidebar-toggle" id="docs-mobile-toggle" aria-label="Open navigation">
                     <svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#menu"/></svg>
                 </button>
-                <div id="theme-toggle" class="theme-toggle flex" style="cursor:pointer;">
-                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" style="fill:currentColor;width:20px;height:20px;display:block;" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
-                </div>
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
+                </button>
             </div>
-        </div>
-        <div class="docs-content">
+        </header>
+        <main class="docs-content">
             <h1>Table</h1>
             <p class="docs-lead">Semantic HTML table for static data, and a JS <code>Table</code> class for dynamic data with sorting, filtering, and pagination built in.</p>
             <p class="docs-import">{ Table, type TableRow, type TableColumn, type TableOptions } from '/basix/js/table.js'</p>
@@ -140,28 +141,28 @@ table.destroy();          // remove listeners and clear container`, 'js');
                     </thead>
                     <tbody>
                         <tr>
-                            <td>Alice Müller</td>
-                            <td>Admin</td>
-                            <td>Jan 2024</td>
-                            <td><span class="badge success solid">Active</span></td>
+                            <td data-label="Name">Alice Müller</td>
+                            <td data-label="Role">Admin</td>
+                            <td data-label="Joined">Jan 2024</td>
+                            <td data-label="Status"><span class="badge badge-success badge-solid">Active</span></td>
                         </tr>
                         <tr>
-                            <td>Bob Schmitt</td>
-                            <td>Editor</td>
-                            <td>Mar 2024</td>
-                            <td><span class="badge warning solid">Pending</span></td>
+                            <td data-label="Name">Bob Schmitt</td>
+                            <td data-label="Role">Editor</td>
+                            <td data-label="Joined">Mar 2024</td>
+                            <td data-label="Status"><span class="badge badge-warning badge-solid">Pending</span></td>
                         </tr>
                         <tr>
-                            <td>Carol Wang</td>
-                            <td>Viewer</td>
-                            <td>Jul 2024</td>
-                            <td><span class="badge solid">Active</span></td>
+                            <td data-label="Name">Carol Wang</td>
+                            <td data-label="Role">Viewer</td>
+                            <td data-label="Joined">Jul 2024</td>
+                            <td data-label="Status"><span class="badge badge-success badge-solid">Active</span></td>
                         </tr>
                         <tr>
-                            <td>Dave Park</td>
-                            <td>Editor</td>
-                            <td>Nov 2024</td>
-                            <td><span class="badge error solid">Inactive</span></td>
+                            <td data-label="Name">Dave Park</td>
+                            <td data-label="Role">Editor</td>
+                            <td data-label="Joined">Nov 2024</td>
+                            <td data-label="Status"><span class="badge badge-error badge-solid">Inactive</span></td>
                         </tr>
                     </tbody>
                 </table>
@@ -179,10 +180,10 @@ table.destroy();          // remove listeners and clear container`, 'js');
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td>@dodlhuat/basix</td><td>2.0.0</td><td>MIT</td><td>42 kB</td></tr>
-                        <tr><td>chart.js</td><td>4.4.0</td><td>MIT</td><td>187 kB</td></tr>
-                        <tr><td>date-fns</td><td>3.6.0</td><td>MIT</td><td>71 kB</td></tr>
-                        <tr><td>zod</td><td>3.22.0</td><td>MIT</td><td>14 kB</td></tr>
+                        <tr><td data-label="Package">@dodlhuat/basix</td><td data-label="Version">2.0.0</td><td data-label="License">MIT</td><td data-label="Size">42 kB</td></tr>
+                        <tr><td data-label="Package">chart.js</td><td data-label="Version">4.4.0</td><td data-label="License">MIT</td><td data-label="Size">187 kB</td></tr>
+                        <tr><td data-label="Package">date-fns</td><td data-label="Version">3.6.0</td><td data-label="License">MIT</td><td data-label="Size">71 kB</td></tr>
+                        <tr><td data-label="Package">zod</td><td data-label="Version">3.22.0</td><td data-label="License">MIT</td><td data-label="Size">14 kB</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -198,11 +199,11 @@ table.destroy();          // remove listeners and clear container`, 'js');
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td>NODE_ENV</td><td>string</td><td>production</td></tr>
-                        <tr><td>PORT</td><td>number</td><td>3000</td></tr>
-                        <tr><td>LOG_LEVEL</td><td>string</td><td>info</td></tr>
-                        <tr><td>DB_POOL_SIZE</td><td>number</td><td>10</td></tr>
-                        <tr><td>CACHE_TTL</td><td>number</td><td>3600</td></tr>
+                        <tr><td data-label="Key">NODE_ENV</td><td data-label="Type">string</td><td data-label="Value">production</td></tr>
+                        <tr><td data-label="Key">PORT</td><td data-label="Type">number</td><td data-label="Value">3000</td></tr>
+                        <tr><td data-label="Key">LOG_LEVEL</td><td data-label="Type">string</td><td data-label="Value">info</td></tr>
+                        <tr><td data-label="Key">DB_POOL_SIZE</td><td data-label="Type">number</td><td data-label="Value">10</td></tr>
+                        <tr><td data-label="Key">CACHE_TTL</td><td data-label="Type">number</td><td data-label="Value">3600</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -218,10 +219,10 @@ table.destroy();          // remove listeners and clear container`, 'js');
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td>Page views</td><td>14 820</td><td>12 340</td></tr>
-                        <tr><td>Unique visitors</td><td>3 610</td><td>2 980</td></tr>
-                        <tr><td>Bounce rate</td><td>41 %</td><td>44 %</td></tr>
-                        <tr><td>Avg. session</td><td>2 m 18 s</td><td>1 m 54 s</td></tr>
+                        <tr><td data-label="Metric">Page views</td><td data-label="This week">14 820</td><td data-label="Last week">12 340</td></tr>
+                        <tr><td data-label="Metric">Unique visitors</td><td data-label="This week">3 610</td><td data-label="Last week">2 980</td></tr>
+                        <tr><td data-label="Metric">Bounce rate</td><td data-label="This week">41 %</td><td data-label="Last week">44 %</td></tr>
+                        <tr><td data-label="Metric">Avg. session</td><td data-label="This week">2 m 18 s</td><td data-label="Last week">1 m 54 s</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -268,6 +269,7 @@ table.destroy();          // remove listeners and clear container`, 'js');
                     <tr><td><code>data</code></td><td>TableRow[]</td><td>[]</td><td>Array of row objects. Each object's keys must match the <code>key</code> values in <code>columns</code>.</td></tr>
                     <tr><td><code>columns</code></td><td>TableColumn[]</td><td>[]</td><td>Column definitions controlling headers, sort keys, and sortability.</td></tr>
                     <tr><td><code>pageSize</code></td><td>number</td><td>10</td><td>Number of rows shown per page. The user can also change this via the page-size selector.</td></tr>
+                    <tr><td><code>iconBasePath</code></td><td>string</td><td>'svg-icons/'</td><td>Folder that holds <code>icons.svg</code>, relative to the page. Passed to the page-size <code>Select</code>.</td></tr>
                 </tbody>
             </table>
 
@@ -292,7 +294,7 @@ table.destroy();          // remove listeners and clear container`, 'js');
                     <tr><td><code>destroy()</code></td><td>Removes all event listeners and clears the container element.</td></tr>
                 </tbody>
             </table>
-        </div>
+        </main>
     </div>
 </div>
 </body>

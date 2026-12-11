@@ -42,18 +42,18 @@
     <aside class="sidebar-nav" id="docs-sidebar"></aside>
     <div class="sidebar-backdrop" id="docs-sidebar-backdrop"></div>
     <div class="sidebar-main">
-        <div class="docs-topbar">
+        <header class="docs-topbar">
             <div class="docs-breadcrumb" id="docs-breadcrumb"></div>
             <div class="docs-topbar-actions">
                 <button class="sidebar-toggle" id="docs-mobile-toggle" aria-label="Open navigation">
                     <svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#menu"/></svg>
                 </button>
-                <div id="theme-toggle" class="theme-toggle flex" aria-label="Toggle dark mode" style="cursor:pointer;">
-                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" style="fill:currentColor;width:20px;height:20px;display:block;" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
-                </div>
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
+                </button>
             </div>
-        </div>
-        <div class="docs-content">
+        </header>
+        <main class="docs-content">
             <h1>Typography</h1>
             <p class="docs-lead">Built around the Outfit variable font. Consistent heading scale, comfortable body line-height, semantic list styles, and monospace code elements — all pure CSS, no classes required.</p>
 
@@ -69,7 +69,7 @@
             <h2>Code</h2>
             <div class="docs-demo">
                 <p>Use <code>inline code</code> for short snippets.</p>
-                <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;margin:0;"><code>// Block code keeps monospace and line breaks
+                <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;margin:0;"><code tabindex="0">// Block code keeps monospace and line breaks
 const greeting = 'Hello, world!';</code></pre>
             </div>
 
@@ -118,7 +118,7 @@ const greeting = 'Hello, world!';</code></pre>
 
             <h2>Breadcrumb code</h2>
             <div id="code-breadcrumb"></div>
-        </div>
+        </main>
     </div>
 </div>
 </body>

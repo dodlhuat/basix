@@ -141,9 +141,9 @@
     margin-top: 0.125rem;
   }
 
-  .close {
-    cursor: pointer;
-    @include muted-icon-color;
+  button.close {
+    @include close-button;
+    margin-right: calc($spacing * -0.25);
   }
 }
 

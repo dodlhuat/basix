@@ -200,5 +200,9 @@ function sanitizeHtml(html: string, options: SanitizeOptions = {}): string {
     return doc.body.innerHTML;
 }
 
-export { utils, escapeHtml, escapeAttr, isSafeUrl, sanitizeHtml };
+function closeButtonHtml(iconBasePath: string, label: string): string {
+    return `<button type="button" class="close" aria-label="${escapeAttr(label)}"><svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(iconBasePath)}icons.svg#close"/></svg></button>`;
+}
+
+export { utils, escapeHtml, escapeAttr, isSafeUrl, sanitizeHtml, closeButtonHtml };
 export type { SanitizeOptions };

@@ -1,5 +1,6 @@
 @use "properties";
 @use "parameters" as *;
+@use "mixins" as *;
 
 .toast {
   display: flex;
@@ -49,22 +50,11 @@
     background: var(--error);
   }
 
-  .close {
-    cursor: pointer;
+  button.close {
+    @include close-button($size: 1.75rem);
     position: absolute;
-    top: calc($spacing * 0.75);
-    right: calc($spacing * 0.75);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: $border-radius;
-    transition: background 150ms ease;
-
-    &:hover {
-      background: var(--secondary-background);
-    }
+    top: calc($spacing * 0.6);
+    right: calc($spacing * 0.6);
   }
 
   .header {

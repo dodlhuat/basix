@@ -87,10 +87,10 @@ table {
   --error-text: #C13327;
   --error-tint: color-mix(in srgb, #D64545 12%, transparent);
   --warning: #C28A00;
-  --warning-text: #8A6D00;
+  --warning-text: #755C00;
   --warning-tint: color-mix(in srgb, #C28A00 12%, transparent);
   --success: #2E8B57;
-  --success-text: #1F7A4C;
+  --success-text: #19693F;
   --success-tint: color-mix(in srgb, #2E8B57 12%, transparent);
   --secondary-background: #E7E8EC;
   --background: #F9F9FB;
@@ -99,9 +99,11 @@ table {
   --accent-color-lighten: color-mix(in oklab, var(--accent-color) 60%, white);
   --accent-color-tint: color-mix(in srgb, var(--accent-color) 12%, transparent);
   --accent-color-text: #D8D9E0;
+  --accent-text: color-mix(in oklab, var(--accent-color) 85%, black);
   --on-accent: #FFFFFF;
-  --link-color: var(--accent-color);
+  --link-color: var(--accent-text);
   --disabled: #D8D9E0;
+  --disabled-text: #8B8D98;
   --primary-dark: #1A1B1F;
   --primary-light: #F0F1F3;
   --hover: rgba(0, 0, 0, 0.04);
@@ -127,8 +129,10 @@ table {
   --accent-color-lighten: color-mix(in srgb, var(--accent-color) 73%, black);
   --accent-color-tint: color-mix(in srgb, var(--accent-color) 12%, transparent);
   --accent-color-text: #B2B3BD;
-  --link-color: #2B8CC4;
+  --accent-text: color-mix(in oklab, var(--accent-color) 75%, white);
+  --link-color: var(--accent-text);
   --disabled: #303136;
+  --disabled-text: #6A6B73;
   --primary-dark: #0C0C0E;
   --primary-light: #1E1F23;
   --hover: rgba(255, 255, 255, 0.05);
@@ -155,8 +159,10 @@ table {
     --accent-color-lighten: color-mix(in srgb, var(--accent-color) 73%, black);
     --accent-color-tint: color-mix(in srgb, var(--accent-color) 12%, transparent);
     --accent-color-text: #B2B3BD;
-    --link-color: #2B8CC4;
+    --accent-text: color-mix(in oklab, var(--accent-color) 75%, white);
+    --link-color: var(--accent-text);
     --disabled: #303136;
+    --disabled-text: #6A6B73;
     --primary-dark: #0C0C0E;
     --primary-light: #1E1F23;
     --hover: rgba(255, 255, 255, 0.05);
@@ -541,7 +547,7 @@ code {
   font-size: 0.875em;
   background: color-mix(in srgb, var(--accent-color) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent-color) 20%, transparent);
-  color: var(--accent-color);
+  color: var(--accent-text);
   padding: 0.2em 0.45em;
   border-radius: 0.4rem;
 }
@@ -1212,6 +1218,7 @@ textarea, select, .select .dropdown, input {
   box-sizing: border-box;
   background-color: var(--background);
   min-height: 2.6rem;
+  font-family: inherit;
   font-size: 1rem;
   color: var(--primary-text);
   box-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -1220,7 +1227,7 @@ textarea, select, .select .dropdown, input {
 }
 textarea::placeholder, select::placeholder, .select .dropdown::placeholder, input::placeholder {
   color: var(--secondary-text);
-  opacity: 0.65;
+  opacity: 1;
   font-weight: 400;
 }
 textarea:hover:not(:focus):not(:disabled):not([readonly]), select:hover:not(:focus):not(:disabled):not([readonly]), .select .dropdown:hover:not(:focus):not(:disabled):not([readonly]), input:hover:not(:focus):not(:disabled):not([readonly]) {
@@ -1334,7 +1341,7 @@ select {
 }
 .select-group .dropdown-option.selected {
   background: color-mix(in srgb, var(--accent-color) 12%, transparent);
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-weight: 500;
 }
 .select-group .dropdown-option.selected::after {
@@ -1378,7 +1385,7 @@ select {
     top: 50%;
     transform: translateY(-50%);
     cursor: pointer;
-    color: var(--accent-color);
+    color: var(--accent-text);
     width: 0.9375rem;
     height: 0.9375rem;
   }
@@ -1578,7 +1585,7 @@ input.input-lg, textarea.input-lg {
   color: var(--primary-text);
 }
 .icon-toggle.is-active {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 @keyframes icon-pop-in {
@@ -1615,6 +1622,12 @@ input.input-lg, textarea.input-lg {
   height: 100%;
   width: 100%;
   overflow: auto;
+}
+.scroll-container .viewport:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
+}
+.scroll-container .viewport {
   box-sizing: border-box;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -1699,7 +1712,7 @@ button,
   gap: 0.3333333333rem;
   padding: 0.6rem 1.25rem;
   border-radius: 0.4rem;
-  background: var(--secondary-background);
+  background: color-mix(in oklab, var(--primary-text) 8%, transparent);
   color: var(--primary-text);
   border: none;
   cursor: pointer;
@@ -1712,7 +1725,7 @@ button,
 }
 button:hover:not(:disabled),
 .button:hover:not(:disabled) {
-  background: var(--divider);
+  background: color-mix(in oklab, var(--primary-text) 14%, transparent);
 }
 button:active:not(:disabled),
 .button:active:not(:disabled) {
@@ -1726,7 +1739,7 @@ button:focus-visible,
 button.active,
 .button.active {
   background: var(--accent-color-tint);
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 button:disabled,
 .button:disabled {
@@ -1828,16 +1841,16 @@ button.button-primary:active:not(:disabled) {
 
 .button-success,
 button.button-success {
-  background: var(--success);
+  background: color-mix(in oklab, var(--success) 90%, black);
   color: var(--background);
 }
 .button-success:hover:not(:disabled),
 button.button-success:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--success) 85%, black);
+  background: color-mix(in srgb, color-mix(in oklab, var(--success) 90%, black) 85%, black);
 }
 .button-success:active:not(:disabled),
 button.button-success:active:not(:disabled) {
-  background: color-mix(in srgb, var(--success) 75%, black);
+  background: color-mix(in srgb, color-mix(in oklab, var(--success) 90%, black) 75%, black);
 }
 
 .button-warning,
@@ -1853,19 +1866,28 @@ button.button-warning:hover:not(:disabled) {
 button.button-warning:active:not(:disabled) {
   background: color-mix(in srgb, var(--warning) 75%, black);
 }
+.button-warning,
+button.button-warning {
+  color: var(--primary-dark);
+}
+.button-warning.is-loading::after, .button-warning.is-success::after,
+button.button-warning.is-loading::after,
+button.button-warning.is-success::after {
+  color: var(--primary-dark);
+}
 
 .button-error,
 button.button-error {
-  background: var(--error);
+  background: color-mix(in oklab, var(--error) 90%, black);
   color: var(--background);
 }
 .button-error:hover:not(:disabled),
 button.button-error:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--error) 85%, black);
+  background: color-mix(in srgb, color-mix(in oklab, var(--error) 90%, black) 85%, black);
 }
 .button-error:active:not(:disabled),
 button.button-error:active:not(:disabled) {
-  background: color-mix(in srgb, var(--error) 75%, black);
+  background: color-mix(in srgb, color-mix(in oklab, var(--error) 90%, black) 75%, black);
 }
 
 .button-group {
@@ -1899,24 +1921,27 @@ button.button-error:active:not(:disabled) {
   border-radius: 0.4rem;
 }
 
-[data-theme=dark] button:hover:not(:disabled),
-[data-theme=dark] .button:hover:not(:disabled) {
-  background: var(--divider);
-}
 [data-theme=dark] .button-primary,
 [data-theme=dark] button.button-primary {
+  background: color-mix(in oklab, var(--accent-color) 88%, black);
   color: var(--primary-text);
 }
 [data-theme=dark] .button-primary:hover:not(:disabled),
 [data-theme=dark] button.button-primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent-color) 82%, white);
+  background: color-mix(in oklab, var(--accent-color) 80%, black);
 }
 [data-theme=dark] .button-primary:active:not(:disabled),
 [data-theme=dark] button.button-primary:active:not(:disabled) {
-  background: color-mix(in srgb, var(--accent-color) 70%, white);
+  background: color-mix(in oklab, var(--accent-color) 72%, black);
+}
+[data-theme=dark] .button-primary.is-loading::after, [data-theme=dark] .button-primary.is-success::after,
+[data-theme=dark] button.button-primary.is-loading::after,
+[data-theme=dark] button.button-primary.is-success::after {
+  color: var(--primary-text);
 }
 [data-theme=dark] .button-success,
 [data-theme=dark] button.button-success {
+  background: var(--success);
   color: var(--background);
 }
 [data-theme=dark] .button-success:hover:not(:disabled),
@@ -1934,6 +1959,7 @@ button.button-error:active:not(:disabled) {
 }
 [data-theme=dark] .button-warning,
 [data-theme=dark] button.button-warning {
+  background: var(--warning);
   color: var(--background);
 }
 [data-theme=dark] .button-warning:hover:not(:disabled),
@@ -1951,6 +1977,7 @@ button.button-error:active:not(:disabled) {
 }
 [data-theme=dark] .button-error,
 [data-theme=dark] button.button-error {
+  background: var(--error);
   color: var(--background);
 }
 [data-theme=dark] .button-error:hover:not(:disabled),
@@ -1966,13 +1993,81 @@ button.button-error:active:not(:disabled) {
 [data-theme=dark] button.button-error.is-success::after {
   color: var(--background);
 }
-[data-theme=dark] .button-primary.is-loading::after,
-[data-theme=dark] button.button-primary.is-loading::after,
-[data-theme=dark] .button-primary.is-success::after,
-[data-theme=dark] button.button-primary.is-success::after {
-  color: var(--primary-text);
-}
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .button-primary,
+  :root:not([data-theme=light]) button.button-primary {
+    background: color-mix(in oklab, var(--accent-color) 88%, black);
+    color: var(--primary-text);
+  }
+  :root:not([data-theme=light]) .button-primary:hover:not(:disabled),
+  :root:not([data-theme=light]) button.button-primary:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--accent-color) 80%, black);
+  }
+  :root:not([data-theme=light]) .button-primary:active:not(:disabled),
+  :root:not([data-theme=light]) button.button-primary:active:not(:disabled) {
+    background: color-mix(in oklab, var(--accent-color) 72%, black);
+  }
+  :root:not([data-theme=light]) .button-primary.is-loading::after, :root:not([data-theme=light]) .button-primary.is-success::after,
+  :root:not([data-theme=light]) button.button-primary.is-loading::after,
+  :root:not([data-theme=light]) button.button-primary.is-success::after {
+    color: var(--primary-text);
+  }
+  :root:not([data-theme=light]) .button-success,
+  :root:not([data-theme=light]) button.button-success {
+    background: var(--success);
+    color: var(--background);
+  }
+  :root:not([data-theme=light]) .button-success:hover:not(:disabled),
+  :root:not([data-theme=light]) button.button-success:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--success) 82%, white);
+  }
+  :root:not([data-theme=light]) .button-success:active:not(:disabled),
+  :root:not([data-theme=light]) button.button-success:active:not(:disabled) {
+    background: color-mix(in srgb, var(--success) 70%, white);
+  }
+  :root:not([data-theme=light]) .button-success.is-loading::after, :root:not([data-theme=light]) .button-success.is-success::after,
+  :root:not([data-theme=light]) button.button-success.is-loading::after,
+  :root:not([data-theme=light]) button.button-success.is-success::after {
+    color: var(--background);
+  }
+  :root:not([data-theme=light]) .button-warning,
+  :root:not([data-theme=light]) button.button-warning {
+    background: var(--warning);
+    color: var(--background);
+  }
+  :root:not([data-theme=light]) .button-warning:hover:not(:disabled),
+  :root:not([data-theme=light]) button.button-warning:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--warning) 82%, white);
+  }
+  :root:not([data-theme=light]) .button-warning:active:not(:disabled),
+  :root:not([data-theme=light]) button.button-warning:active:not(:disabled) {
+    background: color-mix(in srgb, var(--warning) 70%, white);
+  }
+  :root:not([data-theme=light]) .button-warning.is-loading::after, :root:not([data-theme=light]) .button-warning.is-success::after,
+  :root:not([data-theme=light]) button.button-warning.is-loading::after,
+  :root:not([data-theme=light]) button.button-warning.is-success::after {
+    color: var(--background);
+  }
+  :root:not([data-theme=light]) .button-error,
+  :root:not([data-theme=light]) button.button-error {
+    background: var(--error);
+    color: var(--background);
+  }
+  :root:not([data-theme=light]) .button-error:hover:not(:disabled),
+  :root:not([data-theme=light]) button.button-error:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--error) 82%, white);
+  }
+  :root:not([data-theme=light]) .button-error:active:not(:disabled),
+  :root:not([data-theme=light]) button.button-error:active:not(:disabled) {
+    background: color-mix(in srgb, var(--error) 70%, white);
+  }
+  :root:not([data-theme=light]) .button-error.is-loading::after, :root:not([data-theme=light]) .button-error.is-success::after,
+  :root:not([data-theme=light]) button.button-error.is-loading::after,
+  :root:not([data-theme=light]) button.button-error.is-success::after {
+    color: var(--background);
+  }
+}
 .button-sm,
 button.button-sm {
   padding: 0.35rem 0.75rem;
@@ -1999,6 +2094,20 @@ button.button-outline:hover:not(:disabled) {
 .button-outline:active:not(:disabled),
 button.button-outline:active:not(:disabled) {
   background: var(--secondary-background);
+}
+
+.theme-toggle,
+button.theme-toggle {
+  padding: 0.4rem;
+  background: transparent;
+  color: inherit;
+}
+.theme-toggle svg,
+button.theme-toggle svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
 }
 
 .button-icon,
@@ -2062,17 +2171,32 @@ button.button-pill {
   transform: translate(-50%, -50%) scale(0.96);
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
-.modal .close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  cursor: pointer;
-  z-index: 1;
+.modal button.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 0.4rem;
+  background: transparent;
   color: var(--secondary-text);
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 }
-.modal .close:hover {
+.modal button.close:hover:not(:disabled) {
+  background: var(--secondary-background);
   color: var(--primary-text);
+}
+.modal button.close .icon-svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.modal button.close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
 }
 .modal .header {
   margin: -1rem -1rem 1rem;
@@ -2109,15 +2233,16 @@ button.button-pill {
   border-color: color-mix(in srgb, var(--accent-color) 35%, transparent);
 }
 
-.modal-success .close,
-.modal-error .close,
-.modal-warning .close {
+.modal-success button.close,
+.modal-error button.close,
+.modal-warning button.close {
   color: color-mix(in srgb, var(--primary-dark) 80%, transparent);
 }
-.modal-success .close:hover,
-.modal-error .close:hover,
-.modal-warning .close:hover {
+.modal-success button.close:hover:not(:disabled),
+.modal-error button.close:hover:not(:disabled),
+.modal-warning button.close:hover:not(:disabled) {
   color: var(--primary-dark);
+  background: color-mix(in srgb, var(--primary-dark) 12%, transparent);
 }
 .modal-success .header,
 .modal-error .header,
@@ -2138,11 +2263,12 @@ button.button-pill {
   background: var(--warning);
 }
 
-.modal-info .close {
-  color: rgba(255, 255, 255, 0.8);
+.modal-info button.close {
+  color: rgba(255, 255, 255, 0.85);
 }
-.modal-info .close:hover {
+.modal-info button.close:hover:not(:disabled) {
   color: var(--on-accent);
+  background: rgba(255, 255, 255, 0.15);
 }
 .modal-info .header {
   background: var(--accent-color);
@@ -2600,7 +2726,7 @@ button.button-pill {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 15%, transparent);
 }
 .popover-menu .popover-menu-item.is-destructive {
-  color: var(--error);
+  color: var(--error-text);
 }
 .popover-menu .popover-menu-item.is-destructive:hover, .popover-menu .popover-menu-item.is-destructive:focus-visible {
   background: color-mix(in srgb, var(--error) 8%, transparent);
@@ -2833,21 +2959,31 @@ button.button-pill {
 .toast.error .bar {
   background: var(--error);
 }
-.toast .close {
-  cursor: pointer;
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  display: flex;
+.toast button.close {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
   border-radius: 0.4rem;
-  transition: background 150ms ease;
+  background: transparent;
+  color: var(--secondary-text);
+  transition: color 0.15s ease, background 0.15s ease;
 }
-.toast .close:hover {
+.toast button.close:hover:not(:disabled) {
   background: var(--secondary-background);
+  color: var(--primary-text);
+}
+.toast button.close .icon-svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.toast button.close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
 }
 .toast .header {
   padding-right: 1.5rem;
@@ -3663,7 +3799,7 @@ nav li + li .push-menu-item {
   letter-spacing: 0.01em;
   white-space: nowrap;
   vertical-align: middle;
-  border: 1px solid transparent;
+  border: 1px solid var(--divider);
   background: var(--secondary-background);
   color: var(--secondary-text);
 }
@@ -3693,17 +3829,17 @@ nav li + li .push-menu-item {
   border-color: transparent;
 }
 .badge-solid.badge-success {
-  background: var(--success);
+  background: color-mix(in oklab, var(--success) 90%, black);
   color: var(--on-accent);
   border-color: transparent;
 }
 .badge-solid.badge-warning {
   background: var(--warning);
-  color: var(--on-accent);
+  color: var(--primary-dark);
   border-color: transparent;
 }
 .badge-solid.badge-error {
-  background: var(--error);
+  background: color-mix(in oklab, var(--error) 90%, black);
   color: var(--on-accent);
   border-color: transparent;
 }
@@ -3758,15 +3894,32 @@ nav li + li .push-menu-item {
 }
 
 [data-theme=dark] .badge-solid.badge-success {
+  background: var(--success);
   color: var(--background);
 }
 [data-theme=dark] .badge-solid.badge-warning {
+  background: var(--warning);
   color: var(--background);
 }
 [data-theme=dark] .badge-solid.badge-error {
+  background: var(--error);
   color: var(--background);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .badge-solid.badge-success {
+    background: var(--success);
+    color: var(--background);
+  }
+  :root:not([data-theme=light]) .badge-solid.badge-warning {
+    background: var(--warning);
+    color: var(--background);
+  }
+  :root:not([data-theme=light]) .badge-solid.badge-error {
+    background: var(--error);
+    color: var(--background);
+  }
+}
 @keyframes stepper-pulse {
   0% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-color) 35%, transparent);
@@ -3857,9 +4010,7 @@ nav li + li .push-menu-item {
 .stepper-desc {
   font-size: 0.6875rem;
   color: var(--secondary-text);
-  opacity: 0.6;
   white-space: nowrap;
-  transition: opacity 0.25s ease;
 }
 
 .stepper-connector {
@@ -3888,15 +4039,12 @@ nav li + li .push-menu-item {
 .stepper-step.active .stepper-indicator {
   border-color: var(--accent-color);
   background: color-mix(in srgb, var(--accent-color) 12%, var(--background));
-  color: var(--accent-color);
+  color: var(--accent-text);
   animation: stepper-pulse 2.4s ease-out 3;
 }
 .stepper-step.active .stepper-title {
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-weight: 600;
-}
-.stepper-step.active .stepper-desc {
-  opacity: 0.8;
 }
 .stepper-step.completed .stepper-indicator {
   border-color: var(--accent-color);
@@ -3913,15 +4061,12 @@ nav li + li .push-menu-item {
 .stepper-step.error .stepper-indicator {
   border-color: var(--error);
   background: color-mix(in srgb, var(--error) 12%, var(--background));
-  color: var(--error);
+  color: var(--error-text);
   animation: none;
 }
-.stepper-step.error .stepper-title {
-  color: var(--error);
-}
+.stepper-step.error .stepper-title,
 .stepper-step.error .stepper-desc {
-  color: var(--error);
-  opacity: 0.7;
+  color: var(--error-text);
 }
 
 .stepper-vertical {
@@ -4142,7 +4287,7 @@ ul.tree li {
 }
 
 .datepicker-nav:disabled {
-  color: var(--disabled);
+  color: var(--disabled-text);
   cursor: not-allowed;
 }
 
@@ -4244,11 +4389,11 @@ ul.tree li {
 }
 
 .datepicker-day.other-month {
-  color: var(--disabled);
+  color: var(--secondary-text);
 }
 
 .datepicker-day.disabled {
-  color: var(--disabled);
+  color: var(--disabled-text);
   cursor: not-allowed;
   pointer-events: none;
 }
@@ -4280,7 +4425,7 @@ ul.tree li {
 
 .datepicker-day.today {
   font-weight: bold;
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .datepicker-day.selected.today,
@@ -4382,7 +4527,7 @@ ul.tree li {
 
 .datepicker-month.disabled,
 .datepicker-year.disabled {
-  color: var(--disabled);
+  color: var(--disabled-text);
   cursor: not-allowed;
   pointer-events: none;
 }
@@ -4396,7 +4541,7 @@ ul.tree li {
 .datepicker-month.current,
 .datepicker-year.current {
   font-weight: bold;
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .datepicker-month.selected.current,
@@ -4454,7 +4599,7 @@ ul.tree li {
   background-color: var(--accent-color-lighten);
 }
 .datepicker-clock-display-segment.active {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .datepicker-clock-display-separator {
@@ -4733,7 +4878,7 @@ ul.tree li {
 }
 
 .submenu-toggle.active {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .chevron {
@@ -4906,10 +5051,10 @@ ul.tree li {
   border-bottom: 2px solid transparent;
 }
 .tab-item:hover {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .tab-item.active {
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-weight: 600;
   border-bottom-color: var(--accent-color);
 }
@@ -5085,7 +5230,7 @@ ul.tree li {
 }
 
 .accordion-toggle:checked + .accordion-header {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .accordion-toggle:checked + .accordion-header::after {
   transform: rotate(-135deg);
@@ -5323,7 +5468,7 @@ ul.tree li {
   letter-spacing: 0.01em;
   text-align: right;
   margin-top: 4px;
-  color: var(--secondary-text);
+  color: color-mix(in oklab, var(--secondary-text) 85%, var(--primary-text));
 }
 
 [data-theme=dark] .chat-message.incoming .chat-bubble {
@@ -5482,7 +5627,7 @@ ul.tree li {
 }
 
 .code-language {
-  color: #888;
+  color: #a3a3a3;
   font-size: 0.75rem;
   text-transform: uppercase;
   font-weight: 600;
@@ -5510,6 +5655,10 @@ ul.tree li {
 .code-content {
   padding: 1rem;
   overflow-x: auto;
+}
+.code-content:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
 }
 
 .code-content pre {
@@ -5595,7 +5744,7 @@ ul.tree li {
   height: 40px;
   border-radius: 50%;
   background-color: color-mix(in srgb, var(--accent-color) 12%, var(--background));
-  color: var(--accent-color);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5603,7 +5752,7 @@ ul.tree li {
 }
 .file-uploader .primary-text {
   font-weight: 500;
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-size: 0.875rem;
 }
 .file-uploader .secondary-text {
@@ -5674,7 +5823,7 @@ ul.tree li {
   justify-content: center;
 }
 .file-uploader .remove-btn:hover {
-  color: var(--error);
+  color: var(--error-text);
   background-color: color-mix(in srgb, var(--error) 12%, var(--background));
 }
 .file-uploader .progress-container {
@@ -5930,7 +6079,7 @@ ul.tree li {
 }
 .dropdown-container .dropdown-menu li.open > .dropdown-item {
   background-color: var(--secondary-background);
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .dropdown-container .dropdown-menu li.open > .dropdown-item.has-children::after {
   transform: rotate(45deg);
@@ -5973,7 +6122,7 @@ ul.tree li {
 }
 .dropdown-container .dropdown-item:hover, .dropdown-container .dropdown-item.is-focused {
   background-color: var(--secondary-background);
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .dropdown-container .dropdown-item.has-children::after {
   content: "";
@@ -6072,7 +6221,6 @@ ul.tree li {
 }
 .custom-dropdown .trigger-text:not(.has-value) {
   color: var(--secondary-text);
-  opacity: 0.65;
 }
 .custom-dropdown .trigger-arrow {
   font-size: 0.75em;
@@ -6135,7 +6283,7 @@ ul.tree li {
 }
 .custom-dropdown .dropdown-search input::placeholder {
   color: var(--secondary-text);
-  opacity: 0.65;
+  opacity: 1;
 }
 .custom-dropdown .dropdown-search input:focus {
   border-color: var(--accent-color);
@@ -6175,7 +6323,7 @@ ul.tree li {
 }
 .custom-dropdown .dropdown-item.selected {
   background-color: color-mix(in srgb, var(--accent-color) 12%, transparent);
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-weight: 500;
 }
 .custom-dropdown .dropdown-item input[type=checkbox] {
@@ -6259,10 +6407,10 @@ ul.tree li {
   transition: color 0.15s ease;
 }
 .timespan-field:focus-within label {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .timespan-picker.is-error .timespan-field-end:focus-within .timespan-field label {
-  color: var(--error);
+  color: var(--error-text);
 }
 .timespan-field input[type=time] {
   border: none;
@@ -6292,7 +6440,7 @@ ul.tree li {
 }
 
 .timespan-picker.is-error .timespan-field-end input[type=time] {
-  color: var(--error);
+  color: var(--error-text);
 }
 
 .timespan-center {
@@ -6316,10 +6464,10 @@ ul.tree li {
   transition: color 0.2s ease, transform 0.2s ease;
 }
 .timespan-picker:focus-within .timespan-arrow {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .timespan-picker.is-error .timespan-arrow {
-  color: var(--error);
+  color: var(--error-text);
 }
 
 .timespan-duration {
@@ -6676,7 +6824,7 @@ ul.tree li {
 }
 .editor-toolbar button.active {
   background: color-mix(in srgb, var(--accent-color) 12%, transparent);
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .editor-toolbar button.active::after {
   content: "";
@@ -6754,7 +6902,7 @@ ul.tree li {
 
 .editor-toolbar button.toolbar-btn-accent {
   background: color-mix(in srgb, var(--accent-color) 10%, transparent);
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .editor-toolbar button.toolbar-btn-accent:hover {
   background: color-mix(in srgb, var(--accent-color) 20%, transparent);
@@ -6762,7 +6910,7 @@ ul.tree li {
 
 .editor-toolbar button.toolbar-btn-danger:hover {
   background: color-mix(in srgb, var(--error) 12%, transparent);
-  color: var(--error);
+  color: var(--error-text);
 }
 
 .editor-body {
@@ -6797,7 +6945,7 @@ ul.tree li {
 }
 .editable:empty::before {
   content: "Start writing…";
-  color: var(--disabled);
+  color: var(--secondary-text);
   pointer-events: none;
 }
 .editable h1 {
@@ -6840,7 +6988,7 @@ ul.tree li {
   display: block;
 }
 .editable a {
-  color: var(--accent-color);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
@@ -6889,7 +7037,7 @@ ul.tree li {
   box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--accent-color) 22%, transparent);
 }
 .editor-side textarea::placeholder {
-  color: var(--disabled);
+  color: var(--secondary-text);
 }
 
 .side-tabs {
@@ -6913,7 +7061,7 @@ ul.tree li {
   color: var(--primary-text);
 }
 .side-tab.active {
-  color: var(--accent-color);
+  color: var(--accent-text);
   border-bottom-color: var(--accent-color);
   font-weight: 600;
 }
@@ -6999,7 +7147,7 @@ ul.tree li {
   border-radius: 0.3rem;
 }
 .preview-content a {
-  color: var(--accent-color);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -7186,7 +7334,7 @@ ul.tree li {
 
 .link-popover-remove {
   background: color-mix(in srgb, var(--error) 10%, transparent);
-  color: var(--error);
+  color: var(--error-text);
   border: 1px solid color-mix(in srgb, var(--error) 30%, transparent) !important;
 }
 .link-popover-remove:hover {
@@ -7323,13 +7471,29 @@ ul.tree li {
   color: var(--secondary-text);
   margin-top: 0.125rem;
 }
-.bottom-sheet-header .close {
-  cursor: pointer;
+.bottom-sheet-header button.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 0.4rem;
+  background: transparent;
   color: var(--secondary-text);
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 }
-.bottom-sheet-header .close:hover {
+.bottom-sheet-header button.close:hover:not(:disabled) {
+  background: var(--secondary-background);
   color: var(--primary-text);
+}
+.bottom-sheet-header button.close .icon-svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.bottom-sheet-header button.close {
+  margin-right: -0.25rem;
 }
 
 .bottom-sheet-footer {
@@ -7438,27 +7602,27 @@ ul.tree li {
 }
 .context-menu-item:hover, .context-menu-item.is-focused, .context-menu-item.is-active {
   background: var(--secondary-background);
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .context-menu-item:hover .context-menu-icon, .context-menu-item.is-focused .context-menu-icon, .context-menu-item.is-active .context-menu-icon {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .context-menu-item:hover .context-menu-chevron, .context-menu-item.is-focused .context-menu-chevron, .context-menu-item.is-active .context-menu-chevron {
-  color: var(--accent-color);
+  color: var(--accent-text);
   opacity: 0.8;
 }
 .context-menu-item.is-destructive {
-  color: var(--error);
+  color: var(--error-text);
 }
 .context-menu-item.is-destructive .context-menu-icon {
-  color: var(--error);
+  color: var(--error-text);
 }
 .context-menu-item.is-destructive:hover, .context-menu-item.is-destructive.is-focused {
   background: color-mix(in srgb, var(--error) 8%, var(--background));
-  color: var(--error);
+  color: var(--error-text);
 }
 .context-menu-item.is-destructive:hover .context-menu-icon, .context-menu-item.is-destructive.is-focused .context-menu-icon {
-  color: var(--error);
+  color: var(--error-text);
 }
 .context-menu-item.is-disabled {
   opacity: 0.38;
@@ -7682,7 +7846,7 @@ ul.tree li {
   pointer-events: none;
 }
 .cal__day--outside .cal__day-num {
-  opacity: 0.25;
+  color: var(--cal-text-muted);
 }
 .cal__day--outside .cal__day-events {
   opacity: 0.25;
@@ -8301,7 +8465,7 @@ ul.tree li {
     background: transparent;
   }
   .cal__day--outside .cal__day-num {
-    opacity: 0.25;
+    color: var(--cal-text-muted);
   }
   .cal__day.has-events::after {
     display: block;
@@ -8560,7 +8724,7 @@ ul.tree li {
   background: color-mix(in srgb, var(--accent-color) 8%, transparent);
 }
 .group-picker__group.is-expanded > .group-picker__group-header .group-picker__group-label {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .group-picker__group-header {
   display: flex;
@@ -8590,7 +8754,7 @@ ul.tree li {
 }
 .group-picker__group.is-expanded .group-picker__chevron {
   transform: rotate(90deg);
-  color: var(--accent-color);
+  color: var(--accent-text);
   opacity: 1;
 }
 .group-picker__group-label {
@@ -8622,7 +8786,7 @@ ul.tree li {
 }
 .group-picker__group-action:hover:not(.button-primary):not(:disabled) {
   border-color: var(--accent-color);
-  color: var(--accent-color);
+  color: var(--accent-text);
   background: color-mix(in srgb, var(--accent-color) 8%, transparent);
   transform: none;
 }
@@ -8646,7 +8810,7 @@ ul.tree li {
   background: color-mix(in srgb, var(--accent-color) 8%, transparent);
 }
 .group-picker__group.is-leaf.is-selected > .group-picker__group-header .group-picker__group-label {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .group-picker__group.is-leaf.is-selected .group-picker__leaf-check {
   opacity: 1;
@@ -8654,7 +8818,7 @@ ul.tree li {
 }
 .group-picker__leaf-check {
   flex-shrink: 0;
-  color: var(--accent-color);
+  color: var(--accent-text);
   opacity: 0;
   transform: scale(0.3);
   transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -8686,7 +8850,7 @@ ul.tree li {
 }
 .group-picker__subgroup.is-selected {
   background: color-mix(in srgb, var(--accent-color) 12%, var(--background));
-  color: var(--accent-color);
+  color: var(--accent-text);
   outline: 1px solid color-mix(in srgb, var(--accent-color) 35%, transparent);
   font-weight: 500;
 }
@@ -9463,7 +9627,7 @@ ul.tree li {
   background: var(--secondary-background);
 }
 .docs-nav .docs-nav-item a.is-active {
-  color: var(--accent-color);
+  color: var(--accent-text);
   border-left-color: var(--accent-color);
   background: color-mix(in srgb, var(--accent-color) 8%, transparent);
   font-weight: 500;
@@ -9538,7 +9702,7 @@ ul.tree li {
   border-radius: 0.4rem;
   font-size: 0.8rem;
   font-family: ui-monospace, "Cascadia Code", "SF Mono", monospace;
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .docs-content .docs-import::before {
   content: "import";
@@ -9628,7 +9792,7 @@ ul.tree li {
   font-size: 0.78em;
   background: color-mix(in srgb, var(--accent-color) 12%, transparent);
   border-color: color-mix(in srgb, var(--accent-color) 20%, transparent);
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .docs-content .docs-props-table tr:hover td {
   background: var(--secondary-background);
@@ -9648,7 +9812,7 @@ ul.tree li {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--accent-color);
+  color: var(--accent-text);
   background: color-mix(in srgb, var(--accent-color) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent-color) 20%, transparent);
   border-radius: 2rem;

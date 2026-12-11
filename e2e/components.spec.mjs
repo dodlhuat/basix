@@ -65,7 +65,6 @@ test.describe('Modal', () => {
     });
 
     test('close control is a named, keyboard-operable button', async ({ page }) => {
-        known('Phase 1.6: the close icon is an <svg>, not a button');
         await expect(page.locator('.modal').getByRole('button', { name: /close/i }).first()).toBeVisible();
         await expect(page.locator('.modal .close')).toHaveJSProperty('tabIndex', 0);
     });
@@ -99,7 +98,6 @@ test.describe('BottomSheet', () => {
     });
 
     test('close control is a named button', async ({ page }) => {
-        known('Phase 1.6: the close icon is an <svg>, not a button');
         await expect(page.locator('.bottom-sheet').getByRole('button', { name: /close/i })).toBeVisible();
     });
 
@@ -185,13 +183,11 @@ test.describe('Toast', () => {
     });
 
     test('is announced through a live region', async ({ page }) => {
-        known('Phase 1.7: no role="status"/"alert" or aria-live');
         const live = await page.evaluate(() => !!document.querySelector('.toast')?.closest('[aria-live], [role="status"], [role="alert"]'));
         expect(live).toBe(true);
     });
 
     test('close control is a named, keyboard-operable button', async ({ page }) => {
-        known('Phase 1.6: the close icon is an <svg>, not a button');
         await expect(page.locator('.toast').getByRole('button', { name: /close/i })).toBeVisible();
     });
 });

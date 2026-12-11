@@ -9,6 +9,7 @@ class CodeViewer {
     private code: string;
     private language: string;
     private listeners = new ListenerGroup();
+    private resizeObserver: ResizeObserver | null = null;
 
     public constructor(elementOrSelector: string | HTMLElement, code: string, language: SupportedLanguage = 'javascript') {
         const element = typeof elementOrSelector === 'string' ? document.querySelector<HTMLElement>(elementOrSelector) : elementOrSelector;
@@ -21,6 +22,12 @@ class CodeViewer {
         this.code = code;
         this.language = language.toLowerCase();
         this.render();
+    }
+
+    public destroy(): void {
+        this.listeners.destroy();
+        this.resizeObserver?.disconnect();
+        this.resizeObserver = null;
     }
 
     private highlight(code: string): string {
@@ -172,9 +179,9 @@ class CodeViewer {
                     <div class="code-display">
                         <div class="code-header">
                             <span class="code-language">${escapeHtml(this.language)}</span>
-                            <button class="copy-button">Copy</button>
+                            <button type="button" class="copy-button">Copy</button>
                         </div>
-                        <div class="code-content">
+                        <div class="code-content" role="group" aria-label="${escapeHtml(this.language)} code">
                             <pre>${highlighted}</pre>
                         </div>
                     </div>
@@ -182,10 +189,29 @@ class CodeViewer {
 
         const copyButton = this.container.querySelector<HTMLButtonElement>('.copy-button');
         copyButton?.addEventListener('click', () => this.copyCode(), { signal: this.listeners.signal });
+
+        const content = this.container.querySelector<HTMLElement>('.code-content');
+        if (content) {
+            this.watchScrollable(content);
+        }
     }
 
-    public destroy(): void {
-        this.listeners.destroy();
+    // Keyboard users can only scroll a region they can focus, so it becomes a Tab stop only while it overflows.
+    private watchScrollable(content: HTMLElement): void {
+        const update = (): void => {
+            if (content.scrollWidth > content.clientWidth) {
+                content.tabIndex = 0;
+            } else {
+                content.removeAttribute('tabindex');
+            }
+        };
+
+        update();
+        if (typeof ResizeObserver !== 'undefined') {
+            this.resizeObserver?.disconnect();
+            this.resizeObserver = new ResizeObserver(update);
+            this.resizeObserver.observe(content);
+        }
     }
 }
 export { CodeViewer };

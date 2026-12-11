@@ -63,7 +63,7 @@
 
   &.active {
     background: color-mix(in srgb, var(--accent-color) 12%, transparent);
-    color: var(--accent-color);
+    color: var(--accent-text);
 
     &::after {
       content: "";
@@ -148,7 +148,7 @@
 
 .editor-toolbar button.toolbar-btn-accent {
   background: color-mix(in srgb, var(--accent-color) 10%, transparent);
-  color: var(--accent-color);
+  color: var(--accent-text);
 
   &:hover {
     background: color-mix(in srgb, var(--accent-color) 20%, transparent);
@@ -158,7 +158,7 @@
 .editor-toolbar button.toolbar-btn-danger {
   &:hover {
     background: color-mix(in srgb, var(--error) 12%, transparent);
-    color: var(--error);
+    color: var(--error-text);
   }
 }
 
@@ -198,7 +198,7 @@
 
   &:empty::before {
     content: "Start writing…";
-    color: var(--disabled);
+    color: var(--secondary-text);
     pointer-events: none;
   }
 
@@ -245,7 +245,7 @@
   }
 
   a {
-    color: var(--accent-color);
+    color: var(--accent-text);
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
@@ -297,7 +297,7 @@
     }
 
     &::placeholder {
-      color: var(--disabled);
+      color: var(--secondary-text);
     }
   }
 }
@@ -324,7 +324,7 @@
   }
 
   &.active {
-    color: var(--accent-color);
+    color: var(--accent-text);
     border-bottom-color: var(--accent-color);
     font-weight: 600;
   }
@@ -414,7 +414,7 @@
   }
 
   a {
-    color: var(--accent-color);
+    color: var(--accent-text);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
@@ -623,7 +623,7 @@
 
 .link-popover-remove {
   background: color-mix(in srgb, var(--error) 10%, transparent);
-  color: var(--error);
+  color: var(--error-text);
   border: 1px solid color-mix(in srgb, var(--error) 30%, transparent) !important;
 
   &:hover {

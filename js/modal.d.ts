@@ -6,6 +6,7 @@ interface ModalOptions {
     closeable?: boolean;
     type?: ModalType;
     iconBasePath?: string;
+    closeLabel?: string;
 }
 declare class Modal {
     private content;
@@ -14,6 +15,7 @@ declare class Modal {
     private readonly closeable;
     private readonly type;
     private readonly iconBasePath;
+    private readonly closeLabel;
     private template;
     private modalWrapper;
     private listeners;

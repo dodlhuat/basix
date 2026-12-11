@@ -79,6 +79,31 @@
   animation: placeholder-shimmer 1.5s ease-in-out infinite;
 }
 
+// Icon-only close button (Modal, Toast, BottomSheet). Use on `button.close` so it beats the global button rules.
+@mixin close-button($size: 2rem, $icon: 1.25rem) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: $size;
+  height: $size;
+  padding: 0;
+  border-radius: $border-radius;
+  background: transparent;
+  color: var(--secondary-text);
+  transition: color 0.15s ease, background 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--secondary-background);
+    color: var(--primary-text);
+  }
+
+  .icon-svg {
+    width: $icon;
+    height: $icon;
+  }
+}
+
 @mixin muted-icon-color {
   color: var(--secondary-text);
   transition: color 0.15s ease;

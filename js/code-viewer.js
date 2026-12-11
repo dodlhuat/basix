@@ -5,6 +5,7 @@ class CodeViewer {
     code;
     language;
     listeners = new ListenerGroup();
+    resizeObserver = null;
     constructor(elementOrSelector, code, language = 'javascript') {
         const element = typeof elementOrSelector === 'string' ? document.querySelector(elementOrSelector) : elementOrSelector;
         if (!element) {
@@ -14,6 +15,11 @@ class CodeViewer {
         this.code = code;
         this.language = language.toLowerCase();
         this.render();
+    }
+    destroy() {
+        this.listeners.destroy();
+        this.resizeObserver?.disconnect();
+        this.resizeObserver = null;
     }
     highlight(code) {
         switch (this.language) {
@@ -131,18 +137,35 @@ class CodeViewer {
                     <div class="code-display">
                         <div class="code-header">
                             <span class="code-language">${escapeHtml(this.language)}</span>
-                            <button class="copy-button">Copy</button>
+                            <button type="button" class="copy-button">Copy</button>
                         </div>
-                        <div class="code-content">
+                        <div class="code-content" role="group" aria-label="${escapeHtml(this.language)} code">
                             <pre>${highlighted}</pre>
                         </div>
                     </div>
                 `;
         const copyButton = this.container.querySelector('.copy-button');
         copyButton?.addEventListener('click', () => this.copyCode(), { signal: this.listeners.signal });
+        const content = this.container.querySelector('.code-content');
+        if (content) {
+            this.watchScrollable(content);
+        }
     }
-    destroy() {
-        this.listeners.destroy();
+    watchScrollable(content) {
+        const update = () => {
+            if (content.scrollWidth > content.clientWidth) {
+                content.tabIndex = 0;
+            }
+            else {
+                content.removeAttribute('tabindex');
+            }
+        };
+        update();
+        if (typeof ResizeObserver !== 'undefined') {
+            this.resizeObserver?.disconnect();
+            this.resizeObserver = new ResizeObserver(update);
+            this.resizeObserver.observe(content);
+        }
     }
 }
 export { CodeViewer };

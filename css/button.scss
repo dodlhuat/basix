@@ -15,18 +15,6 @@
   }
 }
 
-@mixin button-variant-dark($bg) {
-  color: var(--primary-text);
-
-  &:hover:not(:disabled) {
-    background: color-mix(in srgb, $bg 82%, white);
-  }
-
-  &:active:not(:disabled) {
-    background: color-mix(in srgb, $bg 70%, white);
-  }
-}
-
 button,
 .button {
   display: inline-flex;
@@ -35,7 +23,8 @@ button,
   gap: calc($spacing / 3);
   padding: calc($spacing * 0.6) calc($spacing * 1.25);
   border-radius: $border-radius;
-  background: var(--secondary-background);
+  // Translucent so the default button stays visible on any surface, including --secondary-background.
+  background: color-mix(in oklab, var(--primary-text) 8%, transparent);
   color: var(--primary-text);
   border: none;
   cursor: pointer;
@@ -47,7 +36,7 @@ button,
   transition: background $duration-fast ease, transform 0.1s ease, box-shadow $duration-fast ease;
 
   &:hover:not(:disabled) {
-    background: var(--divider);
+    background: color-mix(in oklab, var(--primary-text) 14%, transparent);
   }
 
   &:active:not(:disabled) {
@@ -61,7 +50,7 @@ button,
 
   &.active {
     background: var(--accent-color-tint);
-    color: var(--accent-color);
+    color: var(--accent-text);
   }
 
   &:disabled {
@@ -155,6 +144,7 @@ button.button-error {
   }
 }
 
+// Fills and text colours are chosen so every variant keeps 4.5:1 in its rest, hover and active state.
 .button-primary,
 button.button-primary {
   @include button-variant(var(--accent-color));
@@ -162,17 +152,24 @@ button.button-primary {
 
 .button-success,
 button.button-success {
-  @include button-variant(var(--success));
+  @include button-variant(color-mix(in oklab, var(--success) 90%, black));
 }
 
+// White text on yellow cannot reach 4.5:1 without turning it brown, so warning uses dark text.
 .button-warning,
 button.button-warning {
   @include button-variant(var(--warning));
+  color: var(--primary-dark);
+
+  &.is-loading::after,
+  &.is-success::after {
+    color: var(--primary-dark);
+  }
 }
 
 .button-error,
 button.button-error {
-  @include button-variant(var(--error));
+  @include button-variant(color-mix(in oklab, var(--error) 90%, black));
 }
 
 .button-group {
@@ -207,21 +204,22 @@ button.button-error {
   }
 }
 
-[data-theme="dark"] {
-  button,
-  .button {
-    &:hover:not(:disabled) {
-      background: var(--divider);
-    }
-  }
-
+@mixin dark-buttons {
+  // Light text on the dark-theme accent needs a darker fill; hover darkens further.
   .button-primary,
   button.button-primary {
-    @include button-variant-dark(var(--accent-color));
+    background: color-mix(in oklab, var(--accent-color) 88%, black);
+    color: var(--primary-text);
+
+    &:hover:not(:disabled) { background: color-mix(in oklab, var(--accent-color) 80%, black); }
+    &:active:not(:disabled) { background: color-mix(in oklab, var(--accent-color) 72%, black); }
+    &.is-loading::after,
+    &.is-success::after { color: var(--primary-text); }
   }
 
   .button-success,
   button.button-success {
+    background: var(--success);
     color: var(--background);
     &:hover:not(:disabled) { background: color-mix(in srgb, var(--success) 82%, white); }
     &:active:not(:disabled) { background: color-mix(in srgb, var(--success) 70%, white); }
@@ -231,6 +229,7 @@ button.button-error {
 
   .button-warning,
   button.button-warning {
+    background: var(--warning);
     color: var(--background);
     &:hover:not(:disabled) { background: color-mix(in srgb, var(--warning) 82%, white); }
     &:active:not(:disabled) { background: color-mix(in srgb, var(--warning) 70%, white); }
@@ -240,18 +239,23 @@ button.button-error {
 
   .button-error,
   button.button-error {
+    background: var(--error);
     color: var(--background);
     &:hover:not(:disabled) { background: color-mix(in srgb, var(--error) 82%, white); }
     &:active:not(:disabled) { background: color-mix(in srgb, var(--error) 70%, white); }
     &.is-loading::after,
     &.is-success::after { color: var(--background); }
   }
+}
 
-  .button-primary.is-loading::after,
-  button.button-primary.is-loading::after,
-  .button-primary.is-success::after,
-  button.button-primary.is-success::after {
-    color: var(--primary-text);
+[data-theme="dark"] {
+  @include dark-buttons;
+}
+
+// Same as properties.scss: dark system preference without an explicit data-theme.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @include dark-buttons;
   }
 }
 
@@ -282,6 +286,21 @@ button.button-outline {
 
   &:active:not(:disabled) {
     background: var(--secondary-background);
+  }
+}
+
+// Theme toggle (see the Theme utility): icon-only and transparent until hovered.
+.theme-toggle,
+button.theme-toggle {
+  padding: calc($spacing * 0.4);
+  background: transparent;
+  color: inherit;
+
+  svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
   }
 }
 

@@ -1,4 +1,4 @@
-import { sanitizeHtml, escapeAttr } from './utils.js';
+import { sanitizeHtml, closeButtonHtml } from './utils.js';
 import { ListenerGroup } from './listeners.js';
 class Modal {
     content;
@@ -7,6 +7,7 @@ class Modal {
     closeable;
     type;
     iconBasePath;
+    closeLabel;
     template;
     modalWrapper = null;
     listeners = new ListenerGroup();
@@ -18,6 +19,7 @@ class Modal {
             this.closeable = contentOrOptions.closeable ?? true;
             this.type = contentOrOptions.type ?? 'default';
             this.iconBasePath = contentOrOptions.iconBasePath ?? 'svg-icons/';
+            this.closeLabel = contentOrOptions.closeLabel ?? 'Close';
         }
         else {
             this.content = contentOrOptions;
@@ -26,6 +28,7 @@ class Modal {
             this.closeable = closeable;
             this.type = type;
             this.iconBasePath = 'svg-icons/';
+            this.closeLabel = 'Close';
         }
         this.template = this.buildTemplate();
     }
@@ -74,7 +77,7 @@ class Modal {
     buildTemplate() {
         const parts = [`<div class="modal modal-${this.type}">`];
         if (this.closeable) {
-            parts.push(`<svg class="icon-svg close" aria-hidden="true"><use href="${escapeAttr(this.iconBasePath)}icons.svg#close"/></svg>`);
+            parts.push(closeButtonHtml(this.iconBasePath, this.closeLabel));
         }
         if (this.header !== undefined) {
             const headerClass = `header ${this.type}-bg`;

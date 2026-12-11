@@ -53,13 +53,12 @@
   transform: translate(-50%, -50%) scale(0.96);
   transition: opacity 0.25s ease, transform 0.25s ease;
 
-  .close {
+  button.close {
+    @include close-button;
     position: absolute;
-    top: $spacing;
-    right: $spacing;
-    cursor: pointer;
+    top: calc($spacing * 0.5);
+    right: calc($spacing * 0.5);
     z-index: 1;
-    @include muted-icon-color;
   }
 
   .header {
@@ -98,9 +97,9 @@
 .modal-success,
 .modal-error,
 .modal-warning {
-  .close {
+  button.close {
     color: color-mix(in srgb, var(--primary-dark) 80%, transparent);
-    &:hover { color: var(--primary-dark); }
+    &:hover:not(:disabled) { color: var(--primary-dark); background: color-mix(in srgb, var(--primary-dark) 12%, transparent); }
   }
 
   .header {
@@ -114,9 +113,9 @@
 .modal-warning .header { background: var(--warning); }
 
 .modal-info {
-  .close {
-    color: rgba(255, 255, 255, 0.8);
-    &:hover { color: var(--on-accent); }
+  button.close {
+    color: rgba(255, 255, 255, 0.85);
+    &:hover:not(:disabled) { color: var(--on-accent); background: rgba(255, 255, 255, 0.15); }
   }
 
   .header {

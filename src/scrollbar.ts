@@ -39,6 +39,11 @@ class Scrollbar {
         this.track = elements.track;
         this.thumb = elements.thumb;
 
+        // The native scrollbar is hidden, so the viewport must be focusable for arrow-key / Page scrolling.
+        if (!this.viewport.hasAttribute('tabindex')) {
+            this.viewport.tabIndex = 0;
+        }
+
         this.MIN_THUMB_HEIGHT = this.getMinThumbHeight();
 
         this.resizeObserver = new ResizeObserver(() => this.updateThumb());

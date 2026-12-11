@@ -1,16 +1,17 @@
 import { ListenerGroup } from './listeners.js';
+import { escapeAttr } from './utils.js';
 class Select {
     element;
     isMultiselect;
     dropdown;
     listeners = new ListenerGroup();
-    constructor(elementOrSelector) {
+    constructor(elementOrSelector, options = {}) {
         const element = typeof elementOrSelector === 'string' ? document.querySelector(elementOrSelector) : elementOrSelector;
         if (!element) {
             throw new Error(`Select: Element not found for selector "${elementOrSelector}"`);
         }
         this.element = element;
-        const result = Select.initElement(element);
+        const result = Select.initElement(element, options.iconBasePath ?? 'svg-icons/');
         if (result === null) {
             throw new Error(`Select: Failed to initialize select for "${elementOrSelector}"`);
         }
@@ -32,11 +33,11 @@ class Select {
             .map((option) => option.value);
         return this.isMultiselect ? selectedValues : selectedValues[0];
     }
-    static init(elementOrSelector) {
+    static init(elementOrSelector, options = {}) {
         const element = typeof elementOrSelector === 'string' ? document.querySelector(elementOrSelector) : elementOrSelector;
         if (!element)
             return null;
-        const result = Select.initElement(element);
+        const result = Select.initElement(element, options.iconBasePath ?? 'svg-icons/');
         if (!result)
             return null;
         const listeners = new ListenerGroup();
@@ -47,8 +48,8 @@ class Select {
         }, { signal: listeners.signal });
         return () => listeners.destroy();
     }
-    static initElement(element) {
-        if (!Select.transformSelect(element)) {
+    static initElement(element, iconBasePath) {
+        if (!Select.transformSelect(element, iconBasePath)) {
             return null;
         }
         const selectGroup = element.closest('.select-group');
@@ -116,7 +117,7 @@ class Select {
         selectElement.value = option.dataset.value || '';
         selectElement.dispatchEvent(new Event('change'));
     }
-    static transformSelect(select) {
+    static transformSelect(select, iconBasePath) {
         const parent = select.closest('.select-group');
         if (!parent) {
             return false;
@@ -140,7 +141,7 @@ class Select {
         dropdownOptions.className = 'dropdown-options';
         const optionsMenu = document.createElement('div');
         optionsMenu.className = 'dropdown-options-menu hidden';
-        optionsMenu.innerHTML = 'Select options<svg class="icon-svg dropdown-options-icon" aria-hidden="true"><use href="svg-icons/icons.svg#close"/></svg>';
+        optionsMenu.innerHTML = `Select options<svg class="icon-svg dropdown-options-icon" aria-hidden="true"><use href="${escapeAttr(iconBasePath)}icons.svg#close"/></svg>`;
         dropdownOptions.appendChild(optionsMenu);
         Array.from(select.options).forEach((opt) => {
             const optDiv = document.createElement('div');

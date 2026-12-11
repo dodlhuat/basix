@@ -47,7 +47,7 @@
 }
 
 .datepicker-nav:disabled {
-  color: var(--disabled);
+  color: var(--disabled-text);
   cursor: not-allowed;
 }
 
@@ -160,11 +160,11 @@
 }
 
 .datepicker-day.other-month {
-  color: var(--disabled);
+  color: var(--secondary-text);
 }
 
 .datepicker-day.disabled {
-  color: var(--disabled);
+  color: var(--disabled-text);
   cursor: not-allowed;
   pointer-events: none;
 }
@@ -196,7 +196,7 @@
 
 .datepicker-day.today {
   font-weight: bold;
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .datepicker-day.selected.today,
@@ -303,7 +303,7 @@
 
 .datepicker-month.disabled,
 .datepicker-year.disabled {
-  color: var(--disabled);
+  color: var(--disabled-text);
   cursor: not-allowed;
   pointer-events: none;
 }
@@ -317,7 +317,7 @@
 .datepicker-month.current,
 .datepicker-year.current {
   font-weight: bold;
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .datepicker-month.selected.current,
@@ -376,7 +376,7 @@
   }
 
   &.active {
-    color: var(--accent-color);
+    color: var(--accent-text);
   }
 }
 

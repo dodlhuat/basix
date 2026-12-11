@@ -1,4 +1,4 @@
-import { sanitizeHtml, escapeAttr } from './utils.js';
+import { sanitizeHtml, closeButtonHtml } from './utils.js';
 import { ListenerGroup } from './listeners.js';
 
 type ModalType = 'default' | 'success' | 'error' | 'warning' | 'info';
@@ -11,6 +11,8 @@ interface ModalOptions {
     closeable?: boolean;
     type?: ModalType;
     iconBasePath?: string;
+    /** Accessible name of the close button. Default `'Close'`. */
+    closeLabel?: string;
 }
 
 /** Overlay dialog with optional header, footer, close button, and type variants. */
@@ -21,6 +23,7 @@ class Modal {
     private readonly closeable: boolean;
     private readonly type: ModalType;
     private readonly iconBasePath: string;
+    private readonly closeLabel: string;
     private template: string;
     private modalWrapper: HTMLElement | null = null;
     private listeners = new ListenerGroup();
@@ -35,6 +38,7 @@ class Modal {
             this.closeable = contentOrOptions.closeable ?? true;
             this.type = contentOrOptions.type ?? 'default';
             this.iconBasePath = contentOrOptions.iconBasePath ?? 'svg-icons/';
+            this.closeLabel = contentOrOptions.closeLabel ?? 'Close';
         } else {
             this.content = contentOrOptions;
             this.header = header;
@@ -42,6 +46,7 @@ class Modal {
             this.closeable = closeable;
             this.type = type;
             this.iconBasePath = 'svg-icons/';
+            this.closeLabel = 'Close';
         }
 
         this.template = this.buildTemplate();
@@ -105,7 +110,7 @@ class Modal {
         const parts: string[] = [`<div class="modal modal-${this.type}">`];
 
         if (this.closeable) {
-            parts.push(`<svg class="icon-svg close" aria-hidden="true"><use href="${escapeAttr(this.iconBasePath)}icons.svg#close"/></svg>`);
+            parts.push(closeButtonHtml(this.iconBasePath, this.closeLabel));
         }
 
         if (this.header !== undefined) {

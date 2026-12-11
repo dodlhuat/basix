@@ -14,7 +14,7 @@
   letter-spacing: 0.01em;
   white-space: nowrap;
   vertical-align: middle;
-  border: 1px solid transparent;
+  border: 1px solid var(--divider);
 
   background: var(--secondary-background);
   color: var(--secondary-text);
@@ -37,9 +37,10 @@
 
   &-solid {
     &.badge-info    { background: var(--accent-color); color: var(--on-accent); border-color: transparent; }
-    &.badge-success { background: var(--success);      color: var(--on-accent); border-color: transparent; }
-    &.badge-warning { background: var(--warning);      color: var(--on-accent); border-color: transparent; }
-    &.badge-error   { background: var(--error);        color: var(--on-accent); border-color: transparent; }
+    // Same fills as the solid buttons, so white text keeps 4.5:1; yellow takes dark text.
+    &.badge-success { background: color-mix(in oklab, var(--success) 90%, black); color: var(--on-accent); border-color: transparent; }
+    &.badge-warning { background: var(--warning);      color: var(--primary-dark); border-color: transparent; }
+    &.badge-error   { background: color-mix(in oklab, var(--error) 90%, black); color: var(--on-accent); border-color: transparent; }
   }
 
   &-outline {
@@ -80,10 +81,21 @@
   }
 }
 
-[data-theme="dark"] {
+// Dark theme: the semantic colours are light, so solid badges keep dark text on the plain colour.
+@mixin dark-solid-badges {
   .badge-solid {
-    &.badge-success { color: var(--background); }
-    &.badge-warning { color: var(--background); }
-    &.badge-error   { color: var(--background); }
+    &.badge-success { background: var(--success); color: var(--background); }
+    &.badge-warning { background: var(--warning); color: var(--background); }
+    &.badge-error   { background: var(--error);   color: var(--background); }
+  }
+}
+
+[data-theme="dark"] {
+  @include dark-solid-badges;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @include dark-solid-badges;
   }
 }

@@ -1,5 +1,10 @@
-import { escapeHtml, escapeAttr } from './utils.js';
+import { escapeHtml, closeButtonHtml } from './utils.js';
 import { ListenerGroup } from './listeners.js';
+
+const LIVE_REGIONS = {
+    polite: { role: 'status', live: 'polite' },
+    assertive: { role: 'alert', live: 'assertive' },
+} as const;
 
 type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -10,6 +15,8 @@ interface ToastOptions {
     type?: ToastType;
     closeable?: boolean;
     iconBasePath?: string;
+    /** Accessible name of the close button. Default `'Close'`. */
+    closeLabel?: string;
 }
 
 /** Dismissible notification banner with optional auto-hide timer and progress bar. */
@@ -34,15 +41,16 @@ class Toast {
             this.type = contentOrOptions.type;
             this.closeable = contentOrOptions.closeable ?? true;
             this.iconBasePath = contentOrOptions.iconBasePath ?? 'svg-icons/';
+            this.closureIcon = closeButtonHtml(this.iconBasePath, contentOrOptions.closeLabel ?? 'Close');
         } else {
             this.content = contentOrOptions;
             this.header = header;
             this.type = type;
             this.closeable = closeable;
             this.iconBasePath = 'svg-icons/';
+            this.closureIcon = closeButtonHtml(this.iconBasePath, 'Close');
         }
 
-        this.closureIcon = `<svg class="icon-svg close" aria-hidden="true"><use href="${escapeAttr(this.iconBasePath)}icons.svg#close"/></svg>`;
         this.template = this.buildTemplate();
     }
 
@@ -55,8 +63,17 @@ class Toast {
         }
 
         div.innerHTML = this.template;
-        document.body.appendChild(div);
         this.toastElement = div;
+
+        // A live region must exist before content is added to it, so a fresh one gets the toast a frame later.
+        const { region, created } = this.getLiveRegion();
+        if (created) {
+            requestAnimationFrame(() => {
+                if (this.toastElement === div) region.appendChild(div);
+            });
+        } else {
+            region.appendChild(div);
+        }
 
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
@@ -89,6 +106,22 @@ class Toast {
             this.toastElement?.remove();
             this.toastElement = null;
         }, 150);
+    }
+
+    private getLiveRegion(): { region: HTMLElement; created: boolean } {
+        const politeness = this.type === 'error' ? 'assertive' : 'polite';
+        const existing = document.body.querySelector<HTMLElement>(`.toast-region[data-politeness="${politeness}"]`);
+        if (existing) {
+            return { region: existing, created: false };
+        }
+
+        const region = document.createElement('div');
+        region.className = 'toast-region';
+        region.dataset.politeness = politeness;
+        region.setAttribute('role', LIVE_REGIONS[politeness].role);
+        region.setAttribute('aria-live', LIVE_REGIONS[politeness].live);
+        document.body.appendChild(region);
+        return { region, created: true };
     }
 
     private startTimer(ms: number, elapsed: number = 0): void {

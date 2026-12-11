@@ -17,10 +17,10 @@
   --error-text: #C13327;
   --error-tint: color-mix(in srgb, #D64545 12%, transparent);
   --warning: #C28A00;
-  --warning-text: #8A6D00;
+  --warning-text: #755C00;
   --warning-tint: color-mix(in srgb, #C28A00 12%, transparent);
   --success: #2E8B57;
-  --success-text: #1F7A4C;
+  --success-text: #19693F;
   --success-tint: color-mix(in srgb, #2E8B57 12%, transparent);
   --secondary-background: #E7E8EC;
   --background: #F9F9FB;
@@ -29,9 +29,13 @@
   --accent-color-lighten: color-mix(in oklab, var(--accent-color) 60%, white);
   --accent-color-tint: color-mix(in srgb, var(--accent-color) 12%, transparent);
   --accent-color-text: #D8D9E0;
+  // Accent as text: passes 4.5:1 on the page, on accent tints and on secondary surfaces.
+  --accent-text: color-mix(in oklab, var(--accent-color) 85%, black);
   --on-accent: #FFFFFF;
-  --link-color: var(--accent-color);
+  --link-color: var(--accent-text);
   --disabled: #D8D9E0;
+  // Readable but clearly inactive; disabled controls are exempt from contrast minimums.
+  --disabled-text: #8B8D98;
   --primary-dark: #1A1B1F;
   --primary-light: #F0F1F3;
   --hover: rgba(0, 0, 0, 0.04);
@@ -57,8 +61,10 @@
   --accent-color-lighten: color-mix(in srgb, var(--accent-color) 73%, black);
   --accent-color-tint: color-mix(in srgb, var(--accent-color) 12%, transparent);
   --accent-color-text: #B2B3BD;
-  --link-color: #2B8CC4;
+  --accent-text: color-mix(in oklab, var(--accent-color) 75%, white);
+  --link-color: var(--accent-text);
   --disabled: #303136;
+  --disabled-text: #6A6B73;
   --primary-dark: #0C0C0E;
   --primary-light: #1E1F23;
   --hover: rgba(255, 255, 255, 0.05);
@@ -88,8 +94,10 @@
     --accent-color-lighten: color-mix(in srgb, var(--accent-color) 73%, black);
     --accent-color-tint: color-mix(in srgb, var(--accent-color) 12%, transparent);
     --accent-color-text: #B2B3BD;
-    --link-color: #2B8CC4;
+    --accent-text: color-mix(in oklab, var(--accent-color) 75%, white);
+    --link-color: var(--accent-text);
     --disabled: #303136;
+    --disabled-text: #6A6B73;
     --primary-dark: #0C0C0E;
     --primary-light: #1E1F23;
     --hover: rgba(255, 255, 255, 0.05);

@@ -6,17 +6,11 @@ class Theme {
     static mediaQuery = null;
     static init() {
         this.root = document.documentElement;
-        const toggleBtn = document.getElementById('theme-toggle');
-        const icon = document.getElementById('theme-icon');
-        const status = document.getElementById('status');
-        if (!toggleBtn || !icon) {
-            console.error('Theme toggle: missing DOM elements', { toggleBtn, icon });
-            if (status) {
-                status.textContent = 'Error: missing toggle elements (check IDs).';
-            }
-            return;
-        }
-        this.elements = { toggleBtn, icon, status };
+        this.elements = {
+            toggleBtn: document.getElementById('theme-toggle'),
+            icon: document.getElementById('theme-icon'),
+            status: document.getElementById('status'),
+        };
         if (window.matchMedia) {
             this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
         }
@@ -54,13 +48,19 @@ class Theme {
         return current === 'dark' ? 'dark' : 'light';
     }
     static applyTheme(theme) {
-        if (!this.elements)
-            return;
+        this.root ??= document.documentElement;
         this.root.setAttribute('data-theme', theme);
         const isDark = theme === 'dark';
-        const { toggleBtn, icon } = this.elements;
-        toggleBtn.setAttribute('aria-pressed', String(isDark));
-        toggleBtn.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+        const toggleBtn = this.elements?.toggleBtn;
+        const icon = this.elements?.icon;
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-pressed', String(isDark));
+            if (!toggleBtn.hasAttribute('aria-label') && !toggleBtn.textContent?.trim()) {
+                toggleBtn.setAttribute('aria-label', 'Dark mode');
+            }
+        }
+        if (!icon)
+            return;
         const useEl = icon.querySelector('use');
         if (useEl) {
             const iconName = isDark ? icon.dataset.iconDark : icon.dataset.iconLight;
@@ -82,8 +82,6 @@ class Theme {
         }
     }
     static toggleTheme() {
-        if (!this.elements)
-            return;
         try {
             const current = this.getCurrentTheme();
             const next = current === 'dark' ? 'light' : 'dark';
@@ -92,15 +90,13 @@ class Theme {
         }
         catch (err) {
             console.error('Error toggling theme', err);
-            if (this.elements.status) {
+            if (this.elements?.status) {
                 this.elements.status.textContent = 'Error toggling theme (see console).';
             }
         }
     }
     static bindToggleClick() {
-        if (!this.elements)
-            return;
-        this.elements.toggleBtn.addEventListener('click', () => this.toggleTheme());
+        this.elements?.toggleBtn?.addEventListener('click', () => this.toggleTheme());
     }
     static bindKeyboardShortcut() {
         window.addEventListener('keydown', (ev) => {

@@ -149,4 +149,7 @@ function sanitizeHtml(html, options = {}) {
         applyStrict(doc.body);
     return doc.body.innerHTML;
 }
-export { utils, escapeHtml, escapeAttr, isSafeUrl, sanitizeHtml };
+function closeButtonHtml(iconBasePath, label) {
+    return `<button type="button" class="close" aria-label="${escapeAttr(label)}"><svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(iconBasePath)}icons.svg#close"/></svg></button>`;
+}
+export { utils, escapeHtml, escapeAttr, isSafeUrl, sanitizeHtml, closeButtonHtml };

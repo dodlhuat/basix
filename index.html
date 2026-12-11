@@ -21,11 +21,11 @@
         <span style="font-weight:700;font-size:1rem;letter-spacing:-0.01em;">Basix</span>
         <div style="display:flex;align-items:center;gap:1rem;">
             <a href="docs/" style="font-size:0.85rem;color:var(--secondary-text);text-decoration:none;">Docs</a>
-            <div id="theme-toggle" class="theme-toggle flex" aria-label="Toggle dark mode" style="cursor:pointer;">
-                <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" data-icon-light="clear_day" data-icon-dark="bedtime" style="fill:currentColor;width:20px;height:20px;display:block;" width="20" height="20">
+            <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+                <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20">
                     <use href="svg-icons/icons.svg#clear_day"/>
                 </svg>
-            </div>
+            </button>
         </div>
     </nav>
 

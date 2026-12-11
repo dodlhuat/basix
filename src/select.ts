@@ -1,4 +1,11 @@
 import { ListenerGroup } from './listeners.js';
+import { escapeAttr } from './utils.js';
+
+/** Options for creating a Select. */
+interface SelectOptions {
+    /** Folder that holds `icons.svg`, relative to the page. Default `'svg-icons/'`. */
+    iconBasePath?: string;
+}
 
 /** Enhances a native `<select>` element with a custom styled dropdown. */
 class Select {
@@ -7,7 +14,7 @@ class Select {
     private readonly dropdown: HTMLElement | null;
     private listeners = new ListenerGroup();
 
-    public constructor(elementOrSelector: string | HTMLSelectElement) {
+    public constructor(elementOrSelector: string | HTMLSelectElement, options: SelectOptions = {}) {
         const element = typeof elementOrSelector === 'string' ? document.querySelector<HTMLSelectElement>(elementOrSelector) : elementOrSelector;
 
         if (!element) {
@@ -15,7 +22,7 @@ class Select {
         }
 
         this.element = element;
-        const result = Select.initElement(element);
+        const result = Select.initElement(element, options.iconBasePath ?? 'svg-icons/');
 
         if (result === null) {
             throw new Error(`Select: Failed to initialize select for "${elementOrSelector}"`);
@@ -48,12 +55,12 @@ class Select {
         return this.isMultiselect ? selectedValues : selectedValues[0];
     }
 
-    public static init(elementOrSelector: string | HTMLSelectElement): (() => void) | null {
+    public static init(elementOrSelector: string | HTMLSelectElement, options: SelectOptions = {}): (() => void) | null {
         const element = typeof elementOrSelector === 'string' ? document.querySelector<HTMLSelectElement>(elementOrSelector) : elementOrSelector;
 
         if (!element) return null;
 
-        const result = Select.initElement(element);
+        const result = Select.initElement(element, options.iconBasePath ?? 'svg-icons/');
         if (!result) return null;
 
         const listeners = new ListenerGroup();
@@ -69,8 +76,8 @@ class Select {
         return () => listeners.destroy();
     }
 
-    private static initElement(element: HTMLSelectElement): { isMulti: boolean; dropdown: HTMLElement } | null {
-        if (!Select.transformSelect(element)) {
+    private static initElement(element: HTMLSelectElement, iconBasePath: string): { isMulti: boolean; dropdown: HTMLElement } | null {
+        if (!Select.transformSelect(element, iconBasePath)) {
             return null;
         }
 
@@ -162,7 +169,7 @@ class Select {
         selectElement.dispatchEvent(new Event('change'));
     }
 
-    private static transformSelect(select: HTMLSelectElement): boolean {
+    private static transformSelect(select: HTMLSelectElement, iconBasePath: string): boolean {
         const parent = select.closest<HTMLElement>('.select-group');
 
         if (!parent) {
@@ -194,7 +201,7 @@ class Select {
 
         const optionsMenu = document.createElement('div');
         optionsMenu.className = 'dropdown-options-menu hidden';
-        optionsMenu.innerHTML = 'Select options<svg class="icon-svg dropdown-options-icon" aria-hidden="true"><use href="svg-icons/icons.svg#close"/></svg>';
+        optionsMenu.innerHTML = `Select options<svg class="icon-svg dropdown-options-icon" aria-hidden="true"><use href="${escapeAttr(iconBasePath)}icons.svg#close"/></svg>`;
         dropdownOptions.appendChild(optionsMenu);
 
         Array.from(select.options).forEach((opt) => {
@@ -216,4 +223,4 @@ class Select {
     }
 }
 
-export { Select };
+export { Select, type SelectOptions };

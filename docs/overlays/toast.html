@@ -33,20 +33,20 @@ new Toast({
     <aside class="sidebar-nav" id="docs-sidebar"></aside>
     <div class="sidebar-backdrop" id="docs-sidebar-backdrop"></div>
     <div class="sidebar-main">
-        <div class="docs-topbar">
+        <header class="docs-topbar">
             <div class="docs-breadcrumb" id="docs-breadcrumb"></div>
             <div class="docs-topbar-actions">
                 <button class="sidebar-toggle" id="docs-mobile-toggle" aria-label="Open navigation">
                     <svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#menu"/></svg>
                 </button>
-                <div id="theme-toggle" class="theme-toggle flex" aria-label="Toggle dark mode" style="cursor:pointer;">
-                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" style="fill:currentColor;width:20px;height:20px;display:block;" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
-                </div>
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
+                </button>
             </div>
-        </div>
-        <div class="docs-content">
+        </header>
+        <main class="docs-content">
             <h1>Toast</h1>
-            <p class="docs-lead">Brief notification messages that appear in the corner of the viewport and auto-dismiss after a configurable delay. Supports four semantic variants and an optional close button.</p>
+            <p class="docs-lead">Brief notification messages that appear in the corner of the viewport and auto-dismiss after a configurable delay. Supports four semantic variants and an optional close button. Toasts are announced by screen readers: they are placed in a shared <code>role="status"</code> live region, and error toasts in a <code>role="alert"</code> region.</p>
             <p class="docs-import">{ Toast } from '/basix/js/toast.js'</p>
 
             <h2>Variants</h2>
@@ -68,10 +68,11 @@ new Toast({
                     <tr><td><code>header</code></td><td>string</td><td>—</td><td>Optional title above the content.</td></tr>
                     <tr><td><code>type</code></td><td>success | warning | error | info</td><td>—</td><td>Semantic colour variant.</td></tr>
                     <tr><td><code>closeable</code></td><td>boolean</td><td><code>true</code></td><td>Shows a close (×) button.</td></tr>
+                    <tr><td><code>closeLabel</code></td><td>string</td><td><code>'Close'</code></td><td>Accessible name of the close button.</td></tr>
                     <tr><td><code>.show(ms?)</code></td><td>number</td><td>—</td><td>Pass milliseconds to <code>.show()</code> to auto-dismiss. Omit to persist.</td></tr>
                 </tbody>
             </table>
-        </div>
+        </main>
     </div>
 </div>
 </body>

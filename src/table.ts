@@ -18,6 +18,8 @@ interface TableOptions {
     data?: TableRow[];
     columns?: TableColumn[];
     pageSize?: number;
+    /** Folder that holds `icons.svg`, relative to the page; passed to the page-size Select. Default `'svg-icons/'`. */
+    iconBasePath?: string;
 }
 
 type SortDirection = 'asc' | 'desc';
@@ -28,6 +30,7 @@ class Table {
     private data: TableRow[];
     private columns: TableColumn[];
     private pageSize: number;
+    private readonly iconBasePath: string;
     private currentPage: number;
     private sortColumn: string | null;
     private sortDirection: SortDirection;
@@ -48,6 +51,7 @@ class Table {
         this.data = options.data ?? [];
         this.columns = options.columns ?? [];
         this.pageSize = options.pageSize ?? 10;
+        this.iconBasePath = options.iconBasePath ?? 'svg-icons/';
         this.currentPage = 1;
         this.sortColumn = null;
         this.sortDirection = 'asc';
@@ -147,7 +151,7 @@ class Table {
         controlsDiv.appendChild(selectGroup);
 
         this.container.appendChild(controlsDiv);
-        new Select('#' + pageSizeSelect.id);
+        new Select('#' + pageSizeSelect.id, { iconBasePath: this.iconBasePath });
     }
 
     private renderTableStructure(): void {

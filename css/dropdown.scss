@@ -52,7 +52,7 @@
       &.open {
         > .dropdown-item {
           background-color: var(--secondary-background);
-          color: var(--accent-color);
+          color: var(--accent-text);
 
           &.has-children::after {
             transform: rotate(45deg);
@@ -100,7 +100,7 @@
     &:hover,
     &.is-focused {
       background-color: var(--secondary-background);
-      color: var(--accent-color);
+      color: var(--accent-text);
     }
 
     &.has-children::after {

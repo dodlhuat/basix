@@ -34,7 +34,7 @@ code {
   font-size: 0.875em;
   background: color-mix(in srgb, var(--accent-color) $tint-medium, transparent);
   border: 1px solid color-mix(in srgb, var(--accent-color) $tint-strong, transparent);
-  color: var(--accent-color);
+  color: var(--accent-text);
   padding: 0.2em 0.45em;
   border-radius: $border-radius;
 }

@@ -202,7 +202,7 @@
 
   &--outside {
     .cal__day-num {
-      opacity: 0.25;
+      color: var(--cal-text-muted);
     }
     .cal__day-events {
       opacity: 0.25;
@@ -821,7 +821,7 @@
 
     &--outside {
       .cal__day-num {
-        opacity: 0.25;
+        color: var(--cal-text-muted);
       }
     }
 

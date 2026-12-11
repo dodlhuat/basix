@@ -21,7 +21,7 @@
 
     <!-- Main -->
     <div class="sidebar-main">
-        <div class="docs-topbar">
+        <header class="docs-topbar">
             <div class="docs-breadcrumb" id="docs-breadcrumb">
                 <a href="../index.html">Basix</a>
                 <span class="sep">/</span>
@@ -31,15 +31,15 @@
                 <button class="sidebar-toggle" id="docs-mobile-toggle" aria-label="Open navigation">
                     <svg class="icon-svg" aria-hidden="true"><use href="../svg-icons/icons.svg#menu"/></svg>
                 </button>
-                <div id="theme-toggle" class="theme-toggle flex" aria-label="Toggle dark mode" style="cursor:pointer;">
-                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" style="fill:currentColor;width:20px;height:20px;display:block;" width="20" height="20">
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20">
                         <use href="../svg-icons/icons.svg#clear_day"/>
                     </svg>
-                </div>
+                </button>
             </div>
-        </div>
+        </header>
 
-        <div class="docs-content">
+        <main class="docs-content">
             <h1>Welcome to Basix</h1>
             <p class="docs-lead">
                 A lightweight, framework-free component library built with plain HTML, CSS, and TypeScript.
@@ -71,16 +71,16 @@
             </div>
 
             <h2>Installation</h2>
-            <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;font-size:0.85rem;overflow-x:auto;"><code>npm install @dodlhuat/basix</code></pre>
+            <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;font-size:0.85rem;overflow-x:auto;"><code tabindex="0">npm install @dodlhuat/basix</code></pre>
 
             <h2>Basic setup</h2>
-            <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;font-size:0.85rem;overflow-x:auto;"><code>&lt;!-- In your HTML head --&gt;
+            <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;font-size:0.85rem;overflow-x:auto;"><code tabindex="0">&lt;!-- In your HTML head --&gt;
 &lt;link rel="stylesheet" href="node_modules/@dodlhuat/basix/css/style.css"&gt;
 
 &lt;!-- In your JS --&gt;
 import { Popover } from '@dodlhuat/basix/js/popover.js';
 import { Toast }   from '@dodlhuat/basix/js/toast.js';</code></pre>
-        </div>
+        </main>
     </div>
 </div>
 </body>

@@ -22,6 +22,23 @@ Basix renders strings you pass in. What each kind of option does with them:
 
 ## Migration Guide
 
+### Unreleased
+
+Accessibility and contrast fixes (UX plan, phase 1). Most changes are visual; the ones marked **breaking** can affect custom CSS or code.
+
+- **Breaking: close buttons in `Modal`, `Toast` and `BottomSheet`** — the close control is now `<button type="button" class="close" aria-label="Close">` with the icon inside, instead of an `<svg class="icon-svg close">`. It can be reached with Tab and activated with Enter/Space. The SVG no longer has the `close` class. Update custom CSS that targets `svg.close` or sizes `.close` as an icon; style `button.close` instead. New option `closeLabel` (default `'Close'`) sets the accessible name.
+- **Breaking: toasts live in a live region** — each toast is now appended to a shared `<div class="toast-region" role="status" aria-live="polite">` (errors: `role="alert"`, `aria-live="assertive"`) at the end of `<body>`, not to `<body>` directly. Toasts are announced by screen readers. Update selectors like `body > .toast`; the toast's own markup and position are unchanged.
+- **Breaking (visual): new text tokens** — `--accent-text` (accent colour usable as text, at least 4.5:1 on the page and on accent tints) and `--disabled-text`. Every component that coloured text with `--accent-color` now uses `--accent-text`, and semantic text uses `--success-text`, `--warning-text` and `--error-text`. In the light theme `--success-text` is now `#19693F` (was `#1F7A4C`) and `--warning-text` `#755C00` (was `#8A6D00`), so they also pass on their tints over grey surfaces. `--link-color` is now `var(--accent-text)` in both themes (dark theme was `#2B8CC4`). If you override `--accent-color`, `--accent-text` follows it automatically; override `--accent-text` as well if your accent needs a different text shade.
+- **Breaking (visual): button and badge colours** — `.button-success` and `.button-error` (and the matching `.badge-solid` variants) use a slightly darker fill so white text reaches 4.5:1. `.button-warning` and `.badge-solid.badge-warning` now use dark text on yellow. In the dark theme `.button-primary` has a darker fill. The default (unstyled) button now has a translucent fill, so it stays visible on grey surfaces such as `--secondary-background`; the default badge has a visible border.
+- **Breaking (visual): form fields use the page font** — `input`, `textarea`, `select` and the custom select now set `font-family: inherit` instead of the browser default (often Arial or monospace for `textarea`).
+- **Disabled vs. informational text** — disabled text uses `--disabled-text` instead of `--disabled` (which is a border/background colour). Days of the previous or next month in `DatePicker` and `Calendar` use `--secondary-text` instead of faded opacity. Placeholders, `.stepper-desc` and the `VirtualDropdown` placeholder no longer reduce opacity below a readable contrast.
+- **`Theme`** — `Theme.init()` no longer logs an error when the page has no `#theme-toggle`; the saved or system theme is still applied, and `setTheme()` and Ctrl/⌘+J now work without a toggle. The toggle's `aria-label` is no longer rewritten to "Switch to … mode"; `Theme` sets `aria-pressed` only and adds `aria-label="Dark mode"` when the toggle has no name. Use a `<button>` for the toggle; a new `.theme-toggle` class gives it an icon-button style.
+- **`Select` — `iconBasePath`** — `new Select(el, { iconBasePath })` and `Select.init(el, { iconBasePath })` now honour the option (it was documented but the path was hard-coded). New `SelectOptions` type.
+- **`Table` — `iconBasePath`** — new option, passed to the page-size `Select`.
+- **`Scrollbar`** — the `.viewport` becomes focusable (`tabindex="0"`, unless set) with a focus ring, because the native scrollbar is hidden and keyboard users could not scroll it.
+- **`CodeViewer`** — the code area is a labelled group and becomes focusable while it scrolls horizontally, so keyboard users can scroll it. The copy button has `type="button"`.
+- **Docs** — content is in a `<main>` landmark and the top bar is a `<header>`; the theme toggle is a `<button>`; table demos have `data-label` for the mobile card layout and use the correct `badge-*` classes; demo inputs are labelled.
+
 ### 1.7.0 → 1.8.0
 
 Backward-compatible. No code changes are needed; pickers without the new options look and behave as before for mouse users. The markup of the popup gained ARIA roles and focusable buttons (see below), so check custom CSS that targets `.datepicker-month` / `.datepicker-year` as `div`s.
@@ -667,6 +684,7 @@ The Modal component creates dialog overlays with header, content, and footer sec
 | `closeable` | boolean | `true` | Shows a close button and enables Escape/backdrop-click dismissal |
 | `type` | ModalType | `'default'` | `'default'`, `'success'`, `'error'`, `'warning'`, or `'info'` |
 | `iconBasePath` | string | `'svg-icons/'` | Base path to the SVG icon sprite, used by the close icon |
+| `closeLabel` | string | `'Close'` | Accessible name of the close button |
 
 ``` js
 const modal = new Modal({
@@ -685,15 +703,22 @@ modal.destroy();
 
 ### Toast
 
-The Toast component shows brief notification messages.
+The Toast component shows brief notification messages. Toasts are placed in a shared live region, so screen readers announce them: `role="status"` (polite) for default, info, success and warning, `role="alert"` (assertive) for `error`.
 
-| Parameter | Type | Description |
-|---|---|---|
-| `content` | string | The content of the toast |
-| `header` | string | The header of the toast |
-| `markup` | ToastType | Changes the color of the toast: default, success, warning, error |
-| `closeable` | boolean | Allows to close the toast before auto-closure time |
-| `auto-closure` | integer | Optional closure time in ms |
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `content` | string | — | Text of the toast (escaped) |
+| `header` | string | `''` | Optional heading (escaped) |
+| `type` | ToastType | — | `'success'`, `'warning'`, `'error'` or `'info'` |
+| `closeable` | boolean | `true` | Shows a close button |
+| `iconBasePath` | string | `'svg-icons/'` | Base path to the SVG icon sprite, used by the close icon |
+| `closeLabel` | string | `'Close'` | Accessible name of the close button |
+
+``` js
+const toast = new Toast({ header: 'Saved', content: 'Your changes were saved.', type: 'success' });
+toast.show(4000); // auto-hide after 4 s; omit the argument to keep it until closed
+toast.hide();
+```
 
 ### Bottom Sheet
 
@@ -707,6 +732,8 @@ The Bottom Sheet component slides up a panel from the bottom of the screen. On d
 | `closeable` | boolean | `true` | Shows a close button and enables backdrop/Escape dismissal |
 | `snapHeight` | string | `'auto'` | Height preset: `'auto'`, `'half'` (50vh), or `'full'` (100dvh) |
 | `onClose` | function | — | Callback fired after the dismiss animation completes |
+| `iconBasePath` | string | `'svg-icons/'` | Base path to the SVG icon sprite, used by the close icon |
+| `closeLabel` | string | `'Close'` | Accessible name of the close button |
 
 ``` js
 const sheet = new BottomSheet({
@@ -1149,6 +1176,7 @@ table.destroy();              // remove listeners and clear container
 | `data` | TableRow[] | `[]` | Row data, each an object keyed by column `key` |
 | `columns` | TableColumn[] | `[]` | Column definitions: `{ key, label, sortable? }` |
 | `pageSize` | number | `10` | Rows shown per page |
+| `iconBasePath` | string | `'svg-icons/'` | Folder of `icons.svg`, relative to the page; passed to the page-size Select |
 
 ### Date Picker
 
@@ -1493,12 +1521,12 @@ The Select component wraps a native `<select>` element with custom Basix styling
 ```
 
 ``` js
-const sel = new Select('#my-select');
+const sel = new Select('#my-select', { iconBasePath: 'svg-icons/' }); // options are optional
 sel.value();   // returns selected value string, or string[] for multi-select
 sel.destroy(); // removes the document click listener
 
 // Static convenience form — returns a cleanup function to remove the document listener
-const cleanup = Select.init(document.querySelector('#my-select'));
+const cleanup = Select.init(document.querySelector('#my-select'), { iconBasePath: 'svg-icons/' });
 cleanup?.(); // call when the select is removed from the DOM
 ```
 
@@ -1606,7 +1634,7 @@ editor1.destroy();
 
 ### Custom Scrollbar
 
-The Scrollbar component creates custom-styled scrollbars. Supports pointer/touch dragging, track clicking, and automatic thumb sizing. Can be used with any class.
+The Scrollbar component creates custom-styled scrollbars. Supports pointer/touch dragging, track clicking, and automatic thumb sizing. Can be used with any class. The `.viewport` gets `tabindex="0"` (unless it has one) so keyboard users can scroll it with the arrow and Page keys.
 
 ``` html
 <div class="scroll-container" style="height: 100px">
@@ -1677,21 +1705,21 @@ A responsive, infinite-scroll masonry gallery that dynamically arranges image ca
 
 ### Theme Toggle
 
-The Theme component manages light/dark mode switching. Persists preference to localStorage, respects system preference, and supports a keyboard shortcut (Ctrl/Cmd+J). Any element with id `theme-toggle` can work as a switch.
+The Theme component manages light/dark mode switching. Persists preference to localStorage, respects system preference, and supports a keyboard shortcut (Ctrl/Cmd+J). The toggle is optional: pages without one still get the saved or system theme. Use a `<button>` with a fixed name; `Theme` sets `aria-pressed="true"` while dark mode is on and leaves the name alone (a toggle without a name gets `aria-label="Dark mode"`).
 
 ``` html
-<!-- Toggle button — any element works -->
-<div id="theme-toggle" aria-label="Toggle dark mode">
-    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" width="20" height="20">
+<!-- Toggle button (optional) -->
+<button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20">
         <use href="svg-icons/icons.svg#clear_day"/>
     </svg>
-</div>
+</button>
 ```
 
 ``` js
 import { Theme } from '@dodlhuat/basix/js/theme.js';
 
-Theme.init();                 // wire up toggle button + icon, restore saved/system preference
+Theme.init();                 // restore saved/system preference, wire up the toggle if present
 
 Theme.getTheme();             // 'light' | 'dark' — current theme
 Theme.setTheme('dark');       // set explicitly and persist

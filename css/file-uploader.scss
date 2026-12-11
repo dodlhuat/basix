@@ -42,7 +42,7 @@
     height: 40px;
     border-radius: 50%;
     background-color: color-mix(in srgb, var(--accent-color) $tint-medium, var(--background));
-    color: var(--accent-color);
+    color: var(--accent-text);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -51,7 +51,7 @@
 
   .primary-text {
     font-weight: 500;
-    color: var(--accent-color);
+    color: var(--accent-text);
     font-size: 0.875rem;
   }
 
@@ -132,7 +132,7 @@
     justify-content: center;
 
     &:hover {
-      color: var(--error);
+      color: var(--error-text);
       background-color: color-mix(in srgb, var(--error) $tint-medium, var(--background));
     }
   }

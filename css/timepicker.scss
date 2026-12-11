@@ -47,11 +47,11 @@
   }
 
   &:focus-within label {
-    color: var(--accent-color);
+    color: var(--accent-text);
   }
 
   .timespan-picker.is-error .timespan-field-end:focus-within & label {
-    color: var(--error);
+    color: var(--error-text);
   }
 
   input[type="time"] {
@@ -88,7 +88,7 @@
 }
 
 .timespan-picker.is-error .timespan-field-end input[type="time"] {
-  color: var(--error);
+  color: var(--error-text);
 }
 
 .timespan-center {
@@ -112,11 +112,11 @@
   transition: color 0.2s ease, transform 0.2s ease;
 
   .timespan-picker:focus-within & {
-    color: var(--accent-color);
+    color: var(--accent-text);
   }
 
   .timespan-picker.is-error & {
-    color: var(--error);
+    color: var(--error-text);
   }
 }
 

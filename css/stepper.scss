@@ -83,9 +83,7 @@ $connector-thickness: 2px;
 .stepper-desc {
   font-size: 0.6875rem;
   color: var(--secondary-text);
-  opacity: 0.6;
   white-space: nowrap;
-  transition: opacity 0.25s ease;
 }
 
 .stepper-connector {
@@ -118,18 +116,15 @@ $connector-thickness: 2px;
     .stepper-indicator {
       border-color: var(--accent-color);
       background: color-mix(in srgb, var(--accent-color) $tint-medium, var(--background));
-      color: var(--accent-color);
+      color: var(--accent-text);
       animation: stepper-pulse 2.4s ease-out 3;
     }
 
     .stepper-title {
-      color: var(--accent-color);
+      color: var(--accent-text);
       font-weight: 600;
     }
 
-    .stepper-desc {
-      opacity: 0.8;
-    }
   }
 
   &.completed {
@@ -153,17 +148,13 @@ $connector-thickness: 2px;
     .stepper-indicator {
       border-color: var(--error);
       background: color-mix(in srgb, var(--error) $tint-medium, var(--background));
-      color: var(--error);
+      color: var(--error-text);
       animation: none;
     }
 
-    .stepper-title {
-      color: var(--error);
-    }
-
+    .stepper-title,
     .stepper-desc {
-      color: var(--error);
-      opacity: 0.7;
+      color: var(--error-text);
     }
   }
 }

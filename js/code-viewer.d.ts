@@ -4,7 +4,9 @@ declare class CodeViewer {
     private code;
     private language;
     private listeners;
+    private resizeObserver;
     constructor(elementOrSelector: string | HTMLElement, code: string, language?: SupportedLanguage);
+    destroy(): void;
     private highlight;
     private escape;
     private highlightJavaScript;
@@ -12,7 +14,7 @@ declare class CodeViewer {
     private highlightCSS;
     private copyCode;
     private render;
-    destroy(): void;
+    private watchScrollable;
 }
 export { CodeViewer };
 export type { SupportedLanguage };

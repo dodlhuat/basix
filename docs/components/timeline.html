@@ -17,7 +17,7 @@
     <div class="timeline-marker"></div>
     <div class="timeline-content">
       <time class="timeline-time">Jan 2026</time>
-      <h4 class="timeline-title">Project launched</h4>
+      <h3 class="timeline-title">Project launched</h3>
       <p>Initial release published to npm.</p>
     </div>
   </li>
@@ -25,7 +25,7 @@
     <div class="timeline-marker success"></div>
     <div class="timeline-content">
       <time class="timeline-time">Feb 2026</time>
-      <h4 class="timeline-title">v1.1 — Forms</h4>
+      <h3 class="timeline-title">v1.1 — Forms</h3>
       <p>Date picker and file uploader added.</p>
     </div>
   </li>
@@ -37,18 +37,18 @@
     <aside class="sidebar-nav" id="docs-sidebar"></aside>
     <div class="sidebar-backdrop" id="docs-sidebar-backdrop"></div>
     <div class="sidebar-main">
-        <div class="docs-topbar">
+        <header class="docs-topbar">
             <div class="docs-breadcrumb" id="docs-breadcrumb"></div>
             <div class="docs-topbar-actions">
                 <button class="sidebar-toggle" id="docs-mobile-toggle" aria-label="Open navigation">
                     <svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#menu"/></svg>
                 </button>
-                <div id="theme-toggle" class="theme-toggle flex" style="cursor:pointer;">
-                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" style="fill:currentColor;width:20px;height:20px;display:block;" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
-                </div>
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
+                </button>
             </div>
-        </div>
-        <div class="docs-content">
+        </header>
+        <main class="docs-content">
             <h1>Timeline</h1>
             <p class="docs-lead">Vertical event timeline for changelogs, activity feeds, or process histories. Pure CSS — no JavaScript required. Markers support color variants for status communication.</p>
 
@@ -59,7 +59,7 @@
                         <div class="timeline-marker"></div>
                         <div class="timeline-content">
                             <time class="timeline-time">Jan 2026</time>
-                            <h4 class="timeline-title">Project launched</h4>
+                            <h3 class="timeline-title">Project launched</h3>
                             <p>Initial release published to npm with core components.</p>
                         </div>
                     </li>
@@ -67,7 +67,7 @@
                         <div class="timeline-marker success"></div>
                         <div class="timeline-content">
                             <time class="timeline-time">Feb 2026</time>
-                            <h4 class="timeline-title">v1.1 — Forms</h4>
+                            <h3 class="timeline-title">v1.1 — Forms</h3>
                             <p>Date picker, file uploader, and range slider added.</p>
                         </div>
                     </li>
@@ -75,7 +75,7 @@
                         <div class="timeline-marker warning"></div>
                         <div class="timeline-content">
                             <time class="timeline-time">Mar 2026</time>
-                            <h4 class="timeline-title">v1.2 — Charts (beta)</h4>
+                            <h3 class="timeline-title">v1.2 — Charts (beta)</h3>
                             <p>Chart component in public beta — API may change.</p>
                         </div>
                     </li>
@@ -83,7 +83,7 @@
                         <div class="timeline-marker accent"></div>
                         <div class="timeline-content">
                             <time class="timeline-time">Apr 2026</time>
-                            <h4 class="timeline-title">v2.0 planned</h4>
+                            <h3 class="timeline-title">v2.0 planned</h3>
                             <p>Full design token overhaul and new component variants.</p>
                         </div>
                     </li>
@@ -99,7 +99,7 @@
                         </div>
                         <div class="timeline-content">
                             <time class="timeline-time">09:00</time>
-                            <h4 class="timeline-title">Build passed</h4>
+                            <h3 class="timeline-title">Build passed</h3>
                             <p>All 142 tests green.</p>
                         </div>
                     </li>
@@ -109,7 +109,7 @@
                         </div>
                         <div class="timeline-content">
                             <time class="timeline-time">10:15</time>
-                            <h4 class="timeline-title">Deploy failed</h4>
+                            <h3 class="timeline-title">Deploy failed</h3>
                             <p>Out-of-memory on staging — rolled back.</p>
                         </div>
                     </li>
@@ -117,7 +117,7 @@
                         <div class="timeline-marker"></div>
                         <div class="timeline-content">
                             <time class="timeline-time">11:30</time>
-                            <h4 class="timeline-title">Investigating</h4>
+                            <h3 class="timeline-title">Investigating</h3>
                             <p>Memory limit increased in infrastructure config.</p>
                         </div>
                     </li>
@@ -138,7 +138,7 @@
                     <tr><td><code>.accent</code></td><td>Accent color</td></tr>
                 </tbody>
             </table>
-        </div>
+        </main>
     </div>
 </div>
 </body>

@@ -1,5 +1,5 @@
 // Aggregates e2e/.results into a findings summary; with --update-baseline also writes e2e/baseline.json.
-import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
@@ -15,7 +15,11 @@ const baseline = {};
 const byRule = new Map();
 const lines = [];
 
-for (const project of readdirSync(RESULTS).sort()) {
+// Only project folders; SUMMARY.md from an earlier run sits next to them.
+const projects = readdirSync(RESULTS)
+    .filter((name) => statSync(join(RESULTS, name)).isDirectory())
+    .sort();
+for (const project of projects) {
     baseline[project] = {};
     const pages = readdirSync(join(RESULTS, project))
         .filter((f) => f.endsWith('.json'))

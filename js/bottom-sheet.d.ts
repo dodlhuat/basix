@@ -6,6 +6,7 @@ interface BottomSheetOptions {
     snapHeight?: 'auto' | 'half' | 'full';
     onClose?: () => void;
     iconBasePath?: string;
+    closeLabel?: string;
 }
 declare class BottomSheet {
     private readonly content;
@@ -15,6 +16,7 @@ declare class BottomSheet {
     private snapHeight;
     private readonly onClose?;
     private readonly iconBasePath;
+    private readonly closeLabel;
     private wrapper;
     private sheet;
     private listeners;

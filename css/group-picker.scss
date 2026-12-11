@@ -122,7 +122,7 @@
       background: color-mix(in srgb, var(--accent-color) $tint-subtle, transparent);
 
       .group-picker__group-label {
-        color: var(--accent-color);
+        color: var(--accent-text);
       }
     }
   }
@@ -161,7 +161,7 @@
 
     .group-picker__group.is-expanded & {
       transform: rotate(90deg);
-      color: var(--accent-color);
+      color: var(--accent-text);
       opacity: 1;
     }
   }
@@ -198,7 +198,7 @@
 
     &:hover:not(.button-primary):not(:disabled) {
       border-color: var(--accent-color);
-      color: var(--accent-color);
+      color: var(--accent-text);
       background: color-mix(in srgb, var(--accent-color) $tint-subtle, transparent);
       transform: none;
     }
@@ -226,7 +226,7 @@
       background: color-mix(in srgb, var(--accent-color) $tint-subtle, transparent);
 
       .group-picker__group-label {
-        color: var(--accent-color);
+        color: var(--accent-text);
       }
     }
 
@@ -238,7 +238,7 @@
 
   &__leaf-check {
     flex-shrink: 0;
-    color: var(--accent-color);
+    color: var(--accent-text);
     opacity: 0;
     transform: scale(0.3);
     transition: opacity 0.18s ease,
@@ -278,7 +278,7 @@
 
     &.is-selected {
       background: color-mix(in srgb, var(--accent-color) $tint-medium, var(--background));
-      color: var(--accent-color);
+      color: var(--accent-text);
       outline: 1px solid color-mix(in srgb, var(--accent-color) 35%, transparent);
       font-weight: 500;
     }

@@ -88,7 +88,7 @@
         }
 
         &.is-active {
-            color: var(--accent-color);
+            color: var(--accent-text);
             border-left-color: var(--accent-color);
             background: color-mix(in srgb, var(--accent-color) $tint-subtle, transparent);
             font-weight: 500;
@@ -164,7 +164,7 @@
         border-radius: $border-radius;
         font-size: 0.8rem;
         font-family: ui-monospace, "Cascadia Code", "SF Mono", monospace;
-        color: var(--accent-color);
+        color: var(--accent-text);
 
         &::before {
             content: 'import';
@@ -243,7 +243,7 @@
                 font-size: 0.78em;
                 background: color-mix(in srgb, var(--accent-color) $tint-medium, transparent);
                 border-color: color-mix(in srgb, var(--accent-color) $tint-strong, transparent);
-                color: var(--accent-color);
+                color: var(--accent-text);
             }
         }
 
@@ -265,7 +265,7 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--accent-color);
+        color: var(--accent-text);
         background: color-mix(in srgb, var(--accent-color) $tint-medium, transparent);
         border: 1px solid color-mix(in srgb, var(--accent-color) $tint-strong, transparent);
         border-radius: 2rem;

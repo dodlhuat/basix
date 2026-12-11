@@ -10,12 +10,14 @@ interface TableOptions {
     data?: TableRow[];
     columns?: TableColumn[];
     pageSize?: number;
+    iconBasePath?: string;
 }
 declare class Table {
     private container;
     private data;
     private columns;
     private pageSize;
+    private readonly iconBasePath;
     private currentPage;
     private sortColumn;
     private sortDirection;

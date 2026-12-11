@@ -82,32 +82,32 @@
   &.is-focused,
   &.is-active {
     background: var(--secondary-background);
-    color: var(--accent-color);
+    color: var(--accent-text);
 
     .context-menu-icon {
-      color: var(--accent-color);
+      color: var(--accent-text);
     }
 
     .context-menu-chevron {
-      color: var(--accent-color);
+      color: var(--accent-text);
       opacity: 0.8;
     }
   }
 
   &.is-destructive {
-    color: var(--error);
+    color: var(--error-text);
 
     .context-menu-icon {
-      color: var(--error);
+      color: var(--error-text);
     }
 
     &:hover,
     &.is-focused {
       background: color-mix(in srgb, var(--error) $tint-subtle, var(--background));
-      color: var(--error);
+      color: var(--error-text);
 
       .context-menu-icon {
-        color: var(--error);
+        color: var(--error-text);
       }
     }
   }

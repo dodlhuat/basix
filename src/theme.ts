@@ -2,8 +2,8 @@ type ThemeMode = 'light' | 'dark';
 
 /** DOM element references used by the Theme static class. */
 interface ThemeElements {
-    toggleBtn: HTMLElement;
-    icon: HTMLElement;
+    toggleBtn: HTMLElement | null;
+    icon: HTMLElement | null;
     status: HTMLElement | null;
 }
 
@@ -18,19 +18,12 @@ class Theme {
     public static init(): void {
         this.root = document.documentElement;
 
-        const toggleBtn = document.getElementById('theme-toggle');
-        const icon = document.getElementById('theme-icon');
-        const status = document.getElementById('status');
-
-        if (!toggleBtn || !icon) {
-            console.error('Theme toggle: missing DOM elements', { toggleBtn, icon });
-            if (status) {
-                status.textContent = 'Error: missing toggle elements (check IDs).';
-            }
-            return;
-        }
-
-        this.elements = { toggleBtn, icon, status };
+        // The toggle is optional: without it the saved or system theme is still applied and Ctrl/⌘+J still works.
+        this.elements = {
+            toggleBtn: document.getElementById('theme-toggle'),
+            icon: document.getElementById('theme-icon'),
+            status: document.getElementById('status'),
+        };
 
         if (window.matchMedia) {
             this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -74,15 +67,22 @@ class Theme {
     }
 
     private static applyTheme(theme: ThemeMode): void {
-        if (!this.elements) return;
-
+        this.root ??= document.documentElement;
         this.root.setAttribute('data-theme', theme);
 
         const isDark = theme === 'dark';
-        const { toggleBtn, icon } = this.elements;
+        const toggleBtn = this.elements?.toggleBtn;
+        const icon = this.elements?.icon;
 
-        toggleBtn.setAttribute('aria-pressed', String(isDark));
-        toggleBtn.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+        // A toggle button keeps one name; its state is aria-pressed. Name it only when the markup does not.
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-pressed', String(isDark));
+            if (!toggleBtn.hasAttribute('aria-label') && !toggleBtn.textContent?.trim()) {
+                toggleBtn.setAttribute('aria-label', 'Dark mode');
+            }
+        }
+
+        if (!icon) return;
 
         const useEl = icon.querySelector('use');
         if (useEl) {
@@ -104,8 +104,6 @@ class Theme {
     }
 
     private static toggleTheme(): void {
-        if (!this.elements) return;
-
         try {
             const current = this.getCurrentTheme();
             const next: ThemeMode = current === 'dark' ? 'light' : 'dark';
@@ -114,16 +112,14 @@ class Theme {
             this.applyTheme(next);
         } catch (err) {
             console.error('Error toggling theme', err);
-            if (this.elements.status) {
+            if (this.elements?.status) {
                 this.elements.status.textContent = 'Error toggling theme (see console).';
             }
         }
     }
 
     private static bindToggleClick(): void {
-        if (!this.elements) return;
-
-        this.elements.toggleBtn.addEventListener('click', () => this.toggleTheme());
+        this.elements?.toggleBtn?.addEventListener('click', () => this.toggleTheme());
     }
 
     private static bindKeyboardShortcut(): void {

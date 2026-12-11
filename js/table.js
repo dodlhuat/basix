@@ -5,6 +5,7 @@ class Table {
     data;
     columns;
     pageSize;
+    iconBasePath;
     currentPage;
     sortColumn;
     sortDirection;
@@ -22,6 +23,7 @@ class Table {
         this.data = options.data ?? [];
         this.columns = options.columns ?? [];
         this.pageSize = options.pageSize ?? 10;
+        this.iconBasePath = options.iconBasePath ?? 'svg-icons/';
         this.currentPage = 1;
         this.sortColumn = null;
         this.sortDirection = 'asc';
@@ -95,7 +97,7 @@ class Table {
         selectGroup.appendChild(pageSizeSelect);
         controlsDiv.appendChild(selectGroup);
         this.container.appendChild(controlsDiv);
-        new Select('#' + pageSizeSelect.id);
+        new Select('#' + pageSizeSelect.id, { iconBasePath: this.iconBasePath });
     }
     renderTableStructure() {
         const wrapper = document.createElement('div');

@@ -133,8 +133,9 @@
   margin-top: 4px;
   // A solid, pre-mixed color rather than opacity: opacity on top of
   // secondary-background (incoming bubbles) drops under 4.5:1 in light
-  // theme well before it reads as visibly "muted".
-  color: var(--secondary-text);
+  // theme well before it reads as visibly "muted". The incoming bubble's blue
+  // tint is darker than --secondary-background, so the tone is darkened a bit.
+  color: color-mix(in oklab, var(--secondary-text) 85%, var(--primary-text));
 }
 
 [data-theme="dark"] {

@@ -40,6 +40,7 @@ textarea, select, .select .dropdown, input {
   box-sizing: border-box;
   background-color: var(--background);
   min-height: calc($form-height * 1.3);
+  font-family: inherit;
   font-size: $spacing;
   color: var(--primary-text);
   @include field-shadow-rest();
@@ -51,7 +52,7 @@ textarea, select, .select .dropdown, input {
 
   &::placeholder {
     color: var(--secondary-text);
-    opacity: 0.65;
+    opacity: 1;
     font-weight: 400;
   }
 
@@ -180,7 +181,7 @@ select {
 
   .dropdown-option.selected {
     background: color-mix(in srgb, var(--accent-color) $tint-medium, transparent);
-    color: var(--accent-color);
+    color: var(--accent-text);
     font-weight: 500;
 
     &::after {
@@ -228,7 +229,7 @@ select {
         top: 50%;
         transform: translateY(-50%);
         cursor: pointer;
-        color: var(--accent-color);
+        color: var(--accent-text);
         width: 0.9375rem;
         height: 0.9375rem;
       }

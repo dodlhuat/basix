@@ -60,25 +60,25 @@ PushMenu.destroy();`, 'js');
     <aside class="sidebar-nav" id="docs-sidebar"></aside>
     <div class="sidebar-backdrop" id="docs-sidebar-backdrop"></div>
     <div class="sidebar-main">
-        <div class="docs-topbar">
+        <header class="docs-topbar">
             <div class="docs-breadcrumb" id="docs-breadcrumb"></div>
             <div class="docs-topbar-actions">
                 <button class="sidebar-toggle" id="docs-mobile-toggle" aria-label="Open navigation">
                     <svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#menu"/></svg>
                 </button>
-                <div id="theme-toggle" class="theme-toggle flex" style="cursor:pointer;">
-                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" style="fill:currentColor;width:20px;height:20px;display:block;" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
-                </div>
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
+                </button>
             </div>
-        </div>
-        <div class="docs-content">
+        </header>
+        <main class="docs-content">
             <h1>Push Menu</h1>
             <p class="docs-lead">A sidebar navigation that slides in and "pushes" the main content to the side when opened. Built on a CSS checkbox toggle — no JS required for basic use. Nested items are extracted into sliding sub-panels automatically.</p>
 
             <h2>Demo</h2>
             <p>Click the hamburger icon to open the menu. Try nested items like "Settings" or "Projects" to see sub-panel navigation.</p>
             <div class="docs-demo" style="padding:0;overflow:hidden;border-radius:var(--border-radius);height:400px;">
-                <iframe src="push-menu-demo.html" style="width:100%;height:100%;border:none;border-radius:inherit;"></iframe>
+                <iframe src="push-menu-demo.html" title="Push menu demo" style="width:100%;height:100%;border:none;border-radius:inherit;"></iframe>
             </div>
             <p style="margin-top:0.5rem;"><a href="push-menu-demo.html" target="_blank" class="link">Open demo in new tab &rarr;</a></p>
 
@@ -116,7 +116,7 @@ PushMenu.destroy();`, 'js');
                     <tr><td><code>.push-menu-backdrop</code></td><td>Overlay that closes the menu on click.</td></tr>
                 </tbody>
             </table>
-        </div>
+        </main>
     </div>
 </div>
 </body>

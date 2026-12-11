@@ -86,18 +86,18 @@
     <aside class="sidebar-nav" id="docs-sidebar"></aside>
     <div class="sidebar-backdrop" id="docs-sidebar-backdrop"></div>
     <div class="sidebar-main">
-        <div class="docs-topbar">
+        <header class="docs-topbar">
             <div class="docs-breadcrumb" id="docs-breadcrumb"></div>
             <div class="docs-topbar-actions">
                 <button class="sidebar-toggle" id="docs-mobile-toggle" aria-label="Open navigation">
                     <svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#menu"/></svg>
                 </button>
-                <div id="theme-toggle" class="theme-toggle flex" style="cursor:pointer;">
-                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" style="fill:currentColor;width:20px;height:20px;display:block;" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
-                </div>
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
+                </button>
             </div>
-        </div>
-        <div class="docs-content">
+        </header>
+        <main class="docs-content">
             <h1>Icons</h1>
             <p class="docs-lead">Full Google Material Icon SVG sprite — reference via <code>&lt;use href&gt;</code> to stay sharp at any size and inherit <code>currentColor</code>. Click any icon to copy its markup to the clipboard.</p>
 
@@ -117,9 +117,9 @@
                 <svg width="24" height="24" fill="currentColor"><use href="#star"/></svg>
                 <svg width="36" height="36" fill="currentColor"><use href="#star"/></svg>
                 <svg width="48" height="48" fill="currentColor"><use href="#star"/></svg>
-                <svg width="32" height="32" style="color:var(--accent-color);fill:currentColor;"><use href="#star"/></svg>
-                <svg width="32" height="32" style="color:var(--success);fill:currentColor;"><use href="#star"/></svg>
-                <svg width="32" height="32" style="color:var(--error);fill:currentColor;"><use href="#star"/></svg>
+                <svg width="32" height="32" style="color:var(--accent-text);fill:currentColor;"><use href="#star"/></svg>
+                <svg width="32" height="32" style="color:var(--success-text);fill:currentColor;"><use href="#star"/></svg>
+                <svg width="32" height="32" style="color:var(--error-text);fill:currentColor;"><use href="#star"/></svg>
             </div>
             <p style="margin-top:0.75rem;font-size:0.9rem;color:var(--secondary-text);">Set <code>width</code> and <code>height</code> on the <code>&lt;svg&gt;</code> element. Colour follows <code>fill: currentColor</code> so you can use any CSS <code>color</code> property.</p>
 
@@ -130,7 +130,7 @@
                 <svg class="icon-svg icon-toggle is-active" width="28" height="28" onclick="this.classList.toggle('is-active')"><use href="#star"/></svg>
                 <svg class="icon-svg icon-toggle" width="28" height="28" onclick="this.classList.toggle('is-active')"><use href="#bookmark_check"/></svg>
             </div>
-        </div>
+        </main>
     </div>
 </div>
 </body>

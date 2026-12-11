@@ -5,6 +5,7 @@ interface ToastOptions {
     type?: ToastType;
     closeable?: boolean;
     iconBasePath?: string;
+    closeLabel?: string;
 }
 declare class Toast {
     private readonly content;
@@ -21,6 +22,7 @@ declare class Toast {
     constructor(content: string, header?: string, type?: ToastType, closeable?: boolean);
     show(ms?: number): void;
     hide(): void;
+    private getLiveRegion;
     private startTimer;
     destroy(): void;
     private buildTemplate;

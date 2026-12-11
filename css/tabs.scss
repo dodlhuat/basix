@@ -43,11 +43,11 @@
   border-bottom: 2px solid transparent;
 
   &:hover {
-    color: var(--accent-color);
+    color: var(--accent-text);
   }
 
   &.active {
-    color: var(--accent-color);
+    color: var(--accent-text);
     font-weight: 600;
     border-bottom-color: var(--accent-color);
   }

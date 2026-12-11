@@ -58,18 +58,18 @@
     <aside class="sidebar-nav" id="docs-sidebar"></aside>
     <div class="sidebar-backdrop" id="docs-sidebar-backdrop"></div>
     <div class="sidebar-main">
-        <div class="docs-topbar">
+        <header class="docs-topbar">
             <div class="docs-breadcrumb" id="docs-breadcrumb"></div>
             <div class="docs-topbar-actions">
                 <button class="sidebar-toggle" id="docs-mobile-toggle" aria-label="Open navigation">
                     <svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#menu"/></svg>
                 </button>
-                <div id="theme-toggle" class="theme-toggle flex" aria-label="Toggle dark mode" style="cursor:pointer;">
-                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" style="fill:currentColor;width:20px;height:20px;display:block;" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
-                </div>
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
+                </button>
             </div>
-        </div>
-        <div class="docs-content">
+        </header>
+        <main class="docs-content">
             <h1>Customizing</h1>
             <p class="docs-lead">What you can override, and how. See <a href="colors.html">Colors &amp; Tokens</a> for a visual swatch preview of the palette.</p>
 
@@ -112,18 +112,20 @@
                     <tr><td><code>--accent-color-lighten</code></td><td>Accent variant (gradients, hover). Derived from <code>--accent-color</code> — no need to override it</td><td><code>color-mix(in oklab, accent 60%, white)</code> (≈ <code>#86A4EF</code>)</td><td><code>color-mix(in srgb, accent 73%, black)</code> (≈ <code>#145A83</code>, darker than the accent)</td></tr>
                     <tr><td><code>--accent-color-tint</code></td><td>12% accent tint, for subtle backgrounds. Derived from <code>--accent-color</code></td><td><code>color-mix(…)</code></td><td><code>color-mix(…)</code></td></tr>
                     <tr><td><code>--accent-color-text</code></td><td>Light text/border tone on <code>--primary-dark</code> surfaces (chart tooltip, flyout menu). Not derived from the accent and not a contrast color for it — use <code>--on-accent</code> for text on accent fills</td><td><code>#D8D9E0</code></td><td><code>#B2B3BD</code></td></tr>
+                    <tr><td><code>--accent-text</code></td><td>Accent colour as text (links, active tabs, inline code); reaches 4.5:1 on the page and on accent tints. Derived from <code>--accent-color</code></td><td><code>color-mix(in oklab, accent 85%, black)</code></td><td><code>color-mix(in oklab, accent 75%, white)</code></td></tr>
                     <tr><td><code>--on-accent</code></td><td>Text/icon colour on top of accent-coloured surfaces</td><td><code>#FFFFFF</code></td><td><em>not redefined — stays</em> <code>#FFFFFF</code></td></tr>
-                    <tr><td><code>--link-color</code></td><td>Hyperlink colour</td><td><code>var(--accent-color)</code></td><td><code>#2B8CC4</code></td></tr>
+                    <tr><td><code>--link-color</code></td><td>Hyperlink colour</td><td><code>var(--accent-text)</code></td><td><code>var(--accent-text)</code></td></tr>
                     <tr><td><code>--error</code></td><td>Error state colour</td><td><code>#D64545</code></td><td><code>#FF6B6B</code></td></tr>
                     <tr><td><code>--error-text</code></td><td>Error text colour</td><td><code>#C13327</code></td><td><code>var(--error)</code></td></tr>
                     <tr><td><code>--error-tint</code></td><td>12% error tint background</td><td><code>color-mix(…)</code></td><td><code>color-mix(…)</code></td></tr>
                     <tr><td><code>--warning</code></td><td>Warning state colour</td><td><code>#C28A00</code></td><td><code>#F7B500</code></td></tr>
-                    <tr><td><code>--warning-text</code></td><td>Warning text colour</td><td><code>#8A6D00</code></td><td><code>var(--warning)</code></td></tr>
+                    <tr><td><code>--warning-text</code></td><td>Warning text colour</td><td><code>#755C00</code></td><td><code>var(--warning)</code></td></tr>
                     <tr><td><code>--warning-tint</code></td><td>12% warning tint background</td><td><code>color-mix(…)</code></td><td><code>color-mix(…)</code></td></tr>
                     <tr><td><code>--success</code></td><td>Success state colour</td><td><code>#2E8B57</code></td><td><code>#5CC689</code></td></tr>
-                    <tr><td><code>--success-text</code></td><td>Success text colour</td><td><code>#1F7A4C</code></td><td><code>var(--success)</code></td></tr>
+                    <tr><td><code>--success-text</code></td><td>Success text colour</td><td><code>#19693F</code></td><td><code>var(--success)</code></td></tr>
                     <tr><td><code>--success-tint</code></td><td>12% success tint background</td><td><code>color-mix(…)</code></td><td><code>color-mix(…)</code></td></tr>
-                    <tr><td><code>--disabled</code></td><td>Disabled control colour</td><td><code>#D8D9E0</code></td><td><code>#303136</code></td></tr>
+                    <tr><td><code>--disabled</code></td><td>Disabled control border/background (not for text)</td><td><code>#D8D9E0</code></td><td><code>#303136</code></td></tr>
+                    <tr><td><code>--disabled-text</code></td><td>Text of disabled controls and unavailable days</td><td><code>#8B8D98</code></td><td><code>#6A6B73</code></td></tr>
                     <tr><td><code>--primary-dark</code></td><td>Fixed dark surface (chart tooltip, push-menu panel) — same role in both themes</td><td><code>#1A1B1F</code></td><td><code>#0C0C0E</code></td></tr>
                     <tr><td><code>--primary-light</code></td><td>Text/surface colour paired with <code>--primary-dark</code></td><td><code>#F0F1F3</code></td><td><code>#1E1F23</code></td></tr>
                     <tr><td><code>--hover</code></td><td>Hover-state overlay</td><td><code>rgba(0,0,0,.04)</code></td><td><code>rgba(255,255,255,.05)</code></td></tr>
@@ -247,7 +249,7 @@
             <h2>Runtime properties — don't override</h2>
             <p>Set by component JavaScript to position and animate individual elements. They aren't theming knobs — overriding them fights the component's own layout logic instead of customizing it:</p>
             <p style="font-size:0.85rem;"><code>--path-length</code>, <code>--animation-delay</code>, <code>--delay</code>, <code>--span-col</code>, <code>--span-len</code>, <code>--span-lane</code>, <code>--span-lanes</code>, <code>--allday-lanes</code>, <code>--cont-before</code>, <code>--cont-after</code>, <code>--range-start</code>, <code>--range-end</code>, <code>--range-fill</code>, <code>--left</code>, <code>--right</code>, <code>--hex</code>, <code>--parent</code>, <code>--popover-arrow-offset</code></p>
-        </div>
+        </main>
     </div>
 </div>
 </body>

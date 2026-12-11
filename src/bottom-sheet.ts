@@ -1,4 +1,4 @@
-import { sanitizeHtml, escapeAttr } from './utils.js';
+import { sanitizeHtml, closeButtonHtml } from './utils.js';
 import { ListenerGroup } from './listeners.js';
 
 /** Options for configuring a BottomSheet instance. */
@@ -10,6 +10,8 @@ interface BottomSheetOptions {
     snapHeight?: 'auto' | 'half' | 'full';
     onClose?: () => void;
     iconBasePath?: string;
+    /** Accessible name of the close button. Default `'Close'`. */
+    closeLabel?: string;
 }
 
 /** Slide-up sheet that attaches to the bottom of the viewport. */
@@ -21,6 +23,7 @@ class BottomSheet {
     private snapHeight: 'auto' | 'half' | 'full';
     private readonly onClose?: () => void;
     private readonly iconBasePath: string;
+    private readonly closeLabel: string;
 
     private wrapper: HTMLElement | null = null;
     private sheet: HTMLElement | null = null;
@@ -39,6 +42,7 @@ class BottomSheet {
         this.snapHeight = options.snapHeight ?? 'auto';
         this.onClose = options.onClose;
         this.iconBasePath = options.iconBasePath ?? 'svg-icons/';
+        this.closeLabel = options.closeLabel ?? 'Close';
     }
 
     public show(): void {
@@ -168,9 +172,7 @@ class BottomSheet {
     private buildTemplate(): string {
         const snapClass = this.snapHeight !== 'auto' ? ` snap-${this.snapHeight}` : '';
 
-        const closeButton = this.closeable
-            ? `<svg class="icon-svg close" aria-hidden="true"><use href="${escapeAttr(this.iconBasePath)}icons.svg#close"/></svg>`
-            : '';
+        const closeButton = this.closeable ? closeButtonHtml(this.iconBasePath, this.closeLabel) : '';
 
         const headerHtml =
             this.header !== undefined

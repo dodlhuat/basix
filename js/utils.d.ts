@@ -14,5 +14,6 @@ interface SanitizeOptions {
     strict?: boolean;
 }
 declare function sanitizeHtml(html: string, options?: SanitizeOptions): string;
-export { utils, escapeHtml, escapeAttr, isSafeUrl, sanitizeHtml };
+declare function closeButtonHtml(iconBasePath: string, label: string): string;
+export { utils, escapeHtml, escapeAttr, isSafeUrl, sanitizeHtml, closeButtonHtml };
 export type { SanitizeOptions };

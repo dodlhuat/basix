@@ -23,7 +23,7 @@
 }
 
 .code-language {
-  color: #888;
+  color: #a3a3a3;
   font-size: 0.75rem;
   text-transform: uppercase;
   font-weight: 600;
@@ -51,6 +51,11 @@
 .code-content {
   padding: $spacing;
   overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+  }
 }
 
 .code-content pre {

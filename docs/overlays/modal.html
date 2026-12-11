@@ -46,18 +46,18 @@ new Modal({
     <aside class="sidebar-nav" id="docs-sidebar"></aside>
     <div class="sidebar-backdrop" id="docs-sidebar-backdrop"></div>
     <div class="sidebar-main">
-        <div class="docs-topbar">
+        <header class="docs-topbar">
             <div class="docs-breadcrumb" id="docs-breadcrumb"></div>
             <div class="docs-topbar-actions">
                 <button class="sidebar-toggle" id="docs-mobile-toggle" aria-label="Open navigation">
                     <svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#menu"/></svg>
                 </button>
-                <div id="theme-toggle" class="theme-toggle flex" aria-label="Toggle dark mode" style="cursor:pointer;">
-                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" style="fill:currentColor;width:20px;height:20px;display:block;" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
-                </div>
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode">
+                    <svg id="theme-icon" data-icon-light="clear_day" data-icon-dark="bedtime" aria-hidden="true" width="20" height="20"><use href="../../svg-icons/icons.svg#clear_day"/></svg>
+                </button>
             </div>
-        </div>
-        <div class="docs-content">
+        </header>
+        <main class="docs-content">
             <h1>Modal</h1>
             <p class="docs-lead">Dialog overlays with header, content, and footer sections. Supports semantic types, a close button, backdrop and Escape key dismissal. Built entirely in JavaScript — no HTML markup required.</p>
             <p class="docs-import">{ Modal } from '/basix/js/modal.js'</p>
@@ -84,9 +84,10 @@ new Modal({
                     <tr><td><code>footer</code></td><td>string</td><td>—</td><td>HTML string for the modal footer, typically action buttons. Sanitized.</td></tr>
                     <tr><td><code>type</code></td><td>default | success | error | warning | info</td><td><code>'default'</code></td><td>Applies a semantic colour to the modal header.</td></tr>
                     <tr><td><code>closeable</code></td><td>boolean</td><td><code>true</code></td><td>Shows × button and enables backdrop/Escape dismissal.</td></tr>
+                    <tr><td><code>closeLabel</code></td><td>string</td><td><code>'Close'</code></td><td>Accessible name of the close button.</td></tr>
                 </tbody>
             </table>
-        </div>
+        </main>
     </div>
 </div>
 </body>
