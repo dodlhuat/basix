@@ -1,7 +1,17 @@
 import { computePosition } from './position.js';
 import { ListenerGroup } from './listeners.js';
 
-const DEFAULT_LABELS = { set: 'Set', previous: 'Previous', next: 'Next' };
+const DEFAULT_LABELS = {
+    set: 'Set',
+    previous: 'Previous',
+    next: 'Next',
+    dialog: 'Choose date',
+    chooseMonth: 'Choose month',
+    chooseYear: 'Choose year',
+};
+
+// Containers whose focus trap or inertness would lock the popup out if it stayed in <body>.
+const MODAL_HOST_SELECTOR = 'dialog, [aria-modal="true"], .modal-wrapper';
 
 /** Localised names and labels for the DatePicker. */
 interface DatePickerLocales {
@@ -13,6 +23,30 @@ interface DatePickerLocales {
     previous?: string;
     /** Accessible name of the "next" button. Default `'Next'`. */
     next?: string;
+    /** Accessible name of the calendar popup. Default `'Choose date'`. */
+    dialog?: string;
+    /** Added to the accessible name of the month button in the header. Default `'Choose month'`. */
+    chooseMonth?: string;
+    /** Added to the accessible name of the year button in the header. Default `'Choose year'`. */
+    chooseYear?: string;
+    /** Accessible name of a day, e.g. `24. Dezember 2026`. Must contain the day number. Default `'24 December 2026'` from `months`. */
+    dayLabel?: (date: Date) => string;
+}
+
+/** Marker for a single day, returned by `dayMarker`. */
+interface DatePickerDayMarker {
+    /** Extra CSS class(es) for the day cell, e.g. `'datepicker-day--muted is-holiday'`. */
+    className?: string;
+    /** Short text: shown as the cell's tooltip and appended to its accessible name. */
+    label?: string;
+    /** Makes the day unselectable, like a day outside `min`/`max`. */
+    disabled?: boolean;
+}
+
+/** One entry of the legend shown under the day grid. */
+interface DatePickerLegendItem {
+    className: string;
+    label: string;
 }
 
 /** Configuration options for the DatePicker. */
@@ -26,6 +60,9 @@ interface DatePickerOptions {
     locales?: DatePickerLocales;
     format?: (date: Date) => string;
     onSelect?: (date: Date | DateRange) => void;
+    /** Called for every rendered day cell, on every render. Keep it cheap. */
+    dayMarker?: (date: Date) => DatePickerDayMarker | null | undefined;
+    legend?: DatePickerLegendItem[];
 }
 
 /** A date range with optional start and end dates. */
@@ -55,7 +92,11 @@ class DatePicker {
     private selectedMinutes: number;
     private calendar!: HTMLDivElement;
     private backdrop!: HTMLDivElement;
+    private liveRegion!: HTMLDivElement;
     private clockMode: 'hours' | 'minutes' = 'hours';
+    private focusedDate: Date | null = null;
+    private opener: HTMLElement | null = null;
+    private lockedOverflow: string | null = null;
     private listeners = new ListenerGroup();
     private showListeners: ListenerGroup | null = null;
     private clockListeners: ListenerGroup | null = null;
@@ -102,6 +143,16 @@ class DatePicker {
         this.init();
     }
 
+    /** Re-renders the calendar, e.g. after the data behind `dayMarker` has loaded. Keeps keyboard focus. */
+    public refresh(): void {
+        this.render();
+    }
+
+    public setDayMarker(dayMarker: DatePickerOptions['dayMarker']): void {
+        this.options.dayMarker = dayMarker;
+        this.render();
+    }
+
     private init(): void {
         this.createCalendarElement();
         this.attachEvents();
@@ -111,7 +162,16 @@ class DatePicker {
     private createCalendarElement(): void {
         this.calendar = document.createElement('div');
         this.calendar.className = 'datepicker';
+        this.calendar.setAttribute('role', 'dialog');
+        this.calendar.setAttribute('aria-modal', 'true');
+        this.calendar.setAttribute('aria-label', this.options.locales?.dialog ?? DEFAULT_LABELS.dialog);
         document.body.appendChild(this.calendar);
+
+        this.liveRegion = document.createElement('div');
+        this.liveRegion.className = 'datepicker-live';
+        this.liveRegion.setAttribute('aria-live', 'polite');
+        this.liveRegion.setAttribute('aria-atomic', 'true');
+        this.calendar.appendChild(this.liveRegion);
 
         this.backdrop = document.createElement('div');
         this.backdrop.className = 'datepicker-backdrop';
@@ -119,20 +179,23 @@ class DatePicker {
     }
 
     private attachEvents(): void {
-        const toggle = (e: Event): void => {
+        const toggle = (e: MouseEvent): void => {
             e.preventDefault();
             e.stopPropagation();
 
-            if (this.calendar.classList.contains('visible')) {
+            if (this.isOpen()) {
                 this.hide();
             } else {
-                this.show();
+                // detail is 0 for clicks that come from the keyboard rather than a pointer.
+                this.show(e.detail === 0);
             }
         };
 
         const sig = { signal: this.listeners.signal };
 
         this.input?.addEventListener('click', toggle, sig);
+        this.input?.addEventListener('keydown', this.handleInputKeydown, sig);
+        this.calendar.addEventListener('keydown', this.handleCalendarKeydown, sig);
 
         this.backdrop.addEventListener(
             'click',
@@ -145,19 +208,40 @@ class DatePicker {
         );
     }
 
-    private show(): void {
+    private isOpen(): boolean {
+        return this.calendar.classList.contains('visible');
+    }
+
+    private show(moveFocus = false): void {
+        if (this.isOpen()) {
+            if (moveFocus) this.focusDefault();
+            return;
+        }
+
+        const active = document.activeElement;
+        this.opener = active instanceof HTMLElement && active !== document.body ? active : this.input;
+
         if (this.options.timePicker) {
             this.clockMode = 'hours';
         }
 
+        this.mountInHost();
         this.alignViewForOpen();
+        this.focusedDate = null;
         this.render();
 
         const isMobile = window.innerWidth <= 640;
 
+        this.showListeners?.destroy();
+        this.showListeners = new ListenerGroup();
+        const showSignal = this.showListeners.signal;
+        // Capture on window runs before a surrounding dialog's own Escape handling.
+        window.addEventListener('keydown', this.handleEscapeCapture, { capture: true, signal: showSignal });
+
         if (isMobile) {
             this.calendar.classList.add('mobile');
             this.backdrop.classList.add('visible');
+            this.lockedOverflow ??= document.body.style.overflow;
             document.body.style.overflow = 'hidden';
 
             this.calendar.style.top = '';
@@ -165,9 +249,10 @@ class DatePicker {
         } else {
             this.calendar.classList.remove('mobile');
             this.backdrop.classList.remove('visible');
-            document.body.style.overflow = '';
 
             if (this.input) {
+                this.calendar.style.top = '0px';
+                this.calendar.style.left = '0px';
                 this.calendar.style.display = 'block';
                 this.calendar.style.visibility = 'hidden';
                 const calRect = this.calendar.getBoundingClientRect();
@@ -176,13 +261,14 @@ class DatePicker {
 
                 const { left, top } = computePosition(this.input.getBoundingClientRect(), calRect, { placement: 'bottom', align: 'start', offset: 5 });
 
-                this.calendar.style.top = `${top}px`;
-                this.calendar.style.left = `${left}px`;
+                // At top/left 0 the rect is the origin of the containing block, which is not the
+                // viewport when the picker sits inside a transformed modal.
+                this.calendar.style.top = `${top - calRect.top}px`;
+                this.calendar.style.left = `${left - calRect.left}px`;
             }
 
             setTimeout(() => {
-                if (this.calendar.classList.contains('visible')) {
-                    this.showListeners = new ListenerGroup();
+                if (this.isOpen() && !showSignal.aborted) {
                     document.addEventListener(
                         'click',
                         (e: Event) => {
@@ -191,23 +277,79 @@ class DatePicker {
                                 this.hide();
                             }
                         },
-                        { signal: this.showListeners.signal },
+                        { signal: showSignal },
                     );
                 }
             }, 0);
         }
 
         this.calendar.classList.add('visible');
+
+        if (moveFocus) this.focusDefault();
     }
 
     private hide(): void {
+        const wasOpen = this.isOpen();
+        const hadFocus = this.calendar.contains(document.activeElement);
+
         this.calendar.classList.remove('visible');
         this.backdrop.classList.remove('visible');
-        document.body.style.overflow = '';
+
+        if (this.lockedOverflow !== null) {
+            document.body.style.overflow = this.lockedOverflow;
+            this.lockedOverflow = null;
+        }
 
         this.showListeners?.destroy();
         this.showListeners = null;
+
+        if (wasOpen && hadFocus) {
+            const target = this.opener?.isConnected ? this.opener : this.input;
+            target?.focus({ preventScroll: true });
+        }
     }
+
+    private mountInHost(): void {
+        const host = this.input?.closest<HTMLElement>(MODAL_HOST_SELECTOR) ?? document.body;
+        if (this.calendar.parentElement !== host) {
+            host.appendChild(this.backdrop);
+            host.appendChild(this.calendar);
+        }
+    }
+
+    private handleEscapeCapture = (e: KeyboardEvent): void => {
+        if (e.key !== 'Escape' || !this.isOpen()) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.hide();
+    };
+
+    private handleInputKeydown = (e: KeyboardEvent): void => {
+        const readOnly = this.input?.readOnly ?? false;
+        const opens = e.key === 'ArrowDown' || (readOnly && (e.key === 'Enter' || e.key === ' '));
+        if (!opens) return;
+        e.preventDefault();
+        this.show(true);
+    };
+
+    private handleCalendarKeydown = (e: KeyboardEvent): void => {
+        if (e.key !== 'Tab') return;
+
+        const focusable = [...this.calendar.querySelectorAll<HTMLButtonElement>('button:not(:disabled):not([tabindex="-1"])')];
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+
+        if (e.shiftKey && (active === first || !this.calendar.contains(active))) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && (active === last || !this.calendar.contains(active))) {
+            e.preventDefault();
+            first.focus();
+        }
+    };
 
     private getInitialDate(): Date {
         const { initialDate } = this.options;
@@ -240,7 +382,12 @@ class DatePicker {
     }
 
     private render(): void {
-        this.calendar.innerHTML = '';
+        const active = document.activeElement;
+        const focusKey = active instanceof HTMLElement && this.calendar.contains(active) ? (active.dataset.focusKey ?? null) : null;
+
+        for (const child of [...this.calendar.children]) {
+            if (child !== this.liveRegion) child.remove();
+        }
 
         const header = this.createHeader();
         let content: HTMLDivElement;
@@ -256,11 +403,17 @@ class DatePicker {
         this.calendar.appendChild(header);
         this.calendar.appendChild(content);
 
+        if (this.viewMode === 'days' && this.options.legend?.length) {
+            this.calendar.appendChild(this.createLegend(this.options.legend));
+        }
+
         if (this.options.timePicker && this.viewMode === 'days') {
             this.calendar.appendChild(this.createTimePicker());
 
             const setBtn = document.createElement('button');
+            setBtn.type = 'button';
             setBtn.className = 'datepicker-set-btn';
+            setBtn.dataset.focusKey = 'set';
             setBtn.textContent = this.options.locales?.set ?? DEFAULT_LABELS.set;
             setBtn.onclick = (e: MouseEvent) => {
                 e.stopPropagation();
@@ -268,6 +421,61 @@ class DatePicker {
             };
             this.calendar.appendChild(setBtn);
         }
+
+        this.liveRegion.textContent = this.viewTitle();
+
+        if (focusKey !== null) {
+            const target = focusKey === 'day' ? null : this.calendar.querySelector<HTMLButtonElement>(`[data-focus-key="${focusKey}"]`);
+            if (target && !target.disabled) {
+                target.focus();
+            } else {
+                this.focusDefault();
+            }
+        }
+    }
+
+    private viewTitle(): string {
+        if (this.viewMode === 'days') return `${this.monthName(this.viewMonth)} ${this.viewYear}`;
+        if (this.viewMode === 'months') return String(this.viewYear);
+        return `${this.yearRangeStart} – ${this.yearRangeStart + 11}`;
+    }
+
+    private monthName(month: number): string {
+        return this.options.locales?.months[month] ?? '';
+    }
+
+    private focusDefault(): void {
+        if (this.viewMode === 'days') {
+            this.focusDay(this.getRovingDate());
+            return;
+        }
+        const items = [...this.calendar.querySelectorAll<HTMLButtonElement>('.datepicker-month, .datepicker-year')];
+        (items.find((el) => el.classList.contains('selected') && !el.disabled) ?? items.find((el) => !el.disabled))?.focus();
+    }
+
+    private createLegend(items: DatePickerLegendItem[]): HTMLUListElement {
+        const legend = document.createElement('ul');
+        legend.className = 'datepicker-legend';
+
+        for (const item of items) {
+            const entry = document.createElement('li');
+            entry.className = 'datepicker-legend-item';
+
+            const swatch = document.createElement('span');
+            swatch.className = 'datepicker-legend-swatch datepicker-day--marked';
+            swatch.classList.add(...this.classTokens(item.className));
+            swatch.setAttribute('aria-hidden', 'true');
+
+            entry.appendChild(swatch);
+            entry.appendChild(document.createTextNode(item.label));
+            legend.appendChild(entry);
+        }
+
+        return legend;
+    }
+
+    private classTokens(className: string | undefined): string[] {
+        return (className ?? '').split(/\s+/).filter(Boolean);
     }
 
     private renderTimePicker(): void {
@@ -320,11 +528,11 @@ class DatePicker {
         header.className = 'datepicker-header';
 
         const { prevDisabled, nextDisabled } = this.getNavDisabled();
+        const locales = this.options.locales;
 
-        const prevBtn = document.createElement('button');
-        prevBtn.className = 'datepicker-nav';
+        const prevBtn = this.createHeaderButton('datepicker-nav', 'prev');
         prevBtn.innerHTML = '&lt;';
-        prevBtn.setAttribute('aria-label', this.options.locales?.previous ?? DEFAULT_LABELS.previous);
+        prevBtn.setAttribute('aria-label', locales?.previous ?? DEFAULT_LABELS.previous);
         prevBtn.disabled = prevDisabled;
         prevBtn.onclick = (e: MouseEvent) => {
             e.stopPropagation();
@@ -334,40 +542,34 @@ class DatePicker {
         const title = document.createElement('div');
         title.className = 'datepicker-title';
 
-        if (this.viewMode === 'days') {
-            const monthBtn = document.createElement('button');
-            monthBtn.className = 'datepicker-title-btn';
+        const createYearBtn = (): HTMLButtonElement => {
+            const yearBtn = this.createHeaderButton('datepicker-title-btn', 'year-title');
+            yearBtn.textContent = String(this.viewYear);
+            yearBtn.setAttribute('aria-label', `${this.viewYear}, ${locales?.chooseYear ?? DEFAULT_LABELS.chooseYear}`);
+            yearBtn.onclick = (e: MouseEvent) => {
+                e.stopPropagation();
+                this.viewMode = 'years';
+                this.yearRangeStart = this.viewYear - (this.viewYear % 12);
+                this.render();
+            };
+            return yearBtn;
+        };
 
-            monthBtn.textContent = this.options?.locales?.months[this.viewMonth] ?? '';
+        if (this.viewMode === 'days') {
+            const monthBtn = this.createHeaderButton('datepicker-title-btn', 'month-title');
+            const monthName = this.monthName(this.viewMonth);
+            monthBtn.textContent = monthName;
+            monthBtn.setAttribute('aria-label', `${monthName}, ${locales?.chooseMonth ?? DEFAULT_LABELS.chooseMonth}`);
             monthBtn.onclick = (e: MouseEvent) => {
                 e.stopPropagation();
                 this.viewMode = 'months';
                 this.render();
             };
 
-            const yearBtn = document.createElement('button');
-            yearBtn.className = 'datepicker-title-btn';
-            yearBtn.textContent = String(this.viewYear);
-            yearBtn.onclick = (e: MouseEvent) => {
-                e.stopPropagation();
-                this.viewMode = 'years';
-                this.yearRangeStart = this.viewYear - (this.viewYear % 12);
-                this.render();
-            };
-
             title.appendChild(monthBtn);
-            title.appendChild(yearBtn);
+            title.appendChild(createYearBtn());
         } else if (this.viewMode === 'months') {
-            const yearBtn = document.createElement('button');
-            yearBtn.className = 'datepicker-title-btn';
-            yearBtn.textContent = String(this.viewYear);
-            yearBtn.onclick = (e: MouseEvent) => {
-                e.stopPropagation();
-                this.viewMode = 'years';
-                this.yearRangeStart = this.viewYear - (this.viewYear % 12);
-                this.render();
-            };
-            title.appendChild(yearBtn);
+            title.appendChild(createYearBtn());
         } else {
             const rangeText = document.createElement('span');
             rangeText.style.fontWeight = '600';
@@ -375,10 +577,9 @@ class DatePicker {
             title.appendChild(rangeText);
         }
 
-        const nextBtn = document.createElement('button');
-        nextBtn.className = 'datepicker-nav';
+        const nextBtn = this.createHeaderButton('datepicker-nav', 'next');
         nextBtn.innerHTML = '&gt;';
-        nextBtn.setAttribute('aria-label', this.options.locales?.next ?? DEFAULT_LABELS.next);
+        nextBtn.setAttribute('aria-label', locales?.next ?? DEFAULT_LABELS.next);
         nextBtn.disabled = nextDisabled;
         nextBtn.onclick = (e: MouseEvent) => {
             e.stopPropagation();
@@ -390,6 +591,14 @@ class DatePicker {
         header.appendChild(nextBtn);
 
         return header;
+    }
+
+    private createHeaderButton(className: string, focusKey: string): HTMLButtonElement {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = className;
+        button.dataset.focusKey = focusKey;
+        return button;
     }
 
     private navigate(delta: number): void {
@@ -418,10 +627,28 @@ class DatePicker {
         return false;
     }
 
-    private isDateDisabled(date: Date): boolean {
+    private isOutsideLimits(date: Date): boolean {
         const day = new Date(date);
         day.setHours(0, 0, 0, 0);
         return this.isRangeFullyDisabled(day, day);
+    }
+
+    private isDateDisabled(date: Date, marker: DatePickerDayMarker | null = this.getMarker(date)): boolean {
+        return this.isOutsideLimits(date) || marker?.disabled === true;
+    }
+
+    private getMarker(date: Date): DatePickerDayMarker | null {
+        return this.options.dayMarker?.(new Date(date.getFullYear(), date.getMonth(), date.getDate())) ?? null;
+    }
+
+    private rangeCrossesDisabled(a: Date, b: Date): boolean {
+        if (!this.options.dayMarker) return false;
+        const [from, to] = a.getTime() <= b.getTime() ? [a, b] : [b, a];
+        const last = new Date(to.getFullYear(), to.getMonth(), to.getDate());
+        for (const day = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1); day < last; day.setDate(day.getDate() + 1)) {
+            if (this.getMarker(day)?.disabled) return true;
+        }
+        return false;
     }
 
     private isMonthFullyDisabled(year: number, month: number): boolean {
@@ -450,12 +677,13 @@ class DatePicker {
 
         const now = new Date();
         this.options?.locales?.months.forEach((month, index) => {
-            const el = document.createElement('div');
-            el.className = 'datepicker-month';
+            const el = this.createHeaderButton('datepicker-month', `month-${index}`);
             el.textContent = month.substring(0, 3);
+            el.setAttribute('aria-label', `${month} ${this.viewYear}`);
 
             if (index === this.viewMonth) {
                 el.classList.add('selected');
+                el.setAttribute('aria-current', 'true');
             }
             if (index === now.getMonth() && this.viewYear === now.getFullYear()) {
                 el.classList.add('current');
@@ -463,6 +691,7 @@ class DatePicker {
 
             const disabled = this.isMonthFullyDisabled(this.viewYear, index);
             el.classList.toggle('disabled', disabled);
+            el.disabled = disabled;
 
             el.onclick = (e: MouseEvent) => {
                 e.stopPropagation();
@@ -483,12 +712,12 @@ class DatePicker {
 
         for (let i = 0; i < 12; i++) {
             const year = this.yearRangeStart + i;
-            const el = document.createElement('div');
-            el.className = 'datepicker-year';
+            const el = this.createHeaderButton('datepicker-year', `year-${year}`);
             el.textContent = String(year);
 
             if (year === this.viewYear) {
                 el.classList.add('selected');
+                el.setAttribute('aria-current', 'true');
             }
             if (year === new Date().getFullYear()) {
                 el.classList.add('current');
@@ -496,6 +725,7 @@ class DatePicker {
 
             const disabled = this.isYearFullyDisabled(year);
             el.classList.toggle('disabled', disabled);
+            el.disabled = disabled;
 
             el.onclick = (e: MouseEvent) => {
                 e.stopPropagation();
@@ -513,50 +743,77 @@ class DatePicker {
     private createGrid(): HTMLDivElement {
         const grid = document.createElement('div');
         grid.className = 'datepicker-grid';
+        grid.setAttribute('role', 'grid');
+        grid.setAttribute('aria-label', this.viewTitle());
+        if (this.options.mode === 'range') grid.setAttribute('aria-multiselectable', 'true');
 
         const days = this.options?.locales?.days ?? ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
         const startDay = this.options.startDay ?? 0;
         const adjustedDays = [...days.slice(startDay), ...days.slice(0, startDay)];
 
+        const headerRow = this.createRow();
         adjustedDays.forEach((day) => {
             const el = document.createElement('div');
             el.className = 'datepicker-day-header';
+            el.setAttribute('role', 'columnheader');
             el.textContent = day;
-            grid.appendChild(el);
+            headerRow.appendChild(el);
         });
+        grid.appendChild(headerRow);
 
         const firstDayOfMonth = new Date(this.viewYear, this.viewMonth, 1).getDay();
         const daysInMonth = new Date(this.viewYear, this.viewMonth + 1, 0).getDate();
 
         const offset = (firstDayOfMonth - startDay + 7) % 7;
+        const cells: HTMLDivElement[] = [];
 
         const prevMonthDays = new Date(this.viewYear, this.viewMonth, 0).getDate();
         for (let i = offset - 1; i >= 0; i--) {
             const day = document.createElement('div');
             day.className = 'datepicker-day other-month';
+            day.setAttribute('role', 'gridcell');
             day.textContent = String(prevMonthDays - i);
-            grid.appendChild(day);
+            this.applyMarker(day, this.getMarker(new Date(this.viewYear, this.viewMonth - 1, prevMonthDays - i)));
+            cells.push(day);
         }
+
+        const roving = this.getRovingDate();
+        this.focusedDate = roving;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
 
         for (let i = 1; i <= daysInMonth; i++) {
             const day = document.createElement('div');
             day.className = 'datepicker-day';
-            day.textContent = String(i);
+            day.setAttribute('role', 'gridcell');
 
             const date = new Date(this.viewYear, this.viewMonth, i);
             date.setHours(0, 0, 0, 0);
 
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
+            const marker = this.getMarker(date);
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'datepicker-day-button';
+            button.dataset.focusKey = 'day';
+            button.dataset.date = this.dateKey(date);
+            button.tabIndex = i === roving.getDate() ? 0 : -1;
+            button.textContent = String(i);
+            button.setAttribute('aria-label', marker?.label ? `${this.dayLabel(date)}, ${marker.label}` : this.dayLabel(date));
+            day.appendChild(button);
+
             if (date.getTime() === today.getTime()) {
                 day.classList.add('today');
+                button.setAttribute('aria-current', 'date');
             }
 
+            let selected = false;
             if (this.options.mode === 'single') {
                 const selectedDay = this.selectedDate ? new Date(this.selectedDate) : null;
                 if (selectedDay) selectedDay.setHours(0, 0, 0, 0);
                 if (selectedDay && date.getTime() === selectedDay.getTime()) {
                     day.classList.add('selected');
+                    selected = true;
                 }
             } else {
                 const t = date.getTime();
@@ -565,31 +822,166 @@ class DatePicker {
 
                 if (start && t === start) {
                     day.classList.add('range-start');
+                    selected = true;
                 }
                 if (end && t === end) {
                     day.classList.add('range-end');
+                    selected = true;
                 }
                 if (start && end && t > start && t < end) {
                     day.classList.add('in-range');
+                    selected = true;
                 }
                 if (start && !end && t === start) {
                     day.classList.add('selected');
                 }
             }
+            day.setAttribute('aria-selected', String(selected));
 
-            const disabled = this.isDateDisabled(date);
+            this.applyMarker(day, marker);
+
+            const disabled = this.isDateDisabled(date, marker);
             day.classList.toggle('disabled', disabled);
+            if (disabled) button.setAttribute('aria-disabled', 'true');
 
             day.onclick = (e: MouseEvent) => {
                 e.stopPropagation();
                 if (disabled) return;
                 this.handleDateClick(date);
             };
-            grid.appendChild(day);
+            cells.push(day);
         }
+
+        for (let i = 0; i < cells.length; i += 7) {
+            const row = this.createRow();
+            cells.slice(i, i + 7).forEach((cell) => row.appendChild(cell));
+            grid.appendChild(row);
+        }
+
+        grid.addEventListener('keydown', this.handleGridKeydown);
 
         return grid;
     }
+
+    private createRow(): HTMLDivElement {
+        const row = document.createElement('div');
+        row.className = 'datepicker-row';
+        row.setAttribute('role', 'row');
+        return row;
+    }
+
+    private applyMarker(cell: HTMLElement, marker: DatePickerDayMarker | null): void {
+        if (!marker) return;
+        cell.classList.add('datepicker-day--marked', ...this.classTokens(marker.className));
+        // On the cell, not the button, so the label is not read twice as name and description.
+        if (marker.label) cell.title = marker.label;
+    }
+
+    private dayLabel(date: Date): string {
+        return this.options.locales?.dayLabel?.(new Date(date)) ?? `${date.getDate()} ${this.monthName(date.getMonth())} ${date.getFullYear()}`;
+    }
+
+    private dateKey(date: Date): string {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    private isInView(date: Date | null): date is Date {
+        return date !== null && date.getFullYear() === this.viewYear && date.getMonth() === this.viewMonth;
+    }
+
+    // Focus target in the visible month: last focused day, else the selection, else today, else the first enabled day.
+    private getRovingDate(): Date {
+        const dayOf = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+        if (this.isInView(this.focusedDate)) return dayOf(this.focusedDate);
+
+        const selected = this.options.mode === 'single' ? this.selectedDate : this.rangeStart;
+        if (this.isInView(selected)) return dayOf(selected);
+
+        const today = dayOf(new Date());
+        if (this.isInView(today) && !this.isDateDisabled(today)) return today;
+
+        const daysInMonth = new Date(this.viewYear, this.viewMonth + 1, 0).getDate();
+        for (let i = 1; i <= daysInMonth; i++) {
+            const day = new Date(this.viewYear, this.viewMonth, i);
+            if (!this.isDateDisabled(day)) return day;
+        }
+        return new Date(this.viewYear, this.viewMonth, 1);
+    }
+
+    private focusDay(date: Date): void {
+        this.focusedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+        if (this.viewMode !== 'days' || !this.isInView(date)) {
+            this.viewMode = 'days';
+            this.setViewMonth(date);
+            this.render();
+        }
+
+        const key = this.dateKey(date);
+        for (const button of this.calendar.querySelectorAll<HTMLButtonElement>('.datepicker-day-button')) {
+            const isTarget = button.dataset.date === key;
+            button.tabIndex = isTarget ? 0 : -1;
+            if (isTarget) button.focus();
+        }
+    }
+
+    private handleGridKeydown = (e: KeyboardEvent): void => {
+        const date = (e.target as HTMLElement).dataset?.date;
+        if (!date) return;
+
+        const [year, month, day] = date.split('-').map(Number);
+        const current = new Date(year, month - 1, day);
+        const addDays = (n: number): Date => new Date(current.getFullYear(), current.getMonth(), current.getDate() + n);
+        const addMonths = (n: number): Date => {
+            const lastDay = new Date(current.getFullYear(), current.getMonth() + n + 1, 0).getDate();
+            return new Date(current.getFullYear(), current.getMonth() + n, Math.min(current.getDate(), lastDay));
+        };
+        const weekday = (current.getDay() - (this.options.startDay ?? 0) + 7) % 7;
+
+        let next: Date | null = null;
+
+        switch (e.key) {
+            case 'ArrowLeft':
+                next = addDays(-1);
+                break;
+            case 'ArrowRight':
+                next = addDays(1);
+                break;
+            case 'ArrowUp':
+                next = addDays(-7);
+                break;
+            case 'ArrowDown':
+                next = addDays(7);
+                break;
+            case 'Home':
+                next = addDays(-weekday);
+                break;
+            case 'End':
+                next = addDays(6 - weekday);
+                break;
+            case 'PageUp':
+                next = addMonths(e.shiftKey ? -12 : -1);
+                break;
+            case 'PageDown':
+                next = addMonths(e.shiftKey ? 12 : 1);
+                break;
+            case 'Enter':
+            case ' ':
+                e.preventDefault();
+                e.stopPropagation();
+                if (!this.isDateDisabled(current)) this.handleDateClick(new Date(current));
+                return;
+            default:
+                return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (this.isMonthFullyDisabled(next.getFullYear(), next.getMonth())) return;
+        this.focusDay(next);
+    };
 
     private createTimePicker(): HTMLDivElement {
         this.clockListeners?.destroy();
@@ -827,6 +1219,8 @@ class DatePicker {
     private handleDateClick(date: Date): void {
         if (this.isDateDisabled(date)) return;
 
+        this.focusedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
         if (this.options.timePicker) {
             date.setHours(this.selectedHours, this.selectedMinutes, 0, 0);
         } else {
@@ -841,7 +1235,7 @@ class DatePicker {
                 this.hide();
             }
         } else {
-            if (!this.rangeStart || (this.rangeStart && this.rangeEnd)) {
+            if (!this.rangeStart || this.rangeEnd || this.rangeCrossesDisabled(this.rangeStart, date)) {
                 this.rangeStart = date;
                 this.rangeEnd = null;
                 this.updateInput(this.options.format!(this.rangeStart) + ' - ...');
@@ -884,4 +1278,4 @@ class DatePicker {
 }
 
 export { DatePicker };
-export type { DatePickerOptions, DatePickerLocales, DateRange };
+export type { DatePickerOptions, DatePickerLocales, DatePickerDayMarker, DatePickerLegendItem, DateRange };

@@ -30,6 +30,51 @@
             },
         });
 
+        // Day markers: public holidays (loaded per year, async) and absences.
+        const holidayCache = new Map();
+        const loadHolidays = (year) => new Promise((resolve) => setTimeout(() => resolve([
+            [0, 1, 'New Year\u2019s Day'], [0, 6, 'Epiphany'], [4, 1, 'Labour Day'], [7, 15, 'Assumption Day'],
+            [9, 26, 'National Day'], [10, 1, 'All Saints\u2019 Day'], [11, 8, 'Immaculate Conception'],
+            [11, 25, 'Christmas Day'], [11, 26, 'St. Stephen\u2019s Day'],
+        ].map(([m, d, name]) => [`${year}-${m}-${d}`, name])), 300));
+
+        const today = new Date();
+        const absenceDay = (offset) => {
+            const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+            return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+        };
+        const absences = new Map([
+            [absenceDay(3), { className: 'datepicker-day--accent', label: 'Vacation (approved)' }],
+            [absenceDay(4), { className: 'datepicker-day--accent', label: 'Vacation (approved)' }],
+            [absenceDay(10), { className: 'datepicker-day--striped', label: 'Vacation (pending)' }],
+            [absenceDay(-2), { className: 'is-sick', label: 'Sick leave', disabled: true }],
+        ]);
+
+        let markerPicker;
+        const dayMarker = (date) => {
+            const year = date.getFullYear();
+            if (!holidayCache.has(year)) {
+                holidayCache.set(year, null);
+                loadHolidays(year).then((entries) => {
+                    holidayCache.set(year, new Map(entries));
+                    markerPicker?.refresh();
+                });
+            }
+            const key = `${year}-${date.getMonth()}-${date.getDate()}`;
+            const holiday = holidayCache.get(year)?.get(key);
+            if (holiday) return { className: 'datepicker-day--muted', label: `Public holiday: ${holiday}` };
+            return absences.get(key);
+        };
+        const legend = [
+            { className: 'datepicker-day--muted', label: 'Public holiday' },
+            { className: 'datepicker-day--accent', label: 'Approved' },
+            { className: 'datepicker-day--striped', label: 'Pending' },
+            { className: 'is-sick', label: 'Sick leave' },
+        ];
+
+        markerPicker = new DatePicker('#dp-markers', { mode: 'single', startDay: 1, dayMarker, legend });
+        new DatePicker('#dp-markers-range', { mode: 'range', startDay: 1, dayMarker, legend });
+
         const minMaxToday = new Date();
         const minMaxMax = new Date();
         minMaxMax.setDate(minMaxToday.getDate() + 30);
@@ -78,12 +123,51 @@ new DatePicker('#my-minmax', {
   max:  new Date(new Date().setDate(new Date().getDate() + 30)), // 30 days out
 });
 
+// Day markers: holidays and absences (time tracking)
+const holidays = new Map(); // 'YYYY-M-D' → name, filled asynchronously
+const picker = new DatePicker('#my-absence', {
+  mode:     'range',
+  startDay: 1,
+  dayMarker: (date) => {
+    const key = \`\${date.getFullYear()}-\${date.getMonth()}-\${date.getDate()}\`;
+    if (holidays.has(key)) return { className: 'datepicker-day--muted', label: \`Holiday: \${holidays.get(key)}\` };
+    if (approved.has(key)) return { className: 'datepicker-day--accent', label: 'Vacation (approved)' };
+    if (pending.has(key))  return { className: 'datepicker-day--striped', label: 'Vacation (pending)' };
+    if (sick.has(key))     return { className: 'is-sick', label: 'Sick leave', disabled: true };
+    return null;
+  },
+  legend: [
+    { className: 'datepicker-day--muted',   label: 'Public holiday' },
+    { className: 'datepicker-day--accent',  label: 'Approved' },
+    { className: 'datepicker-day--striped', label: 'Pending' },
+    { className: 'is-sick',                 label: 'Sick leave' },
+  ],
+});
+
+// Marker data arrived later (e.g. holidays of the newly shown year): re-render
+fetchHolidays(2027).then((list) => {
+  list.forEach(({ key, name }) => holidays.set(key, name));
+  picker.refresh();
+});
+
 // Open in a specific month (kept within min/max)
 new DatePicker('#my-initial', {
   mode:        'single',
   initialDate: new Date(2027, 2, 1),
 });`, 'js');
+
+        new CodeViewer('#code-marker-css', `.is-sick {
+  background-image: linear-gradient(var(--error-tint), var(--error-tint));
+  color: var(--error-text);
+}`, 'css');
     </script>
+    <style>
+        /* A custom marker variant: unscoped, so the legend swatch picks it up as well. */
+        .is-sick {
+            background-image: linear-gradient(var(--error-tint), var(--error-tint));
+            color: var(--error-text);
+        }
+    </style>
 </head>
 <body class="primary-light-bg primary">
 <div class="sidebar-layout">
@@ -138,6 +222,50 @@ new DatePicker('#my-initial', {
                 <input type="text" id="dp-minmax" class="datepicker-input" placeholder="Select a date" readonly/>
             </div>
 
+            <h2>Day markers (holidays and absences)</h2>
+            <p><code>dayMarker</code> is called for every day cell on every render and returns a class, a label and optionally <code>disabled</code>. The label becomes the cell's tooltip and part of its accessible name. Holidays here load asynchronously per year and are shown via <code>refresh()</code>; the sick day is disabled. Hover a marked day or use a screen reader to hear the label.</p>
+            <div class="docs-demo" style="max-width:320px;">
+                <label for="dp-markers">Pick a day</label>
+                <input type="text" id="dp-markers" class="datepicker-input" placeholder="Select a date" readonly/>
+            </div>
+
+            <h3>Range mode</h3>
+            <p>A range may span marked days, but not a day whose marker is <code>disabled</code>: picking an end beyond one starts a new range.</p>
+            <div class="docs-demo" style="max-width:320px;">
+                <label for="dp-markers-range">Request time off</label>
+                <input type="text" id="dp-markers-range" class="datepicker-input" placeholder="Select a date range" readonly/>
+            </div>
+
+            <h3>Built-in marker classes</h3>
+            <p>Every marked day gets <code>datepicker-day--marked</code>. Pass one of these in <code>className</code> for a default look; selected, range-start and range-end win over them, while in-range and today keep the marker visible.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Class</th><th>Look</th><th>Typical use</th></tr></thead>
+                <tbody>
+                    <tr><td><code>datepicker-day--accent</code></td><td>Tinted background (<code>--accent-color-tint</code>)</td><td>Approved absence</td></tr>
+                    <tr><td><code>datepicker-day--muted</code></td><td>Secondary text colour and a dot under the number</td><td>Public holiday</td></tr>
+                    <tr><td><code>datepicker-day--striped</code></td><td>Diagonal stripes (<code>--warning</code>)</td><td>Pending request</td></tr>
+                </tbody>
+            </table>
+            <p>For your own variant pass any class name and style it without the <code>.datepicker-day</code> prefix, so the legend swatch uses it too. Prefer <code>background-image</code> over <code>background-color</code>, so the marker stays visible on in-range days:</p>
+            <div id="code-marker-css"></div>
+
+            <h2>Keyboard</h2>
+            <p>The popup follows the WAI-ARIA date picker dialog pattern. <kbd>↓</kbd> on the input opens it and moves focus into the grid; on a read-only input <kbd>Enter</kbd> and <kbd>Space</kbd> do the same. Opening with the mouse leaves focus on the input.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Previous / next day</td></tr>
+                    <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Same day of the previous / next week</td></tr>
+                    <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First / last day of the week (follows <code>startDay</code>)</td></tr>
+                    <tr><td><kbd>Page Up</kbd> / <kbd>Page Down</kbd></td><td>Previous / next month</td></tr>
+                    <tr><td><kbd>Shift</kbd> + <kbd>Page Up</kbd> / <kbd>Page Down</kbd></td><td>Previous / next year</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Select the focused day. In range mode the first press sets the start, the second the end.</td></tr>
+                    <tr><td><kbd>Escape</kbd></td><td>Close and return focus to the input. Inside a modal, only the calendar closes.</td></tr>
+                    <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Move between the header buttons and the grid; focus stays inside the popup.</td></tr>
+                </tbody>
+            </table>
+            <p>Disabled days can be focused but not selected. Moving past the shown month switches the month; keys stop at months fully outside <code>min</code>/<code>max</code>. The shown month is announced through a polite live region.</p>
+
             <h2>Usage</h2>
             <div id="code-html"></div>
             <div id="code-js" style="margin-top:0.5rem;"></div>
@@ -153,7 +281,19 @@ new DatePicker('#my-initial', {
                     <tr><td><code>max</code></td><td>Date</td><td>—</td><td>Latest selectable date. Dates after it (and months/years fully after it) are disabled. Omit for no upper bound.</td></tr>
                     <tr><td><code>initialDate</code></td><td>Date</td><td>today</td><td>Month the calendar opens in when nothing is selected yet. A selected date takes priority. A month before <code>min</code> or after <code>max</code> is moved to the month of that limit.</td></tr>
                     <tr><td><code>format</code></td><td>(date: Date) =&gt; string</td><td><code>toDateString()</code></td><td>Custom display format function. The default is always English, so set this for other languages.</td></tr>
-                    <tr><td><code>locales</code></td><td>{ days: string[], months: string[], set?: string, previous?: string, next?: string }</td><td>English</td><td>Localised texts. <code>days</code> and <code>months</code> are required when you pass <code>locales</code>. <code>set</code> is the confirm button of the time picker (default <code>Set</code>). <code>previous</code> and <code>next</code> are the accessible names of the navigation buttons (defaults <code>Previous</code>, <code>Next</code>).</td></tr>
+                    <tr><td><code>dayMarker</code></td><td>(date: Date) =&gt; DatePickerDayMarker | null | undefined</td><td>—</td><td>Called for every rendered day cell, on every render, so keep it cheap. Returns <code>{ className?, label?, disabled? }</code>. <code>label</code> is the tooltip and is appended to the accessible name; <code>disabled</code> makes the day unselectable.</td></tr>
+                    <tr><td><code>legend</code></td><td>{ className: string, label: string }[]</td><td>—</td><td>Small legend under the day grid, one swatch per entry.</td></tr>
+                    <tr><td><code>locales</code></td><td>{ days: string[], months: string[], set?: string, previous?: string, next?: string }</td><td>English</td><td>Localised texts. <code>days</code> and <code>months</code> are required when you pass <code>locales</code>. <code>set</code> is the confirm button of the time picker (default <code>Set</code>). <code>previous</code> and <code>next</code> are the accessible names of the navigation buttons (defaults <code>Previous</code>, <code>Next</code>). Optional too: <code>dialog</code> (name of the popup, default <code>Choose date</code>), <code>chooseMonth</code> / <code>chooseYear</code> (added to the names of the month and year buttons) and <code>dayLabel(date)</code> (accessible name of a day, default <code>24 December 2026</code>; it must contain the day number).</td></tr>
+                </tbody>
+            </table>
+
+            <h2>Methods</h2>
+            <table class="docs-props-table">
+                <thead><tr><th>Method</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code>refresh()</code></td><td>Re-renders the calendar, e.g. once marker data has loaded. Keeps the shown month and keyboard focus.</td></tr>
+                    <tr><td><code>setDayMarker(fn)</code></td><td>Replaces <code>dayMarker</code> and re-renders. Pass <code>undefined</code> to remove all markers.</td></tr>
+                    <tr><td><code>destroy()</code></td><td>Removes the popup and all listeners.</td></tr>
                 </tbody>
             </table>
         </div>

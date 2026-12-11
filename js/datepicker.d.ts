@@ -4,6 +4,19 @@ interface DatePickerLocales {
     set?: string;
     previous?: string;
     next?: string;
+    dialog?: string;
+    chooseMonth?: string;
+    chooseYear?: string;
+    dayLabel?: (date: Date) => string;
+}
+interface DatePickerDayMarker {
+    className?: string;
+    label?: string;
+    disabled?: boolean;
+}
+interface DatePickerLegendItem {
+    className: string;
+    label: string;
 }
 interface DatePickerOptions {
     mode?: 'single' | 'range';
@@ -15,6 +28,8 @@ interface DatePickerOptions {
     locales?: DatePickerLocales;
     format?: (date: Date) => string;
     onSelect?: (date: Date | DateRange) => void;
+    dayMarker?: (date: Date) => DatePickerDayMarker | null | undefined;
+    legend?: DatePickerLegendItem[];
 }
 interface DateRange {
     start: Date | null;
@@ -37,33 +52,61 @@ declare class DatePicker {
     private selectedMinutes;
     private calendar;
     private backdrop;
+    private liveRegion;
     private clockMode;
+    private focusedDate;
+    private opener;
+    private lockedOverflow;
     private listeners;
     private showListeners;
     private clockListeners;
     constructor(elementOrSelector: string | HTMLInputElement, options?: DatePickerOptions);
+    refresh(): void;
+    setDayMarker(dayMarker: DatePickerOptions['dayMarker']): void;
     private init;
     private createCalendarElement;
     private attachEvents;
+    private isOpen;
     private show;
     private hide;
+    private mountInHost;
+    private handleEscapeCapture;
+    private handleInputKeydown;
+    private handleCalendarKeydown;
     private getInitialDate;
     private clampToRange;
     private setViewMonth;
     private alignViewForOpen;
     private render;
+    private viewTitle;
+    private monthName;
+    private focusDefault;
+    private createLegend;
+    private classTokens;
     private renderTimePicker;
     private getNavDisabled;
     private createHeader;
+    private createHeaderButton;
     private navigate;
     private isRangeFullyDisabled;
+    private isOutsideLimits;
     private isDateDisabled;
+    private getMarker;
+    private rangeCrossesDisabled;
     private isMonthFullyDisabled;
     private isYearFullyDisabled;
     private isYearRangeFullyDisabled;
     private createMonthGrid;
     private createYearGrid;
     private createGrid;
+    private createRow;
+    private applyMarker;
+    private dayLabel;
+    private dateKey;
+    private isInView;
+    private getRovingDate;
+    private focusDay;
+    private handleGridKeydown;
     private createTimePicker;
     private createClockHeader;
     private createClockFace;
@@ -79,4 +122,4 @@ declare class DatePicker {
     destroy(): void;
 }
 export { DatePicker };
-export type { DatePickerOptions, DatePickerLocales, DateRange };
+export type { DatePickerOptions, DatePickerLocales, DatePickerDayMarker, DatePickerLegendItem, DateRange };

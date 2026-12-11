@@ -1,4 +1,4 @@
-# Basix 1.7.0
+# Basix 1.8.0
 
 Basix is intended as a starter for the rapid development of a design. Each design element can be added individually to
 include only the data required. It is using plain javascript / typescript and therefore is not dependent on any plugin.
@@ -21,6 +21,18 @@ Basix renders strings you pass in. What each kind of option does with them:
 `make test` feeds hostile values to the components that render caller-supplied strings (`test/*-xss.test.mjs`); add a case there when you add a component or an option that accepts text.
 
 ## Migration Guide
+
+### 1.7.0 → 1.8.0
+
+Backward-compatible. No code changes are needed; pickers without the new options look and behave as before for mouse users. The markup of the popup gained ARIA roles and focusable buttons (see below), so check custom CSS that targets `.datepicker-month` / `.datepicker-year` as `div`s.
+
+- **`DatePicker` — day markers** — new option `dayMarker(date)` returns `{ className?, label?, disabled? }` per day cell. Marked cells get `datepicker-day--marked` plus your classes; built-in variants are `datepicker-day--accent`, `datepicker-day--muted` and `datepicker-day--striped`. `label` is the cell's tooltip and is appended to the day's accessible name. `disabled` makes the day unselectable like a day outside `min`/`max`; in range mode a range cannot span a disabled day. New types `DatePickerDayMarker` and `DatePickerLegendItem`.
+- **`DatePicker` — `legend`** — optional `legend: [{ className, label }]` renders a small legend under the day grid.
+- **`DatePicker` — `refresh()` and `setDayMarker(fn)`** — re-render an open calendar after marker data has loaded, without destroying the picker. Focus and the shown month are kept.
+- **`DatePicker` — keyboard support (WAI-ARIA date picker dialog)** — the popup is a `role="dialog"` with `aria-modal="true"`. The day grid is a `role="grid"` with rows and gridcells, and each day is a `<button class="datepicker-day-button">` inside its `.datepicker-day` cell, with a roving tabindex. Arrow keys, Home/End, PageUp/PageDown (Shift for years), Enter/Space and Escape work as in the APG pattern; Tab stays inside the popup. `↓` on the input opens the calendar with focus in the grid; on a read-only input `Enter` and `Space` do as well. Opening by mouse leaves focus on the input. Closing returns focus to the input when it was inside the popup.
+- **`DatePicker` — accessible names** — each day is named `24 December 2026` (plus the marker label); the old cells had no name. The month and year buttons are named e.g. `December, Choose month`. A polite live region announces the shown month. New optional `locales`: `dialog`, `chooseMonth`, `chooseYear`, `dayLabel(date)`.
+- **`DatePicker` — inside modals** — when the input sits in a `<dialog>`, an `[aria-modal="true"]` element or a basix `Modal`, the popup is mounted inside it, so the dialog's inertness or focus trap no longer locks it out, and its position accounts for a transformed container. Escape is handled in the capture phase and only closes the calendar.
+- **`DatePicker` — markup** — month and year items are now `<button>`s (same classes; disabled ones also get `disabled`). All popup buttons have `type="button"`. On mobile, closing restores the previous `body` overflow instead of clearing it, so a surrounding modal stays scroll-locked.
 
 ### 1.6.0 → 1.7.0
 
@@ -1140,7 +1152,15 @@ table.destroy();              // remove listeners and clear container
 
 ### Date Picker
 
-The DatePicker component provides a calendar interface for date selection. Supports single date or date range modes, an optional selectable date range via `min`/`max`, customizable locales, and mobile-responsive design.
+The DatePicker component provides a calendar interface for date selection. Supports single date or date range modes, an optional selectable date range via `min`/`max`, day markers, customizable locales, full keyboard support (WAI-ARIA date picker dialog), and mobile-responsive design.
+
+#### DatePicker Methods
+
+| Method | Description |
+|---|---|
+| `refresh()` | Re-renders the calendar, e.g. after marker data has loaded |
+| `setDayMarker(fn)` | Replaces `dayMarker` and re-renders |
+| `destroy()` | Removes the popup and all listeners |
 
 #### DatePicker Parameters
 
@@ -1162,6 +1182,8 @@ The DatePicker component provides a calendar interface for date selection. Suppo
 | `locales` | DatePickerLocales | English | Localized texts (see below) |
 | `format` | `(date: Date) => string` | `toDateString()` | Function to format the date for display; the default is always English, so set this for other languages |
 | `onSelect` | `(date: Date \| DateRange) => void` | — | Callback when a date is selected |
+| `dayMarker` | `(date: Date) => DatePickerDayMarker \| null \| undefined` | — | Marks single days; called for every rendered day cell on every render, so keep it cheap (see below) |
+| `legend` | `DatePickerLegendItem[]` | — | Small legend under the day grid: `{ className, label }` per entry |
 
 #### DatePickerLocales
 
@@ -1172,6 +1194,48 @@ The DatePicker component provides a calendar interface for date selection. Suppo
 | `set` | string | `'Set'` | Text of the confirm button shown with `timePicker` |
 | `previous` | string | `'Previous'` | Accessible name of the `<` button |
 | `next` | string | `'Next'` | Accessible name of the `>` button |
+| `dialog` | string | `'Choose date'` | Accessible name of the popup |
+| `chooseMonth` | string | `'Choose month'` | Added to the accessible name of the month button (`December, Choose month`) |
+| `chooseYear` | string | `'Choose year'` | Added to the accessible name of the year button |
+| `dayLabel` | `(date: Date) => string` | `'24 December 2026'` | Accessible name of a day; must contain the visible day number |
+
+#### Day markers
+
+`dayMarker` returns a `DatePickerDayMarker` or `null` for each day:
+
+| Field | Type | Description |
+|---|---|---|
+| `className` | string | Extra class(es) for the `.datepicker-day` cell, e.g. `'datepicker-day--muted is-holiday'` |
+| `label` | string | Tooltip of the cell, appended to its accessible name (`24 December 2026, Holiday: Christmas`) |
+| `disabled` | boolean | Day cannot be selected (styled like days outside `min`/`max`); a range cannot span it |
+
+Every marked cell gets `datepicker-day--marked`. Built-in variants: `datepicker-day--accent` (tinted background), `datepicker-day--muted` (secondary text and a dot, e.g. holidays), `datepicker-day--striped` (stripes, e.g. pending). Selected, range-start and range-end win over the marker; in-range and today keep it visible. For your own variant pass any class and style it without the `.datepicker-day` prefix (so legend swatches pick it up), preferably with `background-image` so it shows on in-range days:
+
+``` css
+.is-sick { background-image: linear-gradient(var(--error-tint), var(--error-tint)); color: var(--error-text); }
+```
+
+When marker data loads asynchronously, call `picker.refresh()` (or `picker.setDayMarker(fn)`); an open calendar re-renders and keeps focus.
+
+#### Keyboard
+
+| Key | Action |
+|---|---|
+| `↓` on the input (`Enter` / `Space` if read-only) | Open, focus the selected day, else today, else the first enabled day |
+| `←` `→` / `↑` `↓` | Previous / next day / week |
+| `Home` / `End` | First / last day of the week |
+| `PageUp` / `PageDown` | Previous / next month (`Shift`: year) |
+| `Enter` / `Space` | Select the focused day (range: first press start, second end) |
+| `Escape` | Close and return focus to the input; inside a modal only the calendar closes |
+| `Tab` | Cycle through the header buttons and the grid |
+
+``` js
+new DatePicker('#my-absence', {
+    mode: 'range',
+    dayMarker: (date) => holidays.get(key(date)) ?? absences.get(key(date)),
+    legend: [{ className: 'datepicker-day--muted', label: 'Public holiday' }],
+});
+```
 
 ``` js
 new DatePicker('#my-date', {

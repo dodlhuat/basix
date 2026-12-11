@@ -1,6 +1,6 @@
 {
   "name": "@dodlhuat/basix",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Basix is intended as a starter for the rapid development of a design. Each design element can be added individually to include only the data required. It is using plain javascript / typescript and therefore is not dependent on any plugin.",
   "exports": {
     "./css/*": "./css/*",
@@ -33,6 +33,7 @@
   },
   "homepage": "https://github.com/dodlhuat/basix#readme",
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "eslint": "^10.5.0",
     "eslint-config-prettier": "^10.1.8",
     "jsdom": "^30.1.2",
