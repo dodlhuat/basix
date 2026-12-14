@@ -1,4 +1,4 @@
-# Basix 1.8.0
+# Basix 1.9.0
 
 Basix is intended as a starter for the rapid development of a design. Each design element can be added individually to
 include only the data required. It is using plain javascript / typescript and therefore is not dependent on any plugin.
@@ -22,7 +22,7 @@ Basix renders strings you pass in. What each kind of option does with them:
 
 ## Migration Guide
 
-### Unreleased
+### 1.8.0 → 1.9.0
 
 Accessibility and contrast fixes (UX plan, phase 1). Most changes are visual; the ones marked **breaking** can affect custom CSS or code.
 
