@@ -1,5 +1,7 @@
 import { isSafeUrl, sanitizeHtml } from './utils.js';
 import { ListenerGroup } from './listeners.js';
+import { RovingFocus } from './a11y.js';
+const TOGGLE_COMMANDS = new Set(['bold', 'italic', 'underline', 'strikeThrough']);
 class Editor {
     root;
     editable;
@@ -10,6 +12,7 @@ class Editor {
     undoStack = [];
     redoStack = [];
     listeners = new ListenerGroup();
+    toolbarFocus = null;
     constructor(options = {}) {
         if (options.root instanceof HTMLElement) {
             this.root = options.root;
@@ -28,6 +31,7 @@ class Editor {
             throw new Error('Editor: [data-editor="editable"] element not found');
         this.editable = editable;
         this.wordCount = this.q('[data-editor="wordcount"]');
+        this.setupSemantics(options);
         if (options.simple) {
             this.code = null;
             this.preview = null;
@@ -445,6 +449,27 @@ ${content}
         a.click();
         URL.revokeObjectURL(a.href);
     }
+    setupSemantics(options) {
+        if (!this.editable.hasAttribute('role'))
+            this.editable.setAttribute('role', 'textbox');
+        if (!this.editable.hasAttribute('aria-multiline'))
+            this.editable.setAttribute('aria-multiline', 'true');
+        if (!this.editable.hasAttribute('aria-label') && !this.editable.hasAttribute('aria-labelledby')) {
+            this.editable.setAttribute('aria-label', options.label ?? 'Text editor');
+        }
+        const toolbar = this.q('.editor-toolbar');
+        if (toolbar) {
+            toolbar.setAttribute('role', 'toolbar');
+            if (!toolbar.hasAttribute('aria-label') && !toolbar.hasAttribute('aria-labelledby')) {
+                toolbar.setAttribute('aria-label', options.toolbarLabel ?? 'Formatting');
+            }
+            this.toolbarFocus = new RovingFocus(toolbar, { selector: 'button', orientation: 'horizontal' });
+        }
+        this.qAll('[data-cmd]').forEach((btn) => {
+            if (TOGGLE_COMMANDS.has(btn.dataset.cmd ?? ''))
+                btn.setAttribute('aria-pressed', 'false');
+        });
+    }
     refreshActiveState() {
         const sel = window.getSelection();
         if (!sel || sel.rangeCount === 0)
@@ -468,10 +493,13 @@ ${content}
                 current = current.parentElement;
             }
             btn.classList.toggle('active', active);
+            if (TOGGLE_COMMANDS.has(cmd ?? ''))
+                btn.setAttribute('aria-pressed', String(active));
         });
     }
     destroy() {
         this.listeners.destroy();
+        this.toolbarFocus?.destroy();
     }
 }
 export { Editor };

@@ -1,6 +1,8 @@
 import { escapeHtml, escapeAttr } from './utils.js';
 import { ListenerGroup } from './listeners.js';
 
+let pickerCount = 0;
+
 /** A single subgroup item within a GroupPicker group. */
 interface SubgroupData {
     id: string;
@@ -29,6 +31,8 @@ interface GroupPickerOptions {
     emptyLabel?: string;
     selectionPlaceholder?: string;
     iconBasePath?: string;
+    /** Name of a selection chip's remove button. Default `(label) => \`${label} entfernen\``. */
+    removeLabel?: (label: string) => string;
 }
 
 /** Searchable picker for selecting groups and their subgroups. */
@@ -46,6 +50,7 @@ class GroupPicker {
     private searchInput!: HTMLInputElement;
     private listEl!: HTMLElement;
     private selectionEl!: HTMLElement;
+    private readonly id = `group-picker-${++pickerCount}`;
 
     public constructor(selector: string | HTMLElement, data: GroupData[], options: GroupPickerOptions = {}) {
         const el = typeof selector === 'string' ? document.querySelector<HTMLElement>(selector) : selector;
@@ -63,6 +68,7 @@ class GroupPicker {
             emptyLabel: options.emptyLabel ?? 'Keine Ergebnisse',
             selectionPlaceholder: options.selectionPlaceholder ?? 'Noch keine Auswahl getroffen',
             iconBasePath: options.iconBasePath ?? 'svg-icons/',
+            removeLabel: options.removeLabel ?? ((label) => `${label} entfernen`),
         };
 
         this.init();
@@ -88,10 +94,14 @@ class GroupPicker {
             <input type="text" />
         `;
         this.searchInput = searchWrap.querySelector('input')!;
+        this.searchInput.type = 'search';
         this.searchInput.placeholder = this.options.searchPlaceholder;
+        this.searchInput.setAttribute('aria-label', this.options.searchPlaceholder);
+        this.searchInput.setAttribute('aria-controls', `${this.id}-list`);
 
         this.listEl = document.createElement('div');
         this.listEl.className = 'group-picker__list';
+        this.listEl.id = `${this.id}-list`;
 
         this.container.append(this.selectionEl, searchWrap, this.listEl);
         this.renderGroups();
@@ -118,6 +128,7 @@ class GroupPicker {
         if (visibleCount === 0) {
             const empty = document.createElement('div');
             empty.className = 'group-picker__empty';
+            empty.setAttribute('role', 'status');
             empty.innerHTML = `
                 <svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(this.options.iconBasePath)}icons.svg#search"/></svg>
                 <span>${escapeHtml(this.options.emptyLabel)}</span>
@@ -141,12 +152,14 @@ class GroupPicker {
         if (isExpanded) el.classList.add('is-expanded');
         if (isParentSelected) el.classList.add('is-selected');
 
-        // Header row
-        const header = document.createElement('div');
+        // Header row. Leaf groups: the whole header is a toggle button. Groups with subgroups: a disclosure
+        // button (chevron, label, count) next to the select-all button; buttons cannot nest.
+        const header = document.createElement(hasChildren ? 'div' : 'button');
         header.className = 'group-picker__group-header';
 
         const label = document.createElement('span');
         label.className = 'group-picker__group-label';
+        label.id = `${this.id}-label-${this.data.indexOf(group)}`;
         label.innerHTML = query && groupMatches ? this.highlightText(group.label, query) : escapeHtml(group.label);
 
         if (hasChildren) {
@@ -160,7 +173,10 @@ class GroupPicker {
             count.textContent = `${subs.length}`;
 
             const actionBtn = document.createElement('button');
+            actionBtn.type = 'button';
             actionBtn.className = 'group-picker__group-action';
+            actionBtn.dataset.focusKey = `action:${group.id}`;
+            actionBtn.setAttribute('aria-describedby', label.id);
             if (isParentSelected) {
                 actionBtn.classList.add('button-primary');
                 actionBtn.textContent = this.options.deselectLabel;
@@ -177,7 +193,17 @@ class GroupPicker {
                 { signal: this.listeners.signal },
             );
 
-            header.append(chevron, label, count, actionBtn);
+            const subsId = `${this.id}-subs-${this.data.indexOf(group)}`;
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = 'group-picker__group-toggle';
+            toggleBtn.dataset.focusKey = `toggle:${group.id}`;
+            toggleBtn.setAttribute('aria-expanded', String(isExpanded));
+            toggleBtn.setAttribute('aria-controls', subsId);
+            count.setAttribute('aria-hidden', 'true');
+            toggleBtn.append(chevron, label, count);
+
+            header.append(toggleBtn, actionBtn);
 
             header.addEventListener(
                 'click',
@@ -189,6 +215,11 @@ class GroupPicker {
 
             const subsContainer = document.createElement('div');
             subsContainer.className = 'group-picker__subgroups';
+            subsContainer.id = subsId;
+            subsContainer.setAttribute('role', 'group');
+            subsContainer.setAttribute('aria-labelledby', label.id);
+            // Collapsed subgroups only shrink to height 0; inert keeps them out of the Tab order.
+            subsContainer.inert = !isExpanded;
 
             const subsList = document.createElement('div');
             subsList.className = 'chips group-picker__subgroup-list';
@@ -196,14 +227,21 @@ class GroupPicker {
             const displaySubs = query && !groupMatches ? matchingSubs : subs;
 
             for (const sub of displaySubs) {
-                const subEl = document.createElement('span');
+                const subEl = document.createElement('button');
+                subEl.type = 'button';
                 subEl.className = 'chip clickable group-picker__subgroup';
                 subEl.dataset.subId = sub.id;
+                subEl.dataset.focusKey = `sub:${group.id}:${sub.id}`;
                 subEl.innerHTML = query ? this.highlightText(sub.label, query) : escapeHtml(sub.label);
 
                 const isSubSelected = this.selectedSubs.get(group.id)?.has(sub.id) ?? false;
                 if (isSubSelected) subEl.classList.add('is-selected');
-                if (isParentSelected) subEl.classList.add('is-disabled');
+                // A selected parent includes every subgroup: shown as pressed and not changeable on its own.
+                subEl.setAttribute('aria-pressed', String(isSubSelected || isParentSelected));
+                if (isParentSelected) {
+                    subEl.classList.add('is-disabled');
+                    subEl.disabled = true;
+                }
 
                 subEl.addEventListener(
                     'click',
@@ -241,6 +279,9 @@ class GroupPicker {
             checkEl.innerHTML = `<svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(this.options.iconBasePath)}icons.svg#check"/></svg>`;
 
             header.append(label, checkEl);
+            (header as HTMLButtonElement).type = 'button';
+            header.dataset.focusKey = `leaf:${group.id}`;
+            header.setAttribute('aria-pressed', String(isParentSelected));
 
             header.addEventListener(
                 'click',
@@ -281,7 +322,9 @@ class GroupPicker {
         chip.className = isParent ? 'chip closeable group-picker__chip--parent' : 'chip closeable';
 
         const btn = document.createElement('button');
-        btn.setAttribute('aria-label', `${label} entfernen`);
+        btn.type = 'button';
+        btn.dataset.focusKey = `remove:${label}`;
+        btn.setAttribute('aria-label', this.options.removeLabel(label));
         btn.innerHTML = `<svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(this.options.iconBasePath)}icons.svg#close"/></svg>`;
         btn.addEventListener(
             'click',
@@ -334,9 +377,13 @@ class GroupPicker {
         const groupEl = Array.from(this.listEl.querySelectorAll<HTMLElement>('[data-group-id]')).find((el) => el.dataset.groupId === groupId) ?? null;
         const subsEl = groupEl?.querySelector('.group-picker__subgroups') as HTMLElement | null;
 
+        const toggleBtn = groupEl?.querySelector<HTMLElement>('.group-picker__group-toggle');
+
         if (this.expandedGroups.has(groupId)) {
             this.expandedGroups.delete(groupId);
             groupEl?.classList.remove('is-expanded');
+            toggleBtn?.setAttribute('aria-expanded', 'false');
+            if (subsEl) subsEl.inert = true;
             if (subsEl) {
                 subsEl.style.height = `${subsEl.scrollHeight}px`;
                 requestAnimationFrame(() => {
@@ -346,6 +393,8 @@ class GroupPicker {
         } else {
             this.expandedGroups.add(groupId);
             groupEl?.classList.add('is-expanded');
+            toggleBtn?.setAttribute('aria-expanded', 'true');
+            if (subsEl) subsEl.inert = false;
             if (subsEl) {
                 subsEl.style.height = `${subsEl.scrollHeight}px`;
                 subsEl.addEventListener(
@@ -361,9 +410,19 @@ class GroupPicker {
         }
     }
 
+    // Re-rendering replaces the buttons; focus goes back to the same control (or the search field).
     private refresh(): void {
+        const active = document.activeElement as HTMLElement | null;
+        const focusKey = active && this.container.contains(active) ? active.dataset.focusKey : undefined;
+
         this.renderGroups();
         this.renderSelection();
+
+        if (focusKey === undefined) return;
+        const next = Array.from(this.container.querySelectorAll<HTMLElement>('[data-focus-key]')).find(
+            (el) => el.dataset.focusKey === focusKey && !(el as HTMLButtonElement).disabled,
+        );
+        (next ?? this.searchInput).focus();
     }
 
     private attachEvents(): void {

@@ -1,5 +1,6 @@
 import { escapeAttr, escapeHtml } from './utils.js';
 import { ListenerGroup } from './listeners.js';
+import { announce } from './a11y.js';
 class FileUploader {
     container;
     dropZone;
@@ -12,6 +13,7 @@ class FileUploader {
     allowedTypes;
     xhrAborts = new Map();
     listeners = new ListenerGroup();
+    addedDropZoneRole = false;
     constructor(elementOrSelector, config = {}) {
         const container = typeof elementOrSelector === 'string' ? document.querySelector(elementOrSelector) : elementOrSelector;
         if (!container) {
@@ -33,6 +35,13 @@ class FileUploader {
         this.uploadUrl = config.uploadUrl ?? 'https://httpbin.org/post';
         this.maxFileSize = config.maxFileSize;
         this.allowedTypes = config.allowedTypes;
+        if (this.dropZone.tagName !== 'BUTTON') {
+            this.addedDropZoneRole = !this.dropZone.hasAttribute('role');
+            if (this.addedDropZoneRole)
+                this.dropZone.setAttribute('role', 'button');
+            if (!this.dropZone.hasAttribute('tabindex'))
+                this.dropZone.tabIndex = 0;
+        }
         this.setupEventListeners();
     }
     fileKey(file) {
@@ -59,6 +68,12 @@ class FileUploader {
                 this.handleFiles(droppedFiles);
         }, sig);
         this.dropZone.addEventListener('click', () => this.fileInput.click(), sig);
+        this.dropZone.addEventListener('keydown', (e) => {
+            if (e.target !== this.dropZone || (e.key !== 'Enter' && e.key !== ' '))
+                return;
+            e.preventDefault();
+            this.fileInput.click();
+        }, sig);
         this.fileInput.addEventListener('change', (e) => {
             const target = e.target;
             if (target.files) {
@@ -128,14 +143,14 @@ class FileUploader {
             <span class="file-size">${this.formatSize(file.size)}</span>
           </div>
         </div>
-        <button class="remove-btn" type="button" aria-label="Remove file">
+        <button class="remove-btn" type="button" aria-label="Remove ${escapeAttr(file.name)}">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
-      <div class="progress-container">
+      <div class="progress-container" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Upload ${escapeAttr(file.name)}">
         <div class="progress-bar"></div>
       </div>
       <div class="status-text">Waiting...</div>
@@ -171,6 +186,7 @@ class FileUploader {
                 if (e.lengthComputable) {
                     const pct = Math.round((e.loaded / e.total) * 100);
                     progressBar.style.width = `${pct}%`;
+                    progressContainer.setAttribute('aria-valuenow', String(pct));
                     statusText.textContent = `${pct}%`;
                 }
             });
@@ -178,8 +194,10 @@ class FileUploader {
                 this.xhrAborts.delete(key);
                 if (xhr.status >= 200 && xhr.status < 300) {
                     progressBar.style.width = '100%';
+                    progressContainer.setAttribute('aria-valuenow', '100');
                     progressBar.style.backgroundColor = 'var(--success)';
                     statusText.textContent = 'Completed';
+                    announce(`${file.name}: Completed`);
                     statusText.classList.add('success');
                     try {
                         resolve(JSON.parse(xhr.responseText));
@@ -191,6 +209,7 @@ class FileUploader {
                 else {
                     progressBar.style.backgroundColor = 'var(--error)';
                     statusText.textContent = 'Failed';
+                    announce(`${file.name}: Failed`, 'assertive');
                     statusText.classList.add('error');
                     removeBtn.style.display = 'flex';
                     reject(new Error(`Upload failed: ${xhr.statusText}`));
@@ -200,6 +219,7 @@ class FileUploader {
                 this.xhrAborts.delete(key);
                 progressBar.style.backgroundColor = 'var(--error)';
                 statusText.textContent = 'Network Error';
+                announce(`${file.name}: Network Error`, 'assertive');
                 statusText.classList.add('error');
                 removeBtn.style.display = 'flex';
                 reject(new Error('Network error'));
@@ -253,6 +273,8 @@ class FileUploader {
         this.listeners.destroy();
         this.files.clear();
         this.fileList.innerHTML = '';
+        if (this.addedDropZoneRole)
+            this.dropZone.removeAttribute('role');
     }
 }
 export { FileUploader };

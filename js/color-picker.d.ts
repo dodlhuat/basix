@@ -6,10 +6,22 @@ interface ColorRGB {
 interface ColorPickerOptions {
     value?: string;
     onChange?: (hex: string, rgb: ColorRGB) => void;
+    labels?: Partial<ColorPickerLabels>;
+}
+interface ColorPickerLabels {
+    field: string;
+    fieldValue: (saturation: number, brightness: number) => string;
+    hue: string;
+    hex: string;
+    red: string;
+    green: string;
+    blue: string;
 }
 declare class ColorPicker {
     private readonly container;
     private readonly onChange?;
+    private readonly labels;
+    private field;
     private canvas;
     private ctx;
     private cursor;
@@ -32,6 +44,7 @@ declare class ColorPicker {
     private drawField;
     private handleFieldInteraction;
     private updateCursor;
+    private handleFieldKeydown;
     private updateFromHSB;
     private syncInputs;
     private syncPreview;
@@ -47,4 +60,4 @@ declare class ColorPicker {
     private hexToRgb;
 }
 export { ColorPicker };
-export type { ColorPickerOptions, ColorRGB };
+export type { ColorPickerOptions, ColorPickerLabels, ColorRGB };

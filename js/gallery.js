@@ -157,7 +157,7 @@ class MasonryGallery {
             const item = this.createCard(data);
             if (this.options.enableLightbox) {
                 const index = startIndex + i;
-                item.addEventListener('click', () => {
+                const openLightbox = () => {
                     new Lightbox({
                         images: this.allImages.map((img) => ({
                             src: img.src,
@@ -166,7 +166,17 @@ class MasonryGallery {
                         })),
                         startIndex: index,
                     }).show();
-                });
+                };
+                item.tabIndex = 0;
+                item.setAttribute('role', 'button');
+                item.setAttribute('aria-haspopup', 'dialog');
+                item.addEventListener('click', openLightbox, { signal: this.listeners.signal });
+                item.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ')
+                        return;
+                    e.preventDefault();
+                    openLightbox();
+                }, { signal: this.listeners.signal });
             }
             const col = sorted[i % sorted.length];
             col.appendChild(item);

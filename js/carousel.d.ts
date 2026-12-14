@@ -3,11 +3,20 @@ interface CarouselOptions {
     autoPlay?: boolean;
     autoPlayInterval?: number;
     iconBasePath?: string;
+    label?: string;
+    pauseLabel?: string;
+    playLabel?: string;
+    prevLabel?: string;
+    nextLabel?: string;
+    slideLabel?: (index: number, total: number) => string;
 }
 declare class Carousel {
     private root;
     private options;
     private track;
+    private trackContainer;
+    private playButton;
+    private userPaused;
     private slides;
     private slideWidth;
     private currentIndex;
@@ -20,6 +29,10 @@ declare class Carousel {
     constructor(elementOrSelector: string | HTMLElement, options?: CarouselOptions);
     private init;
     private setupDOM;
+    private trackId;
+    private slideName;
+    private updatePlayButton;
+    private toggleUserPause;
     private bindEvents;
     private moveToSlide;
     private moveToNextSlide;

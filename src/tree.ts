@@ -1,8 +1,14 @@
+import { ListenerGroup } from './listeners.js';
+
+let treeCount = 0;
+
 type NodeType = 'file' | 'folder';
 
 /** Configuration options for a TreeComponent instance. */
 interface TreeOptions {
     onSelect?: (node: TreeNode) => void;
+    /** Accessible name of the tree. Default: none (name it with `aria-label`/`aria-labelledby` on the container). */
+    label?: string;
 }
 
 /** Represents a single node in a tree structure, either a file or folder. */
@@ -14,6 +20,8 @@ class TreeNode {
     public selected: boolean;
     public element: HTMLDivElement | null;
     public childrenContainer: HTMLUListElement | null;
+    /** The `role="treeitem"` element that receives focus. */
+    public item: HTMLLIElement | null = null;
 
     public constructor(label: string, type: NodeType = 'file', children: TreeNode[] = []) {
         this.label = label;
@@ -32,6 +40,10 @@ class TreeComponent {
     private data: TreeNode[];
     private selectedNode: TreeNode | null;
     private readonly options: TreeOptions;
+    private readonly idPrefix = `tree-${++treeCount}`;
+    private parents = new Map<TreeNode, TreeNode | null>();
+    private nodeIds = 0;
+    private listeners = new ListenerGroup();
 
     public constructor(elementOrSelector: string | HTMLElement, data: TreeNode[], options: TreeOptions = {}) {
         const container = typeof elementOrSelector === 'string' ? document.querySelector<HTMLElement>(elementOrSelector) : elementOrSelector;
@@ -44,19 +56,33 @@ class TreeComponent {
         this.data = data;
         this.selectedNode = null;
         this.options = options;
+
+        this.container.setAttribute('role', 'tree');
+        if (options.label) this.container.setAttribute('aria-label', options.label);
+        const sig = { signal: this.listeners.signal };
+        this.container.addEventListener('keydown', this.handleKeydown, sig);
+        this.container.addEventListener('click', this.handleClick, sig);
+
         this.render();
     }
 
     public render(): void {
         this.container.innerHTML = '';
+        this.parents.clear();
         this.data.forEach((node) => {
-            this.renderNode(node, this.container);
+            this.renderNode(node, this.container, null);
         });
+        this.updateTabStop(this.selectedNode ?? this.data[0] ?? null);
     }
 
-    private renderNode(node: TreeNode, parentElement: HTMLElement): void {
+    private renderNode(node: TreeNode, parentElement: HTMLElement, parent: TreeNode | null): void {
+        this.parents.set(node, parent);
+
         const li = document.createElement('li');
         li.className = 'tree-node';
+        li.setAttribute('role', 'treeitem');
+        li.tabIndex = -1;
+        node.item = li;
 
         const itemDiv = document.createElement('div');
         itemDiv.className = `tree-item ${node.type}`;
@@ -66,34 +92,35 @@ class TreeComponent {
 
         const iconDiv = this.createIconElement(node.type);
         const labelSpan = this.createLabelElement(node.label);
+        // The item's name is its own label, not the text of its whole subtree.
+        labelSpan.id = `${this.idPrefix}-label-${++this.nodeIds}`;
+        li.setAttribute('aria-labelledby', labelSpan.id);
+        li.setAttribute('aria-selected', String(node.selected));
 
         itemDiv.append(iconDiv, labelSpan);
         li.appendChild(itemDiv);
 
         node.element = itemDiv;
+        node.childrenContainer = null;
 
-        if (node.type === 'folder' && node.children.length > 0) {
+        if (this.isFolder(node)) {
+            li.setAttribute('aria-expanded', String(node.expanded));
             const childrenUl = this.createChildrenContainer(node);
             li.appendChild(childrenUl);
             node.childrenContainer = childrenUl;
-
-            itemDiv.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.toggleNode(node);
-            });
-        } else {
-            itemDiv.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.selectNode(node);
-            });
         }
 
         parentElement.appendChild(li);
     }
 
+    private isFolder(node: TreeNode): boolean {
+        return node.type === 'folder' && node.children.length > 0;
+    }
+
     private createIconElement(type: NodeType): HTMLDivElement {
         const iconDiv = document.createElement('div');
         iconDiv.className = 'tree-icon';
+        iconDiv.setAttribute('aria-hidden', 'true');
 
         if (type === 'folder') {
             iconDiv.innerHTML = `
@@ -123,6 +150,9 @@ class TreeComponent {
     private createChildrenContainer(node: TreeNode): HTMLUListElement {
         const childrenUl = document.createElement('ul');
         childrenUl.className = 'tree-children';
+        childrenUl.setAttribute('role', 'group');
+        // Collapsed groups are only squeezed to height 0; inert hides them from keyboard and screen readers.
+        childrenUl.inert = !node.expanded;
 
         if (node.expanded) {
             childrenUl.classList.add('expanded');
@@ -130,17 +160,20 @@ class TreeComponent {
         }
 
         node.children.forEach((child) => {
-            this.renderNode(child, childrenUl);
+            this.renderNode(child, childrenUl, node);
         });
 
         return childrenUl;
     }
 
-    private toggleNode(node: TreeNode): void {
-        node.expanded = !node.expanded;
+    private toggleNode(node: TreeNode, expanded = !node.expanded): void {
+        if (!this.isFolder(node) || node.expanded === expanded) return;
+        node.expanded = expanded;
         node.element?.classList.toggle('expanded', node.expanded);
+        node.item?.setAttribute('aria-expanded', String(node.expanded));
 
         if (node.childrenContainer) {
+            node.childrenContainer.inert = !node.expanded;
             if (node.expanded) {
                 this.expandChildren(node.childrenContainer);
             } else {
@@ -171,12 +204,15 @@ class TreeComponent {
     public selectNode(node: TreeNode): void {
         if (this.selectedNode?.element) {
             this.selectedNode.element.classList.remove('selected');
+            this.selectedNode.item?.setAttribute('aria-selected', 'false');
             this.selectedNode.selected = false;
         }
 
         node.selected = true;
         node.element?.classList.add('selected');
+        node.item?.setAttribute('aria-selected', 'true');
         this.selectedNode = node;
+        this.updateTabStop(node);
 
         this.options.onSelect?.(node);
         this.container.dispatchEvent(
@@ -192,6 +228,8 @@ class TreeComponent {
             if (node.type === 'folder' && node.childrenContainer) {
                 node.expanded = true;
                 node.element?.classList.add('expanded');
+                node.item?.setAttribute('aria-expanded', 'true');
+                node.childrenContainer.inert = false;
                 node.childrenContainer.classList.add('expanded');
                 node.childrenContainer.style.height = 'auto';
             }
@@ -203,6 +241,8 @@ class TreeComponent {
             if (node.type === 'folder' && node.childrenContainer) {
                 node.expanded = false;
                 node.element?.classList.remove('expanded');
+                node.item?.setAttribute('aria-expanded', 'false');
+                node.childrenContainer.inert = true;
                 node.childrenContainer.classList.remove('expanded');
                 node.childrenContainer.style.height = '0';
             }
@@ -219,8 +259,11 @@ class TreeComponent {
     }
 
     public destroy(): void {
+        this.listeners.destroy();
         this.container.innerHTML = '';
+        this.container.removeAttribute('role');
         this.selectedNode = null;
+        this.parents.clear();
     }
 
     public getSelectedNode(): TreeNode | null {
@@ -229,6 +272,114 @@ class TreeComponent {
 
     public findNodeByLabel(label: string): TreeNode | null {
         return this.findNode(this.data, label);
+    }
+
+    private nodeFromEvent(e: Event): TreeNode | null {
+        const li = (e.target as HTMLElement | null)?.closest<HTMLLIElement>('li.tree-node');
+        if (!li || !this.container.contains(li)) return null;
+        for (const node of this.parents.keys()) {
+            if (node.item === li) return node;
+        }
+        return null;
+    }
+
+    // Nodes a user can currently reach: roots plus children of expanded folders, in display order.
+    private visibleNodes(): TreeNode[] {
+        const result: TreeNode[] = [];
+        const walk = (nodes: TreeNode[]): void => {
+            nodes.forEach((node) => {
+                result.push(node);
+                if (this.isFolder(node) && node.expanded) walk(node.children);
+            });
+        };
+        walk(this.data);
+        return result;
+    }
+
+    private updateTabStop(node: TreeNode | null): void {
+        this.parents.forEach((_parent, other) => {
+            if (other.item) other.item.tabIndex = other === node ? 0 : -1;
+        });
+    }
+
+    private focusNode(node: TreeNode | null | undefined): void {
+        if (!node?.item) return;
+        this.updateTabStop(node);
+        node.item.focus();
+    }
+
+    private activate(node: TreeNode): void {
+        if (this.isFolder(node)) {
+            this.toggleNode(node);
+        } else {
+            this.selectNode(node);
+        }
+    }
+
+    private handleClick = (e: MouseEvent): void => {
+        const target = e.target as HTMLElement | null;
+        if (!target?.closest('.tree-item')) return;
+        const node = this.nodeFromEvent(e);
+        if (!node) return;
+        this.focusNode(node);
+        this.activate(node);
+    };
+
+    private handleKeydown = (e: KeyboardEvent): void => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        const node = this.nodeFromEvent(e);
+        if (!node) return;
+
+        const visible = this.visibleNodes();
+        const index = visible.indexOf(node);
+        let handled = true;
+
+        switch (e.key) {
+            case 'ArrowDown':
+                this.focusNode(visible[index + 1]);
+                break;
+            case 'ArrowUp':
+                this.focusNode(visible[index - 1]);
+                break;
+            case 'ArrowRight':
+                if (this.isFolder(node)) {
+                    if (node.expanded) this.focusNode(node.children[0]);
+                    else this.toggleNode(node, true);
+                }
+                break;
+            case 'ArrowLeft':
+                if (this.isFolder(node) && node.expanded) this.toggleNode(node, false);
+                else this.focusNode(this.parents.get(node));
+                break;
+            case 'Home':
+                this.focusNode(visible[0]);
+                break;
+            case 'End':
+                this.focusNode(visible[visible.length - 1]);
+                break;
+            case 'Enter':
+            case ' ':
+                this.activate(node);
+                break;
+            default:
+                handled = this.typeAhead(e.key, visible, index);
+        }
+
+        if (handled) e.preventDefault();
+    };
+
+    // A printable character moves to the next visible item whose label starts with it.
+    private typeAhead(key: string, visible: TreeNode[], index: number): boolean {
+        if (key.length !== 1 || key === ' ') return false;
+        const char = key.toLocaleLowerCase();
+        for (let i = 1; i <= visible.length; i++) {
+            const candidate = visible[(index + i) % visible.length];
+            if (candidate.label.toLocaleLowerCase().startsWith(char)) {
+                this.focusNode(candidate);
+                return true;
+            }
+        }
+        return false;
     }
 
     private findNode(nodes: TreeNode[], label: string): TreeNode | null {

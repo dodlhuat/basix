@@ -191,6 +191,7 @@ cal.destroy();`, 'js');
 
             <h2>Keyboard</h2>
             <p>In month view the grid is a single tab stop. With a day focused: <kbd>←</kbd> <kbd>→</kbd> previous / next day, <kbd>↑</kbd> <kbd>↓</kbd> previous / next week, <kbd>Home</kbd> <kbd>End</kbd> start / end of the week, <kbd>PageUp</kbd> <kbd>PageDown</kbd> previous / next month, <kbd>Enter</kbd> / <kbd>Space</kbd> select the day (<code>onDayClick</code>). Moving past the edge of the month switches the month and fires <code>onChange</code>. Events inside a day are separate tab stops.</p>
+            <p>Screen readers hear each day by its full date followed by its events. The visible number is only the short form of that name, so the cell has no <code>aria-label</code> that would hide the events. Multi-day bars sit in a grid row of their own, because a row may only contain cells. Event pills are at least 24px tall (WCAG 2.5.8). The week view is a named group of event buttons, each read with its start and end time.</p>
 
             <h2>Public API</h2>
             <table class="docs-props-table">

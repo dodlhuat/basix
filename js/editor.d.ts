@@ -1,6 +1,8 @@
 interface EditorOptions {
     simple?: boolean;
     root?: string | HTMLElement;
+    label?: string;
+    toolbarLabel?: string;
 }
 declare class Editor {
     private readonly root;
@@ -12,6 +14,7 @@ declare class Editor {
     private undoStack;
     private redoStack;
     private listeners;
+    private toolbarFocus;
     constructor(options?: EditorOptions);
     private q;
     private qAll;
@@ -36,6 +39,7 @@ declare class Editor {
     private setAlignment;
     private setForeColor;
     private downloadHTML;
+    private setupSemantics;
     private refreshActiveState;
     destroy(): void;
 }

@@ -394,8 +394,9 @@ class CalendarRenderer {
         const moreCount = pillEvents.length - 3;
         const moreHtml = moreCount > 0 ? `<div class="cal__event-more">+${moreCount}</div>` : '';
 
-        return `<div class="${classes}" role="gridcell"${isToday ? ' aria-current="date"' : ''} data-date="${date.toISOString()}" aria-label="${this.date(date)}">
-      <span class="cal__day-num">${date.getDate()}</span>
+        // The cell is named by its content: the full date (visually just the number), then its events.
+        return `<div class="${classes}" role="gridcell"${isToday ? ' aria-current="date"' : ''} data-date="${date.toISOString()}">
+      <span class="cal__day-num"><span aria-hidden="true">${date.getDate()}</span><span class="visually-hidden">${this.date(date)}</span></span>
       <div class="cal__day-events">${eventsHtml}${moreHtml}</div>
     </div>`;
     }
@@ -408,8 +409,11 @@ class CalendarRenderer {
         const dayCells = weekDays.map((d) => this.renderMonthDay(d, currentMonth, currentYear, events, showOutsideDays)).join('');
         const spanBars = spans.map((s) => this.renderSpanBar(s)).join('');
 
-        return `<div class="cal__week-row" role="row" style="--span-lanes:${maxLanes}">
-      ${dayCells}${spanBars}
+        // A row may only hold cells, so multi-day bars get a row and cell of their own; both are display:contents
+        // and the bars stay positioned against .cal__week-row.
+        const spanRow = spans.length ? `<div class="cal__span-row" role="row"><div class="cal__span-cell" role="gridcell">${spanBars}</div></div>` : '';
+        return `<div class="cal__week-row" role="none" style="--span-lanes:${maxLanes}">
+      <div class="cal__week-days" role="row">${dayCells}</div>${spanRow}
     </div>`;
     }
 
@@ -467,8 +471,8 @@ class CalendarRenderer {
                         }
                         return `<div class="cal__week-event ${cls}"
               style="${posStyle}"
-              data-event-id="${escapeAttr(event.id)}" role="button" tabindex="0" aria-label="${this.ariaLabel(event)}">
-              <span class="cal__event-time">${this.time(event.start)}</span>
+              data-event-id="${escapeAttr(event.id)}" role="button" tabindex="0">
+              <span class="cal__event-time">${this.time(event.start)}<span class="visually-hidden"> – ${this.time(CalendarLogic.endOf(event))}</span></span>
               ${escapeHtml(event.title)}${this.renderBadge(event)}
             </div>`;
                     })
@@ -480,7 +484,8 @@ class CalendarRenderer {
 
         const nowLine = showNowLine ? `<div class="cal__now-line" style="top:${CalendarLogic.nowLinePct().toFixed(3)}%"></div>` : '';
 
-        return `<div class="cal__week" role="grid">
+        // Week view is a time-positioned layout, not a navigable grid: a named group of event buttons.
+        return `<div class="cal__week" role="group" aria-label="${escapeAttr(`${this.date(days[0])} – ${this.date(days[days.length - 1])}`)}">
       <div class="cal__week-head">
         <div class="cal__week-head-time"></div>
         ${headCols}

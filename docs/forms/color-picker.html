@@ -122,6 +122,7 @@ picker.destroy();`, 'js');
                 <tbody>
                     <tr><td><code>value</code></td><td>string</td><td><code>'#ff0000'</code></td><td>Initial hex color.</td></tr>
                     <tr><td><code>onChange</code></td><td>(hex, rgb) =&gt; void</td><td>—</td><td>Called on every color change. Receives the hex string and an <code>{ r, g, b }</code> object.</td></tr>
+                    <tr><td><code>labels</code></td><td>object</td><td>English</td><td>Accessible names for localisation: <code>field</code>, <code>fieldValue(saturation, brightness)</code>, <code>hue</code>, <code>hex</code>, <code>red</code>, <code>green</code>, <code>blue</code>. Any subset.</td></tr>
                 </tbody>
             </table>
 
@@ -132,6 +133,20 @@ picker.destroy();`, 'js');
                     <tr><td><code>getValue()</code></td><td>Returns the current color as a lowercase hex string, e.g. <code>'#3d63dd'</code>.</td></tr>
                     <tr><td><code>setValue(hex)</code></td><td>Sets the picker to a given hex color. Silently ignored if the string is not a valid 6-digit hex.</td></tr>
                     <tr><td><code>destroy()</code></td><td>Removes all event listeners, disconnects the ResizeObserver, and clears the container DOM.</td></tr>
+                </tbody>
+            </table>
+
+            <h2>Accessibility</h2>
+            <p>Every part of the picker works without a pointer. The colour field is a <code>role="slider"</code> whose <code>aria-valuetext</code> reads saturation and brightness. The hue control is a native range input. The HEX, R, G and B fields are linked labelled inputs. All names can be localised with the <code>labels</code> option.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd></td><td>Colour field, hue, HEX, R, G, B</td></tr>
+                    <tr><td><kbd>←</kbd> / <kbd>→</kbd> on the field</td><td>Less / more saturation</td></tr>
+                    <tr><td><kbd>↓</kbd> / <kbd>↑</kbd> on the field</td><td>Less / more brightness</td></tr>
+                    <tr><td><kbd>Shift</kbd>+arrows, <kbd>PageUp</kbd> / <kbd>PageDown</kbd></td><td>Steps of 10</td></tr>
+                    <tr><td><kbd>Home</kbd> / <kbd>End</kbd> on the field</td><td>No / full saturation</td></tr>
+                    <tr><td>Arrows on the hue slider</td><td>Change the hue</td></tr>
                 </tbody>
             </table>
         </main>

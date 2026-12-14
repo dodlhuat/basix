@@ -113,6 +113,16 @@ document.getElementById('my-uploader').addEventListener('file-validation-error',
                     <tr><td><code>file-validation-error</code></td><td>{ file, reason: 'size' | 'type' }</td><td>Fired when a file is rejected during selection.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>The drop zone is a keyboard button: it gets <code>role="button"</code> and a Tab stop (use a <code>&lt;button class="drop-zone"&gt;</code> and nothing is added). Dragging is optional, because the file dialog does the same job. Each file's progress bar is a <code>role="progressbar"</code> named after the file, its remove button is named "Remove <em>file name</em>", and finished or failed uploads are announced through a live region.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd></td><td>Drop zone, remove buttons, upload button</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd> on the drop zone</td><td>Open the file dialog</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

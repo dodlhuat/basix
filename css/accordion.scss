@@ -71,6 +71,29 @@
   @include focus-ring(-2px);
 }
 
+// Enhanced markup (Accordion class): the header is a <button>; undo the global button look.
+button.accordion-header {
+  width: 100%;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  line-height: inherit;
+  text-align: left;
+  white-space: normal;
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    background: var(--hover);
+    transform: none;
+  }
+
+  &:focus-visible {
+    box-shadow: none;
+    @include focus-ring(-2px);
+  }
+}
+
 .accordion-content {
   display: grid;
   grid-template-rows: 0fr;

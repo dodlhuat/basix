@@ -34,7 +34,7 @@
             new TreeNode('README.md'),
         ];
 
-        new TreeComponent('#tree-demo', data);
+        new TreeComponent('#tree-demo', data, { label: 'Project files' });
 
         new CodeViewer('#code-js', `import { TreeComponent, TreeNode } from '@dodlhuat/basix/js/tree.js';
 
@@ -50,6 +50,7 @@ const data = [
 ];
 
 const tree = new TreeComponent('#my-tree', data, {
+  label: 'Project files',
   onSelect: (node) => console.log('selected:', node.label),
 });
 
@@ -94,6 +95,20 @@ tree.destroy();`, 'js');
                     <tr><td><code>expandAll()</code></td><td>Opens all collapsible nodes.</td></tr>
                     <tr><td><code>collapseAll()</code></td><td>Closes all collapsible nodes.</td></tr>
                     <tr><td><code>destroy()</code></td><td>Removes event listeners.</td></tr>
+                </tbody>
+            </table>
+
+            <h2>Accessibility</h2>
+            <p>The tree follows the WAI-ARIA tree view pattern. The container is a <code>role="tree"</code> (name it with the <code>label</code> option), each node a <code>treeitem</code> named by its label, with <code>aria-expanded</code> on folders and <code>aria-selected</code> on the selected file. Child lists are <code>role="group"</code> and <code>inert</code> while collapsed. The tree is a single Tab stop that remembers the last focused item.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Next / previous visible item</td></tr>
+                    <tr><td><kbd>→</kbd></td><td>Open a closed folder; on an open folder move to its first child</td></tr>
+                    <tr><td><kbd>←</kbd></td><td>Close an open folder; otherwise move to the parent folder</td></tr>
+                    <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First / last visible item</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Open or close a folder, select a file</td></tr>
+                    <tr><td>A letter</td><td>Next item whose label starts with it</td></tr>
                 </tbody>
             </table>
         </main>

@@ -38,11 +38,11 @@ const monthCoverage = (el, id) => {
     const bars = new Set();
     const geometry = [];
     el.querySelectorAll('.cal__week-row').forEach((row) => {
-        const cells = [...row.querySelectorAll(':scope > .cal__day')];
+        const cells = [...row.querySelectorAll(':scope > .cal__week-days > .cal__day')];
         cells.forEach((cell) => {
             if (cell.querySelector(`[data-event-id="${id}"]`)) pills.add(ymd(new Date(cell.dataset.date)));
         });
-        row.querySelectorAll(`:scope > .cal__span-bar[data-event-id="${id}"]`).forEach((bar) => {
+        row.querySelectorAll(`:scope .cal__span-bar[data-event-id="${id}"]`).forEach((bar) => {
             const col = styleVar(bar, '--span-col');
             const len = styleVar(bar, '--span-len');
             geometry.push({ col, len, cls: bar.className });

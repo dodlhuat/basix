@@ -7,6 +7,8 @@ interface DatePickerLocales {
     dialog?: string;
     chooseMonth?: string;
     chooseYear?: string;
+    hours?: string;
+    minutes?: string;
     dayLabel?: (date: Date) => string;
 }
 interface DatePickerDayMarker {
@@ -109,6 +111,8 @@ declare class DatePicker {
     private handleGridKeydown;
     private createTimePicker;
     private createClockHeader;
+    private createClockSegment;
+    private handleSegmentKeydown;
     private createClockFace;
     private createClockNumber;
     private clockPosition;

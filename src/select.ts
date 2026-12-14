@@ -1,17 +1,34 @@
 import { ListenerGroup } from './listeners.js';
-import { escapeAttr } from './utils.js';
+import { escapeAttr, escapeHtml } from './utils.js';
+import { pushDismiss } from './a11y.js';
+
+let selectCount = 0;
 
 /** Options for creating a Select. */
 interface SelectOptions {
     /** Folder that holds `icons.svg`, relative to the page. Default `'svg-icons/'`. */
     iconBasePath?: string;
+    /** Heading of the full-screen option list on small screens, and the empty text of a multi-select. Default `'Select options'`. */
+    optionsLabel?: string;
+    /** Label of the close icon in that heading. Default `'Close'`. */
+    closeLabel?: string;
 }
 
-/** Enhances a native `<select>` element with a custom styled dropdown. */
+interface SelectParts {
+    isMulti: boolean;
+    dropdown: HTMLElement;
+    close: () => void;
+}
+
+/**
+ * Enhances a native `<select>` element with a custom styled dropdown. The trigger is a select-only
+ * combobox (WAI-ARIA APG): focus stays on it and `aria-activedescendant` points at the active option.
+ */
 class Select {
     private readonly element: HTMLSelectElement;
     private readonly isMultiselect: boolean;
     private readonly dropdown: HTMLElement | null;
+    private readonly closeDropdown: () => void;
     private listeners = new ListenerGroup();
 
     public constructor(elementOrSelector: string | HTMLSelectElement, options: SelectOptions = {}) {
@@ -22,7 +39,7 @@ class Select {
         }
 
         this.element = element;
-        const result = Select.initElement(element, options.iconBasePath ?? 'svg-icons/');
+        const result = Select.initElement(element, options);
 
         if (result === null) {
             throw new Error(`Select: Failed to initialize select for "${elementOrSelector}"`);
@@ -30,12 +47,13 @@ class Select {
 
         this.isMultiselect = result.isMulti;
         this.dropdown = result.dropdown;
+        this.closeDropdown = result.close;
 
         document.addEventListener(
             'click',
             (e: Event) => {
                 if (this.dropdown && !this.dropdown.contains(e.target as Node)) {
-                    this.dropdown.classList.remove('open');
+                    this.closeDropdown();
                 }
             },
             { signal: this.listeners.signal },
@@ -44,7 +62,7 @@ class Select {
 
     public destroy(): void {
         this.listeners.destroy();
-        this.dropdown?.classList.remove('open');
+        this.closeDropdown();
     }
 
     public value(): string | string[] {
@@ -60,7 +78,7 @@ class Select {
 
         if (!element) return null;
 
-        const result = Select.initElement(element, options.iconBasePath ?? 'svg-icons/');
+        const result = Select.initElement(element, options);
         if (!result) return null;
 
         const listeners = new ListenerGroup();
@@ -68,16 +86,19 @@ class Select {
             'click',
             (e: Event) => {
                 if (!result.dropdown.contains(e.target as Node)) {
-                    result.dropdown.classList.remove('open');
+                    result.close();
                 }
             },
             { signal: listeners.signal },
         );
-        return () => listeners.destroy();
+        return () => {
+            listeners.destroy();
+            result.close();
+        };
     }
 
-    private static initElement(element: HTMLSelectElement, iconBasePath: string): { isMulti: boolean; dropdown: HTMLElement } | null {
-        if (!Select.transformSelect(element, iconBasePath)) {
+    private static initElement(element: HTMLSelectElement, options: SelectOptions): SelectParts | null {
+        if (!Select.transformSelect(element, options)) {
             return null;
         }
 
@@ -91,91 +112,223 @@ class Select {
             throw new Error(`Select: Dropdown element not found for "${element}"`);
         }
 
-        const selected = dropdown.querySelector<HTMLElement>('.dropdown-selected');
-        const options = dropdown.querySelector<HTMLElement>('.dropdown-options');
+        const combobox = dropdown.querySelector<HTMLElement>('.dropdown-selected');
+        const listbox = dropdown.querySelector<HTMLElement>('.dropdown-options');
 
-        if (!selected || !options) {
+        if (!combobox || !listbox) {
             throw new Error(`Select: Required dropdown elements not found for "${element}"`);
         }
 
         const isMulti = dropdown.dataset.multi === 'true';
+        const placeholder = options.optionsLabel ?? 'Select options';
+        const optionEls = Array.from(listbox.querySelectorAll<HTMLElement>('.dropdown-option'));
+        const enabled = (): HTMLElement[] => optionEls.filter((opt) => opt.getAttribute('aria-disabled') !== 'true');
+        let active: HTMLElement | null = null;
+        let releaseDismiss: (() => void) | null = null;
 
-        selected.addEventListener('click', () => {
-            Select.closeAllDropdowns(dropdown);
-            dropdown.classList.toggle('open');
-        });
-
-        options.addEventListener('click', (e: Event) => {
-            const target = e.target as HTMLElement;
-
-            if (!target.classList.contains('dropdown-option')) {
-                return;
-            }
-
-            if (isMulti) {
-                Select.handleMultiSelect(target, options, selected, element);
+        const setActive = (option: HTMLElement | null | undefined): void => {
+            active?.classList.remove('active');
+            active = option ?? null;
+            if (active) {
+                active.classList.add('active');
+                combobox.setAttribute('aria-activedescendant', active.id);
+                active.scrollIntoView?.({ block: 'nearest' });
             } else {
-                Select.handleSingleSelect(target, options, selected, dropdown, element);
+                combobox.removeAttribute('aria-activedescendant');
             }
+        };
+
+        const isOpen = (): boolean => dropdown.classList.contains('open');
+
+        const close = (): void => {
+            if (!isOpen()) return;
+            dropdown.classList.remove('open');
+            combobox.setAttribute('aria-expanded', 'false');
+            setActive(null);
+            releaseDismiss?.();
+            releaseDismiss = null;
+        };
+
+        const open = (target?: HTMLElement | null): void => {
+            if (combobox.getAttribute('aria-disabled') === 'true') return;
+            if (!isOpen()) {
+                Select.closeAllDropdowns(dropdown);
+                dropdown.classList.add('open');
+                combobox.setAttribute('aria-expanded', 'true');
+                releaseDismiss = pushDismiss(() => {
+                    close();
+                    combobox.focus();
+                });
+            }
+            const candidates = enabled();
+            setActive(target ?? candidates.find((opt) => opt.classList.contains('selected')) ?? candidates[0]);
+        };
+
+        const choose = (option: HTMLElement): void => {
+            if (option.getAttribute('aria-disabled') === 'true') return;
+            if (isMulti) {
+                Select.handleMultiSelect(option, listbox, combobox, element, placeholder);
+                setActive(option);
+            } else {
+                Select.handleSingleSelect(option, listbox, combobox, element);
+                close();
+            }
+        };
+
+        // Moves through enabled options; a `step` of ±Infinity jumps to the first/last one.
+        const move = (step: number): void => {
+            const candidates = enabled();
+            if (candidates.length === 0) return;
+            if (step === -Infinity) return setActive(candidates[0]);
+            if (step === Infinity) return setActive(candidates[candidates.length - 1]);
+            const index = active ? candidates.indexOf(active) : -1;
+            setActive(candidates[Math.min(candidates.length - 1, Math.max(0, index + step))]);
+        };
+
+        let typed = '';
+        let typedTimer = 0;
+        const typeAhead = (char: string): void => {
+            window.clearTimeout(typedTimer);
+            typedTimer = window.setTimeout(() => (typed = ''), 500);
+            typed += char.toLocaleLowerCase();
+            const candidates = enabled();
+            // A single key cycles past the active option; a typed word matches from it.
+            const start = active ? candidates.indexOf(active) + (typed.length === 1 ? 1 : 0) : 0;
+            const ordered = [...candidates.slice(start), ...candidates.slice(0, start)];
+            const match = ordered.find((opt) => (opt.textContent ?? '').trim().toLocaleLowerCase().startsWith(typed));
+            if (match) open(match);
+        };
+
+        combobox.addEventListener('click', () => {
+            if (isOpen()) close();
+            else open();
         });
 
-        const closeIcon = options.querySelector<HTMLElement>('.dropdown-options-icon');
-        if (closeIcon) {
-            closeIcon.addEventListener('click', () => {
-                dropdown.classList.remove('open');
-            });
-        }
+        combobox.addEventListener('keydown', (e: KeyboardEvent) => {
+            if (e.ctrlKey || e.metaKey) return;
+            const wasOpen = isOpen();
 
-        return { isMulti, dropdown };
+            switch (e.key) {
+                case 'ArrowDown':
+                    if (!wasOpen || e.altKey) open();
+                    else move(1);
+                    break;
+                case 'ArrowUp':
+                    if (e.altKey && wasOpen && active) choose(active);
+                    else if (!wasOpen) open();
+                    else move(-1);
+                    break;
+                case 'Home':
+                    if (!wasOpen) open();
+                    move(-Infinity);
+                    break;
+                case 'End':
+                    if (!wasOpen) open();
+                    move(Infinity);
+                    break;
+                case 'PageDown':
+                    if (!wasOpen) return;
+                    move(10);
+                    break;
+                case 'PageUp':
+                    if (!wasOpen) return;
+                    move(-10);
+                    break;
+                case 'Enter':
+                case ' ':
+                    if (wasOpen && active) choose(active);
+                    else if (!wasOpen) open();
+                    break;
+                case 'Tab':
+                    // Single select: Tab keeps the active option, like a native select.
+                    if (wasOpen && active && !isMulti) choose(active);
+                    close();
+                    return;
+                default:
+                    if (e.key.length === 1 && !e.altKey) {
+                        typeAhead(e.key);
+                        break;
+                    }
+                    return;
+            }
+            e.preventDefault();
+        });
+
+        listbox.addEventListener('click', (e: Event) => {
+            const target = (e.target as HTMLElement).closest<HTMLElement>('.dropdown-option');
+            if (!target) return;
+            choose(target);
+            combobox.focus();
+        });
+
+        // Clicking an option must not move focus off the combobox.
+        listbox.addEventListener('mousedown', (e: Event) => e.preventDefault());
+
+        const closeIcon = listbox.querySelector<SVGElement>('.dropdown-options-icon');
+        closeIcon?.addEventListener('click', (e: Event) => {
+            e.stopPropagation();
+            close();
+            combobox.focus();
+        });
+
+        return { isMulti, dropdown, close };
     }
 
     private static closeAllDropdowns(exceptDropdown?: HTMLElement): void {
-        document.querySelectorAll('.dropdown').forEach((dropdown) => {
+        document.querySelectorAll<HTMLElement>('.select-group .dropdown.open').forEach((dropdown) => {
             if (dropdown !== exceptDropdown) {
                 dropdown.classList.remove('open');
+                dropdown.querySelector('.dropdown-selected')?.setAttribute('aria-expanded', 'false');
             }
         });
     }
 
-    private static handleMultiSelect(option: HTMLElement, optionsContainer: HTMLElement, selected: HTMLElement, selectElement: HTMLSelectElement): void {
-        option.classList.toggle('selected');
+    private static handleMultiSelect(
+        option: HTMLElement,
+        optionsContainer: HTMLElement,
+        selected: HTMLElement,
+        selectElement: HTMLSelectElement,
+        placeholder: string,
+    ): void {
+        const isSelected = option.classList.toggle('selected');
+        option.setAttribute('aria-selected', String(isSelected));
 
         const selectedOptions = Array.from(optionsContainer.querySelectorAll<HTMLElement>('.dropdown-option.selected'));
 
         const values = selectedOptions.map((opt) => opt.textContent?.trim() || '');
-        selected.textContent = values.length ? values.join(', ') : 'Select options';
+        selected.textContent = values.length ? values.join(', ') : placeholder;
 
         const selectedValues = selectedOptions.map((opt) => opt.dataset.value || '');
         Array.from(selectElement.options).forEach((opt) => {
             opt.selected = selectedValues.includes(opt.value);
         });
+        selectElement.dispatchEvent(new Event('change'));
     }
 
-    private static handleSingleSelect(
-        option: HTMLElement,
-        optionsContainer: HTMLElement,
-        selected: HTMLElement,
-        dropdown: HTMLElement,
-        selectElement: HTMLSelectElement,
-    ): void {
+    private static handleSingleSelect(option: HTMLElement, optionsContainer: HTMLElement, selected: HTMLElement, selectElement: HTMLSelectElement): void {
         optionsContainer.querySelectorAll('.dropdown-option').forEach((opt) => {
             opt.classList.remove('selected');
+            opt.setAttribute('aria-selected', 'false');
         });
 
         option.classList.add('selected');
+        option.setAttribute('aria-selected', 'true');
         selected.textContent = option.textContent?.trim() || '';
-        dropdown.classList.remove('open');
         selectElement.value = option.dataset.value || '';
         selectElement.dispatchEvent(new Event('change'));
     }
 
-    private static transformSelect(select: HTMLSelectElement, iconBasePath: string): boolean {
+    private static transformSelect(select: HTMLSelectElement, options: SelectOptions): boolean {
         const parent = select.closest<HTMLElement>('.select-group');
 
         if (!parent) {
             return false;
         }
 
+        const iconBasePath = options.iconBasePath ?? 'svg-icons/';
+        const optionsLabel = options.optionsLabel ?? 'Select options';
+        const closeLabel = options.closeLabel ?? 'Close';
+        const id = `select-${++selectCount}`;
         const label = parent.querySelector('label');
         const isMulti = select.hasAttribute('multiple');
         const labelText = label?.textContent?.trim() || 'Select';
@@ -184,6 +337,7 @@ class Select {
         hiddenWrapper.classList.add('hidden');
 
         if (label) {
+            label.id ||= `${id}-label`;
             hiddenWrapper.appendChild(label);
         }
         hiddenWrapper.appendChild(select);
@@ -192,25 +346,53 @@ class Select {
         dropdown.className = 'dropdown';
         dropdown.dataset.multi = String(isMulti);
 
+        // Until a value is picked the trigger shows the label as placeholder.
         const dropdownSelected = document.createElement('div');
         dropdownSelected.className = 'dropdown-selected';
         dropdownSelected.textContent = labelText;
+        dropdownSelected.id = `${id}-combobox`;
+        dropdownSelected.tabIndex = select.disabled ? -1 : 0;
+        dropdownSelected.setAttribute('role', 'combobox');
+        dropdownSelected.setAttribute('aria-haspopup', 'listbox');
+        dropdownSelected.setAttribute('aria-expanded', 'false');
+        dropdownSelected.setAttribute('aria-controls', `${id}-listbox`);
+        if (label) dropdownSelected.setAttribute('aria-labelledby', `${label.id} ${dropdownSelected.id}`);
+        else dropdownSelected.setAttribute('aria-label', labelText);
+        if (select.disabled) dropdownSelected.setAttribute('aria-disabled', 'true');
 
         const dropdownOptions = document.createElement('div');
         dropdownOptions.className = 'dropdown-options';
+        dropdownOptions.id = `${id}-listbox`;
+        dropdownOptions.setAttribute('role', 'listbox');
+        dropdownOptions.setAttribute('aria-label', labelText);
+        if (isMulti) dropdownOptions.setAttribute('aria-multiselectable', 'true');
 
+        // Small-screen heading with a pointer-only close icon; keyboard users close with Escape.
         const optionsMenu = document.createElement('div');
         optionsMenu.className = 'dropdown-options-menu hidden';
-        optionsMenu.innerHTML = `Select options<svg class="icon-svg dropdown-options-icon" aria-hidden="true"><use href="${escapeAttr(iconBasePath)}icons.svg#close"/></svg>`;
+        optionsMenu.setAttribute('aria-hidden', 'true');
+        optionsMenu.innerHTML = `${escapeHtml(optionsLabel)}<svg class="icon-svg dropdown-options-icon" aria-label="${escapeAttr(closeLabel)}"><use href="${escapeAttr(iconBasePath)}icons.svg#close"/></svg>`;
         dropdownOptions.appendChild(optionsMenu);
 
-        Array.from(select.options).forEach((opt) => {
+        const preselected: string[] = [];
+        Array.from(select.options).forEach((opt, index) => {
             const optDiv = document.createElement('div');
             optDiv.className = 'dropdown-option';
+            optDiv.id = `${id}-option-${index}`;
             optDiv.dataset.value = opt.value;
             optDiv.textContent = opt.textContent;
+            optDiv.setAttribute('role', 'option');
+            // Single selects only count an explicit `selected` attribute; otherwise the label stays as placeholder.
+            const isSelected = isMulti ? opt.selected : opt.defaultSelected;
+            optDiv.setAttribute('aria-selected', String(isSelected));
+            if (isSelected) {
+                optDiv.classList.add('selected');
+                preselected.push(opt.textContent?.trim() ?? '');
+            }
+            if (opt.disabled) optDiv.setAttribute('aria-disabled', 'true');
             dropdownOptions.appendChild(optDiv);
         });
+        if (preselected.length) dropdownSelected.textContent = isMulti ? preselected.join(', ') : preselected[0];
 
         dropdown.appendChild(dropdownSelected);
         dropdown.appendChild(dropdownOptions);

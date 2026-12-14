@@ -1,10 +1,13 @@
 interface SelectOptions {
     iconBasePath?: string;
+    optionsLabel?: string;
+    closeLabel?: string;
 }
 declare class Select {
     private readonly element;
     private readonly isMultiselect;
     private readonly dropdown;
+    private readonly closeDropdown;
     private listeners;
     constructor(elementOrSelector: string | HTMLSelectElement, options?: SelectOptions);
     destroy(): void;

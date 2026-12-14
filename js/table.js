@@ -69,8 +69,9 @@ class Table {
         const controlsDiv = document.createElement('div');
         controlsDiv.className = 'table-controls';
         const searchInput = document.createElement('input');
-        searchInput.type = 'text';
+        searchInput.type = 'search';
         searchInput.placeholder = 'Search...';
+        searchInput.setAttribute('aria-label', 'Search table');
         searchInput.className = 'search-input';
         searchInput.addEventListener('input', (e) => {
             this.handleSearch(e.target.value);
@@ -108,11 +109,19 @@ class Table {
         const tr = document.createElement('tr');
         this.columns.forEach((col) => {
             const th = document.createElement('th');
-            th.textContent = col.label;
+            th.scope = 'col';
             th.dataset.key = col.key;
             if (col.sortable !== false) {
                 th.classList.add('sortable');
-                th.addEventListener('click', () => this.handleSort(col.key), { signal: this.listeners.signal });
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'table-sort';
+                button.textContent = col.label;
+                button.addEventListener('click', () => this.handleSort(col.key), { signal: this.listeners.signal });
+                th.appendChild(button);
+            }
+            else {
+                th.textContent = col.label;
             }
             tr.appendChild(th);
         });
@@ -121,8 +130,9 @@ class Table {
         table.appendChild(tbody);
         wrapper.appendChild(table);
         this.container.appendChild(wrapper);
-        const paginationDiv = document.createElement('div');
+        const paginationDiv = document.createElement('nav');
         paginationDiv.className = 'pagination';
+        paginationDiv.setAttribute('aria-label', 'Pagination');
         this.container.appendChild(paginationDiv);
         this.tableBody = tbody;
         this.tableHeader = thead;
@@ -203,8 +213,10 @@ class Table {
         const ths = this.tableHeader.querySelectorAll('th');
         ths.forEach((th) => {
             th.classList.remove('sort-asc', 'sort-desc');
+            th.removeAttribute('aria-sort');
             if (th.dataset.key === this.sortColumn) {
                 th.classList.add(this.sortDirection === 'asc' ? 'sort-asc' : 'sort-desc');
+                th.setAttribute('aria-sort', this.sortDirection === 'asc' ? 'ascending' : 'descending');
             }
         });
     }
@@ -214,12 +226,14 @@ class Table {
             return;
         const info = document.createElement('div');
         info.className = 'pagination-info';
+        info.setAttribute('role', 'status');
         info.textContent = `Showing ${startIndex + 1} to ${endIndex} of ${totalItems} entries`;
         this.paginationContainer.appendChild(info);
         const buttonsDiv = document.createElement('div');
         buttonsDiv.className = 'pagination-buttons';
         const sig = { signal: this.listeners.signal };
         const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
         prevBtn.className = 'page-btn';
         prevBtn.textContent = 'Previous';
         prevBtn.disabled = this.currentPage === 1;
@@ -232,12 +246,17 @@ class Table {
         }
         for (let i = startPage; i <= endPage; i++) {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = `page-btn ${i === this.currentPage ? 'active' : ''}`;
             btn.textContent = String(i);
+            btn.setAttribute('aria-label', `Page ${i}`);
+            if (i === this.currentPage)
+                btn.setAttribute('aria-current', 'page');
             btn.addEventListener('click', () => this.setPage(i), sig);
             buttonsDiv.appendChild(btn);
         }
         const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
         nextBtn.className = 'page-btn';
         nextBtn.textContent = 'Next';
         nextBtn.disabled = this.currentPage === totalPages;

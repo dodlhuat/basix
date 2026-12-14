@@ -101,39 +101,72 @@
   z-index: 10;
 }
 
+.carousel-play-toggle {
+  top: calc($spacing * 0.75);
+  right: calc($spacing * 0.75);
+  transform: none;
+  width: 2rem;
+  height: 2rem;
+
+  .icon-svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &:hover {
+    transform: scale(1.08);
+  }
+
+  &:active {
+    transform: scale(0.93);
+  }
+}
+
+// The button is the 24px target (WCAG 2.5.8); the visible bar is drawn inside it.
 .carousel-indicator {
-  position: relative;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 calc($spacing / 5);
+  margin: 0;
   border: none;
-  width: calc($spacing * 0.5);
-  height: 4px;
-  background: rgba(255, 255, 255, 0.4);
-  margin: 0 calc($spacing / 5);
   border-radius: 99px;
+  background: transparent;
   cursor: pointer;
-  transition: width 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-              background 0.25s ease;
 
-  // The dot itself stays small for a clean look; the actual hit area
-  // reaches the WCAG 2.2 24px minimum (44px on touch viewports) via this
-  // invisible, centred pseudo-element rather than resizing the dot.
-  &::before {
+  &::after {
     content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 24px;
-    height: 24px;
-    transform: translate(-50%, -50%);
+    display: block;
+    width: calc($spacing * 0.5);
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.55);
+    transition: width 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                background 0.25s ease;
+  }
 
-    @media (max-width: $bp-md) {
-      width: 44px;
-      height: 44px;
+  &:hover:not(:disabled) {
+    background: transparent;
+    transform: none;
+
+    &::after {
+      background: rgba(255, 255, 255, 0.8);
     }
   }
 
-  &.current-slide {
+  &:active:not(:disabled) {
+    transform: none;
+  }
+
+  &.current-slide::after {
     width: calc($spacing * 1.5);
     background: white;
+  }
+
+  @media (max-width: $bp-md) {
+    min-width: 32px;
+    height: 32px;
   }
 }

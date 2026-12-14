@@ -97,6 +97,22 @@ document.getElementById('myDropdown').addEventListener('dropdown-select', (e) =>
             <h2>Usage</h2>
             <div id="code-html"></div>
             <div id="code-js" style="margin-top:0.5rem;"></div>
+
+            <h2>Accessibility</h2>
+            <p>The dropdown follows the WAI-ARIA menu button pattern. The trigger has <code>aria-haspopup="menu"</code> and <code>aria-expanded</code>; the menu (<code>role="menu"</code>, named by the trigger) receives real focus, items are <code>menuitem</code>s, and submenu parents report <code>aria-expanded</code>.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd> / <kbd>↓</kbd> on the trigger</td><td>Open and focus the first item</td></tr>
+                    <tr><td><kbd>↑</kbd> on the trigger</td><td>Open and focus the last item</td></tr>
+                    <tr><td><kbd>↓</kbd> / <kbd>↑</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td><td>Move within the current level</td></tr>
+                    <tr><td><kbd>→</kbd> / <kbd>←</kbd></td><td>Open a submenu / close it and return to its parent</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Choose the item (or open its submenu)</td></tr>
+                    <tr><td>A letter</td><td>Next item starting with it</td></tr>
+                    <tr><td><kbd>Escape</kbd></td><td>Close and return focus to the trigger</td></tr>
+                    <tr><td><kbd>Tab</kbd></td><td>Close and move on</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

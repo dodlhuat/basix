@@ -22,6 +22,7 @@ interface GroupPickerOptions {
     emptyLabel?: string;
     selectionPlaceholder?: string;
     iconBasePath?: string;
+    removeLabel?: (label: string) => string;
 }
 declare class GroupPicker {
     private container;
@@ -35,6 +36,7 @@ declare class GroupPicker {
     private searchInput;
     private listEl;
     private selectionEl;
+    private readonly id;
     constructor(selector: string | HTMLElement, data: GroupData[], options?: GroupPickerOptions);
     private init;
     private render;

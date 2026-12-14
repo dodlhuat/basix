@@ -24,6 +24,7 @@ declare class FileUploader {
     private allowedTypes?;
     private xhrAborts;
     private listeners;
+    private addedDropZoneRole;
     constructor(elementOrSelector: string | HTMLElement, config?: FileUploaderConfig);
     private fileKey;
     private setupEventListeners;

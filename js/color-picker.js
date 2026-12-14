@@ -1,7 +1,19 @@
 import { ListenerGroup } from './listeners.js';
+let pickerCount = 0;
+const DEFAULT_LABELS = {
+    field: 'Saturation and brightness',
+    fieldValue: (saturation, brightness) => `Saturation ${saturation}%, brightness ${brightness}%`,
+    hue: 'Hue',
+    hex: 'Hex colour',
+    red: 'Red',
+    green: 'Green',
+    blue: 'Blue',
+};
 class ColorPicker {
     container;
     onChange;
+    labels;
+    field;
     canvas;
     ctx;
     cursor;
@@ -23,6 +35,7 @@ class ColorPicker {
             throw new Error(`ColorPicker: element not found for "${elementOrSelector}"`);
         this.container = el;
         this.onChange = options.onChange;
+        this.labels = { ...DEFAULT_LABELS, ...options.labels };
         this.build();
         this.bindEvents();
         this.resizeObserver = new ResizeObserver(() => this.resizeCanvas());
@@ -37,34 +50,33 @@ class ColorPicker {
     }
     build() {
         this.container.classList.add('color-picker');
+        const id = `color-picker-${++pickerCount}`;
+        const esc = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+        const channel = (cls, label, name, value) => `
+                <div class="color-picker__input-group">
+                    <label for="${id}-${cls}">${label}</label>
+                    <input type="number" id="${id}-${cls}" class="color-picker__${cls}" min="0" max="255" value="${value}" aria-label="${esc(name)}">
+                </div>`;
         this.container.innerHTML = `
-            <div class="color-picker__field">
-                <canvas class="color-picker__canvas"></canvas>
+            <div class="color-picker__field" tabindex="0" role="slider" aria-label="${esc(this.labels.field)}"
+                 aria-valuemin="0" aria-valuemax="100">
+                <canvas class="color-picker__canvas" aria-hidden="true"></canvas>
                 <div class="color-picker__cursor" aria-hidden="true"></div>
             </div>
             <div class="color-picker__controls">
                 <div class="color-picker__hue-track">
-                    <input type="range" class="color-picker__hue-slider" min="0" max="360" value="0" aria-label="Hue">
+                    <input type="range" class="color-picker__hue-slider" min="0" max="360" value="0" aria-label="${esc(this.labels.hue)}">
                 </div>
                 <div class="color-picker__preview" aria-hidden="true"></div>
             </div>
             <div class="color-picker__inputs">
                 <div class="color-picker__input-group color-picker__input-group--hex">
-                    <label>HEX</label>
-                    <input type="text" class="color-picker__hex" value="#FF0000" spellcheck="false" autocomplete="off" maxlength="7">
+                    <label for="${id}-hex">HEX</label>
+                    <input type="text" id="${id}-hex" class="color-picker__hex" value="#FF0000" spellcheck="false" autocomplete="off" maxlength="7" aria-label="${esc(this.labels.hex)}">
                 </div>
-                <div class="color-picker__input-group">
-                    <label>R</label>
-                    <input type="number" class="color-picker__r" min="0" max="255" value="255">
-                </div>
-                <div class="color-picker__input-group">
-                    <label>G</label>
-                    <input type="number" class="color-picker__g" min="0" max="255" value="0">
-                </div>
-                <div class="color-picker__input-group">
-                    <label>B</label>
-                    <input type="number" class="color-picker__b" min="0" max="255" value="0">
-                </div>
+                ${channel('r', 'R', this.labels.red, 255)}
+                ${channel('g', 'G', this.labels.green, 0)}
+                ${channel('b', 'B', this.labels.blue, 0)}
             </div>
         `;
         const canvas = this.container.querySelector('.color-picker__canvas');
@@ -73,6 +85,7 @@ class ColorPicker {
             throw new Error('ColorPicker: canvas context unavailable');
         this.canvas = canvas;
         this.ctx = ctx;
+        this.field = this.container.querySelector('.color-picker__field');
         this.cursor = this.container.querySelector('.color-picker__cursor');
         this.hueSlider = this.container.querySelector('.color-picker__hue-slider');
         this.hexInput = this.container.querySelector('.color-picker__hex');
@@ -99,6 +112,7 @@ class ColorPicker {
                 this.isDragging = false;
             }, sig);
         }
+        this.field.addEventListener('keydown', this.handleFieldKeydown, sig);
         this.hueSlider.addEventListener('input', () => {
             this.hue = +this.hueSlider.value;
             this.drawField();
@@ -153,7 +167,49 @@ class ColorPicker {
         this.cursor.style.top = `${y}px`;
         this.cursor.classList.toggle('color-picker__cursor--dark', this.brightness > 50 && this.saturation < 80);
     }
+    handleFieldKeydown = (e) => {
+        const step = e.shiftKey ? 10 : 1;
+        let { saturation, brightness } = this;
+        switch (e.key) {
+            case 'ArrowLeft':
+                saturation -= step;
+                break;
+            case 'ArrowRight':
+                saturation += step;
+                break;
+            case 'ArrowUp':
+                brightness += step;
+                break;
+            case 'ArrowDown':
+                brightness -= step;
+                break;
+            case 'PageUp':
+                brightness += 10;
+                break;
+            case 'PageDown':
+                brightness -= 10;
+                break;
+            case 'Home':
+                saturation = 0;
+                break;
+            case 'End':
+                saturation = 100;
+                break;
+            default:
+                return;
+        }
+        e.preventDefault();
+        this.saturation = Math.max(0, Math.min(100, Math.round(saturation)));
+        this.brightness = Math.max(0, Math.min(100, Math.round(brightness)));
+        this.updateCursor();
+        this.updateFromHSB();
+    };
     updateFromHSB() {
+        const s = Math.round(this.saturation);
+        const v = Math.round(this.brightness);
+        this.field.setAttribute('aria-valuenow', String(s));
+        this.field.setAttribute('aria-valuetext', this.labels.fieldValue(s, v));
+        this.hueSlider.setAttribute('aria-valuetext', `${Math.round(this.hue)}°`);
         const rgb = this.hsbToRgb(this.hue, this.saturation, this.brightness);
         const hex = this.rgbToHex(rgb);
         this.syncInputs(rgb, hex);

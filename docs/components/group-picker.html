@@ -40,10 +40,16 @@
                     { id: 'analytics', label: 'Analytics' },
                 ],
             },
+            { id: 'sales', label: 'Sales' },
         ];
 
         new GroupPicker('#group-picker-demo', data, {
             searchPlaceholder: 'Search groups…',
+            selectAllLabel: 'All',
+            deselectLabel: 'Deselect',
+            emptyLabel: 'No results',
+            selectionPlaceholder: 'Nothing selected yet',
+            removeLabel: (label) => `Remove ${label}`,
             iconBasePath: '../../svg-icons/',
             onSelectionChange: (selected) => {
                 document.getElementById('picker-output').textContent = JSON.stringify(selected, null, 2);
@@ -133,7 +139,19 @@ const picker = new GroupPicker('#my-picker', [
                     <tr><td><code>selectAllLabel</code></td><td>string</td><td><code>'Alle'</code></td><td>Label for the "select all subgroups" action.</td></tr>
                     <tr><td><code>deselectLabel</code></td><td>string</td><td><code>'Abwählen'</code></td><td>Label for the "deselect" action.</td></tr>
                     <tr><td><code>emptyLabel</code></td><td>string</td><td><code>'Keine Ergebnisse'</code></td><td>Message shown when search yields no results. Plain text.</td></tr>
-                    <tr><td><code>selectionPlaceholder</code></td><td>string</td><td><code>'Noch keine Auswahl'</code></td><td>Placeholder text in the chip area when nothing is selected.</td></tr>
+                    <tr><td><code>selectionPlaceholder</code></td><td>string</td><td><code>'Noch keine Auswahl getroffen'</code></td><td>Placeholder text in the chip area when nothing is selected.</td></tr>
+                    <tr><td><code>removeLabel</code></td><td>(label) =&gt; string</td><td><code>`${label} entfernen`</code></td><td>Accessible name of a selection chip's remove button.</td></tr>
+                </tbody>
+            </table>
+
+            <h2>Accessibility</h2>
+            <p>Every part of the picker is a native button. A group with subgroups has a disclosure button with <code>aria-expanded</code>, next to its select-all button. Leaf groups and subgroups are toggle buttons with <code>aria-pressed</code>. Collapsed subgroups are <code>inert</code>. Choosing something re-renders the list, and focus stays on the control you used.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd></td><td>Chip remove buttons, search, then each visible group, its select-all button and its subgroups</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd> on a group</td><td>Expand or collapse it (leaf group: select or deselect)</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd> on a subgroup</td><td>Select or deselect it</td></tr>
                 </tbody>
             </table>
         </main>

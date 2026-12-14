@@ -9,10 +9,19 @@
         import { DocsNav } from '../../js/docs-nav.js';
         import { Theme } from '../../js/theme.js';
         import { CodeViewer } from '../../js/code-viewer.js';
+        import { Accordion } from '../../js/accordion.js';
         new DocsNav();
         Theme.init();
+        Accordion.initAll();
 
-        // Pure CSS accordion — no JS needed
+        new CodeViewer('#code-accordion-js', `import { Accordion } from '@dodlhuat/basix/js/accordion.js';
+
+// Optional: turns every header into a <button aria-expanded> (recommended)
+const accordions = Accordion.initAll();      // or new Accordion('#faq')
+accordions[0].toggle(1);                      // toggle; toggle(1, true) opens, toggle(1, false) closes
+accordions[0].destroy();                      // back to the CSS-only markup`, 'javascript');
+
+        // CSS-only markup; works without JavaScript
         new CodeViewer('#code-accordion', `<div class="accordion">
   <div class="accordion-item">
     <input type="checkbox" id="acc1" class="accordion-toggle"/>
@@ -54,7 +63,7 @@
         </header>
         <main class="docs-content">
             <h1>Accordion</h1>
-            <p class="docs-lead">Collapsible content sections powered entirely by CSS using the <code>checkbox</code> + <code>label</code> pattern. No JavaScript required.</p>
+            <p class="docs-lead">Collapsible content sections powered by CSS using the <code>checkbox</code> + <code>label</code> pattern. Add the small <code>Accordion</code> script so screen readers get real buttons with an expanded state; without it the accordion still works.</p>
 
             <h2>Demo</h2>
             <div class="docs-demo">
@@ -91,6 +100,18 @@
 
             <h2>Usage</h2>
             <div id="code-accordion"></div>
+            <p>Use <code>type="radio"</code> inputs with a shared <code>name</code> instead of checkboxes to keep only one section open.</p>
+            <div id="code-accordion-js"></div>
+
+            <h2>Accessibility</h2>
+            <p>Without JavaScript each header is a label for a hidden checkbox, so screen readers announce a checkbox. With <code>Accordion</code> each header becomes a <code>&lt;button&gt;</code> with <code>aria-expanded</code> and <code>aria-controls</code> (the WAI-ARIA accordion pattern); the input only holds the open state for the CSS and is removed from the Tab order.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd></td><td>Next header (and links inside an open section)</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Open or close the section</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

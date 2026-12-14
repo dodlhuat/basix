@@ -146,6 +146,61 @@
     }
   }
 
+  // Leaf headers are <button>s; undo the global button look.
+  button#{&}__group-header {
+    width: 100%;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    text-align: left;
+    white-space: normal;
+
+    &:hover:not(:disabled) {
+      background: var(--hover);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--secondary-background);
+      transform: none;
+    }
+
+    &:focus-visible {
+      box-shadow: none;
+      @include focus-ring(-2px);
+    }
+  }
+
+  // Disclosure button of a group with subgroups: chevron, label and count.
+  &__group-toggle {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
+    gap: calc($spacing * 0.5);
+    padding: 0;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    text-align: left;
+    white-space: normal;
+
+    &:hover:not(:disabled) {
+      background: transparent;
+    }
+
+    &:active:not(:disabled) {
+      transform: none;
+    }
+
+    &:focus-visible {
+      box-shadow: none;
+      @include focus-ring(4px);
+    }
+  }
+
   &__chevron {
     flex-shrink: 0;
     color: var(--secondary-text);
@@ -274,6 +329,8 @@
   }
 
   &__subgroup {
+    font-family: inherit;
+    cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease, outline-color 0.15s ease;
 
     &.is-selected {

@@ -175,8 +175,23 @@ select {
     position: relative;
   }
 
-  .dropdown-option:hover {
+  .dropdown-option:hover,
+  .dropdown-option.active {
     background: var(--hover);
+  }
+
+  // Keyboard-active option (aria-activedescendant): an inset ring, since focus stays on the trigger.
+  .dropdown-option.active {
+    box-shadow: inset 0 0 0 2px var(--accent-color);
+  }
+
+  .dropdown-option[aria-disabled="true"] {
+    color: var(--disabled-text);
+    cursor: not-allowed;
+
+    &:hover {
+      background: none;
+    }
   }
 
   .dropdown-option.selected {

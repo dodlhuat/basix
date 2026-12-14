@@ -1,5 +1,8 @@
 import { escapeAttr, escapeHtml } from './utils.js';
 import { ListenerGroup } from './listeners.js';
+import { pushDismiss } from './a11y.js';
+
+let dropdownCount = 0;
 
 /** A single selectable option for a VirtualDropdown. */
 interface DropdownOption {
@@ -18,6 +21,10 @@ interface VirtualDropdownConfig {
     itemHeight?: number;
     onSelect?: (selectedValues: Array<string | number>) => void;
     selectedLabel?: (count: number) => string;
+    /** Accessible name of the control (e.g. the text of a visible label). Default: the placeholder. */
+    label?: string;
+    /** Placeholder and name of the search field. Default `'Search...'`. */
+    searchPlaceholder?: string;
 }
 
 /** Virtualised dropdown that renders only visible items for performance with large option lists. */
@@ -34,6 +41,9 @@ class VirtualDropdown {
     // Unique CSS anchor name for this instance — prevents conflicts when
     // multiple dropdowns exist on the same page.
     private readonly anchorName: string;
+    private readonly label: string;
+    private readonly searchPlaceholder: string;
+    private readonly id = `vd-${++dropdownCount}`;
 
     private trigger!: HTMLElement;
     private triggerText!: HTMLElement;
@@ -48,6 +58,8 @@ class VirtualDropdown {
     private filteredOptions: DropdownOption[];
     private isOpen: boolean;
     private scrollTop: number;
+    private activeIndex = -1;
+    private releaseDismiss: (() => void) | null = null;
 
     private listeners = new ListenerGroup();
 
@@ -68,6 +80,8 @@ class VirtualDropdown {
         this.onSelect = config.onSelect ?? null;
         this.selectedLabel = config.selectedLabel ?? ((count) => `${count} item${count !== 1 ? 's' : ''} selected`);
         this.anchorName = `--vd-${Math.random().toString(36).slice(2, 9)}`;
+        this.label = config.label ?? this.placeholder;
+        this.searchPlaceholder = config.searchPlaceholder ?? 'Search...';
 
         this.selectedValues = new Set();
         this.filteredOptions = [...this.options];
@@ -86,16 +100,22 @@ class VirtualDropdown {
 
     private renderBase(): void {
         this.container.innerHTML = `
-      <div class="dropdown-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false">
-        <span class="trigger-text">${escapeHtml(this.placeholder)}</span>
+      <span class="visually-hidden" id="${this.id}-label">${escapeHtml(this.label)}</span>
+      <div class="dropdown-trigger" tabindex="0" role="combobox" aria-haspopup="listbox" aria-expanded="false"
+           aria-controls="${this.id}-listbox" aria-labelledby="${this.id}-label ${this.id}-value">
+        <span class="trigger-text" id="${this.id}-value">${escapeHtml(this.placeholder)}</span>
         <span class="trigger-arrow" aria-hidden="true">▼</span>
       </div>
-      <div class="dropdown-menu" popover="manual" role="listbox">
-        ${this.searchable ? '<div class="dropdown-search"><input type="text" placeholder="Search..." aria-label="Search options"></div>' : ''}
+      <div class="dropdown-menu" popover="manual">
+        ${
+            this.searchable
+                ? `<div class="dropdown-search"><input type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="${this.id}-listbox" placeholder="${escapeAttr(this.searchPlaceholder)}" aria-label="${escapeAttr(this.searchPlaceholder)}"></div>`
+                : ''
+        }
         <div class="dropdown-list-wrapper">
           <div class="dropdown-list-scroller">
             <div class="virtual-spacer"></div>
-            <div class="virtual-content"></div>
+            <div class="virtual-content" role="listbox" id="${this.id}-listbox" aria-labelledby="${this.id}-label"${this.multiSelect ? ' aria-multiselectable="true"' : ''}></div>
           </div>
         </div>
       </div>
@@ -132,15 +152,31 @@ class VirtualDropdown {
 
         this.trigger.addEventListener('click', () => this.toggle(), sig);
 
-        this.trigger.addEventListener(
-            'keydown',
-            (e: KeyboardEvent) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    this.toggle();
-                } else if (e.key === 'Escape' && this.isOpen) {
-                    this.close();
-                }
+        this.trigger.addEventListener('keydown', this.handleTriggerKeydown, sig);
+        this.searchInput?.addEventListener('keydown', this.handleSearchKeydown, sig);
+
+        // Options are rendered and re-rendered while scrolling; handle them by delegation.
+        this.content.addEventListener(
+            'click',
+            (e: MouseEvent) => {
+                e.stopPropagation();
+                const item = (e.target as HTMLElement).closest<HTMLElement>('.dropdown-item');
+                if (!item) return;
+                this.activeIndex = Number(item.dataset.idx);
+                const value = item.dataset.value;
+                if (value !== undefined) this.handleSelect(value);
+            },
+            sig,
+        );
+        // Keep focus on the trigger or search field when an option is clicked.
+        this.content.addEventListener('mousedown', (e: MouseEvent) => e.preventDefault(), sig);
+
+        // Tabbing away closes the list.
+        this.container.addEventListener(
+            'focusout',
+            (e: FocusEvent) => {
+                const next = e.relatedTarget as Node | null;
+                if (this.isOpen && !this.container.contains(next) && !this.menu.contains(next)) this.close();
             },
             sig,
         );
@@ -184,6 +220,9 @@ class VirtualDropdown {
                     this.isOpen = false;
                     this.container.classList.remove('open');
                     this.trigger.setAttribute('aria-expanded', 'false');
+                    this.setActive(-1);
+                    this.releaseDismiss?.();
+                    this.releaseDismiss = null;
                 }
             },
             sig,
@@ -198,23 +237,151 @@ class VirtualDropdown {
         }
     }
 
-    private open(): void {
-        this.isOpen = true;
-        this.container.classList.add('open');
-        this.menu.showPopover();
-        this.trigger.setAttribute('aria-expanded', 'true');
-        this.renderList();
+    private open(activeIndex?: number): void {
+        if (!this.isOpen) {
+            this.isOpen = true;
+            this.container.classList.add('open');
+            this.menu.showPopover();
+            this.trigger.setAttribute('aria-expanded', 'true');
+            this.releaseDismiss = pushDismiss(() => {
+                this.close();
+                this.trigger.focus();
+            });
+            this.renderList();
 
-        if (this.searchable && this.searchInput) {
-            this.searchInput.focus();
+            if (this.searchable && this.searchInput) {
+                this.searchInput.focus();
+            }
         }
+
+        const firstSelected = this.filteredOptions.findIndex((opt) => this.selectedValues.has(opt.value));
+        this.setActive(activeIndex ?? Math.max(0, firstSelected));
     }
 
     private close(): void {
+        if (!this.isOpen) return;
+        const hadFocus = this.menu.contains(document.activeElement);
         this.isOpen = false;
         this.container.classList.remove('open');
         this.menu.hidePopover();
         this.trigger.setAttribute('aria-expanded', 'false');
+        this.setActive(-1);
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        if (hadFocus) this.trigger.focus();
+    }
+
+    // The element that holds focus while the list is open: the search field if there is one.
+    private focusOwner(): HTMLElement {
+        return this.isOpen && this.searchInput ? this.searchInput : this.trigger;
+    }
+
+    // Marks option `index` (of the filtered list) as active, scrolling it into the rendered window.
+    private setActive(index: number): void {
+        const count = this.filteredOptions.length;
+        this.activeIndex = count === 0 || index < 0 ? -1 : Math.min(count - 1, index);
+
+        if (this.activeIndex >= 0) {
+            const top = this.activeIndex * this.itemHeight;
+            const viewHeight = this.listWrapper.clientHeight || this.itemHeight * this.renderLimit;
+            if (top < this.listWrapper.scrollTop) {
+                this.listWrapper.scrollTop = top;
+            } else if (top + this.itemHeight > this.listWrapper.scrollTop + viewHeight) {
+                this.listWrapper.scrollTop = top + this.itemHeight - viewHeight;
+            }
+            this.scrollTop = this.listWrapper.scrollTop;
+            this.renderList();
+        } else {
+            this.content.querySelector('.dropdown-item.active')?.classList.remove('active');
+        }
+
+        for (const owner of [this.trigger, this.searchInput]) {
+            if (!owner) continue;
+            if (this.activeIndex >= 0 && owner === this.focusOwner()) owner.setAttribute('aria-activedescendant', this.optionId(this.activeIndex));
+            else owner.removeAttribute('aria-activedescendant');
+        }
+    }
+
+    private optionId(index: number): string {
+        return `${this.id}-option-${index}`;
+    }
+
+    // Keys shared by the trigger and the search field while the list is open.
+    private handleListKeys(e: KeyboardEvent): boolean {
+        const last = this.filteredOptions.length - 1;
+        const page = Math.max(1, this.renderLimit - 1);
+        switch (e.key) {
+            case 'ArrowDown':
+                this.setActive(Math.min(last, this.activeIndex + 1));
+                return true;
+            case 'ArrowUp':
+                if (e.altKey) {
+                    this.close();
+                    this.trigger.focus();
+                } else {
+                    this.setActive(Math.max(0, this.activeIndex - 1));
+                }
+                return true;
+            case 'PageDown':
+                this.setActive(Math.min(last, this.activeIndex + page));
+                return true;
+            case 'PageUp':
+                this.setActive(Math.max(0, this.activeIndex - page));
+                return true;
+            case 'Enter':
+                this.selectActive();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private selectActive(): void {
+        const option = this.filteredOptions[this.activeIndex];
+        if (option) this.handleSelect(String(option.value));
+    }
+
+    private handleTriggerKeydown = (e: KeyboardEvent): void => {
+        if (e.ctrlKey || e.metaKey) return;
+        let handled = true;
+
+        if (!this.isOpen) {
+            if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') this.open();
+            else if (e.key === 'ArrowUp') this.open();
+            else if (e.key === 'Home') this.open(0);
+            else if (e.key === 'End') this.open(this.filteredOptions.length - 1);
+            else handled = this.typeAhead(e.key);
+        } else if (e.key === 'Home') {
+            this.setActive(0);
+        } else if (e.key === 'End') {
+            this.setActive(this.filteredOptions.length - 1);
+        } else if (e.key === ' ') {
+            this.selectActive();
+        } else if (!this.handleListKeys(e)) {
+            handled = this.typeAhead(e.key);
+        }
+
+        if (handled) e.preventDefault();
+    };
+
+    // In the search field Home/End/Space keep their text-editing meaning.
+    private handleSearchKeydown = (e: KeyboardEvent): void => {
+        if (this.handleListKeys(e)) e.preventDefault();
+    };
+
+    // A printable character activates the next option whose label starts with it.
+    private typeAhead(key: string): boolean {
+        if (key.length !== 1 || key === ' ') return false;
+        const char = key.toLocaleLowerCase();
+        const count = this.filteredOptions.length;
+        for (let i = 1; i <= count; i++) {
+            const index = (this.activeIndex + i + count) % count;
+            if (this.filteredOptions[index].label.toLocaleLowerCase().startsWith(char)) {
+                this.open(index);
+                return true;
+            }
+        }
+        return false;
     }
 
     private handleSearch(query: string): void {
@@ -228,6 +395,7 @@ class VirtualDropdown {
         this.listWrapper.scrollTop = 0;
         this.scrollTop = 0;
         this.renderList();
+        this.setActive(this.filteredOptions.length ? 0 : -1);
     }
 
     private renderList(): void {
@@ -248,13 +416,16 @@ class VirtualDropdown {
             .map((opt, idx) => {
                 const realIdx = renderStart + idx;
                 const isSelected = this.selectedValues.has(opt.value);
+                const isActive = realIdx === this.activeIndex;
                 return `
-          <div class="dropdown-item ${isSelected ? 'selected' : ''}"
+          <div class="dropdown-item${isSelected ? ' selected' : ''}${isActive ? ' active' : ''}"
+               id="${this.optionId(realIdx)}"
                data-value="${escapeAttr(String(opt.value))}"
                data-idx="${realIdx}"
                role="option"
                aria-selected="${isSelected}"
-               tabindex="0"
+               aria-setsize="${this.filteredOptions.length}"
+               aria-posinset="${realIdx + 1}"
                style="height: ${this.itemHeight}px; line-height: ${this.itemHeight}px;">
             ${this.multiSelect ? `<input type="checkbox" ${isSelected ? 'checked' : ''} tabindex="-1" aria-hidden="true">` : ''}
             <span class="item-label">${escapeHtml(opt.label)}</span>
@@ -262,21 +433,6 @@ class VirtualDropdown {
         `;
             })
             .join('');
-
-        this.content.querySelectorAll<HTMLElement>('.dropdown-item').forEach((item) => {
-            item.addEventListener('click', (e: Event) => {
-                e.stopPropagation();
-                const value = item.dataset.value;
-                if (value) this.handleSelect(value);
-            });
-            item.addEventListener('keydown', (e: KeyboardEvent) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    const value = item.dataset.value;
-                    if (value) this.handleSelect(value);
-                }
-            });
-        });
     }
 
     private handleSelect(valueString: string): void {
@@ -296,7 +452,9 @@ class VirtualDropdown {
         } else {
             this.selectedValues.clear();
             this.selectedValues.add(val);
+            const hadFocus = this.menu.contains(document.activeElement);
             this.close();
+            if (hadFocus || document.activeElement === document.body) this.trigger.focus();
         }
 
         this.updateTrigger();
@@ -348,6 +506,7 @@ class VirtualDropdown {
 
     public destroy(): void {
         if (this.isOpen) this.menu.hidePopover();
+        this.releaseDismiss?.();
         this.listeners.destroy();
         this.container.innerHTML = '';
         this.container.classList.remove('custom-dropdown', 'open');

@@ -12,6 +12,8 @@
       visibility: visible;
       pointer-events: auto;
       transform: translateY(0);
+      // Visible from the first frame, so focus can move into the menu right away.
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
     }
   }
 
@@ -64,6 +66,7 @@
           visibility: visible;
           pointer-events: auto;
           transform: translateX(0);
+          transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
         }
       }
     }
@@ -98,9 +101,17 @@
     user-select: none;
 
     &:hover,
-    &.is-focused {
+    &:focus {
       background-color: var(--secondary-background);
       color: var(--accent-text);
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      @include focus-ring(-2px);
     }
 
     &.has-children::after {

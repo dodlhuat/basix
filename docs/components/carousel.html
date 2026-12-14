@@ -13,8 +13,8 @@
         new DocsNav();
         Theme.init();
 
-        new Carousel('#carousel-default', { loop: true, iconBasePath: '../../svg-icons/' });
-        new Carousel('#carousel-auto',    { loop: true, autoPlay: true, autoPlayInterval: 2500, iconBasePath: '../../svg-icons/' });
+        new Carousel('#carousel-default', { loop: true, label: 'Basic demo', iconBasePath: '../../svg-icons/' });
+        new Carousel('#carousel-auto',    { loop: true, label: 'Autoplay demo', autoPlay: true, autoPlayInterval: 2500, iconBasePath: '../../svg-icons/' });
 
         new CodeViewer('#code-html', `<!-- Place slide content as direct children — the component builds track, controls, and dots -->
 <div class="carousel" id="my-carousel">
@@ -90,6 +90,11 @@ c.destroy();`, 'js');
                     <tr><td><code>loop</code></td><td>boolean</td><td><code>false</code></td><td>Wraps from last slide back to first (and vice versa).</td></tr>
                     <tr><td><code>autoPlay</code></td><td>boolean</td><td><code>false</code></td><td>Automatically advances slides on an interval.</td></tr>
                     <tr><td><code>autoPlayInterval</code></td><td>number</td><td><code>3000</code></td><td>Milliseconds between auto-advances when <code>autoPlay</code> is on.</td></tr>
+                    <tr><td><code>iconBasePath</code></td><td>string</td><td><code>'svg-icons/'</code></td><td>Folder that holds <code>icons.svg</code>.</td></tr>
+                    <tr><td><code>label</code></td><td>string</td><td><code>'Carousel'</code></td><td>Accessible name of the carousel region. Use a unique name when a page has several carousels.</td></tr>
+                    <tr><td><code>pauseLabel</code> / <code>playLabel</code></td><td>string</td><td><code>'Pause slideshow'</code> / <code>'Start slideshow'</code></td><td>Labels of the play/pause button shown with <code>autoPlay</code>.</td></tr>
+                    <tr><td><code>prevLabel</code> / <code>nextLabel</code></td><td>string</td><td><code>'Previous slide'</code> / <code>'Next slide'</code></td><td>Labels of the arrow buttons.</td></tr>
+                    <tr><td><code>slideLabel</code></td><td>function</td><td><code>(i, n) =&gt; `Slide ${i} of ${n}`</code></td><td>Name of each slide and of its indicator.</td></tr>
                 </tbody>
             </table>
 
@@ -103,6 +108,17 @@ c.destroy();`, 'js');
                     <tr><td><code>pause()</code></td><td>Pauses autoplay.</td></tr>
                     <tr><td><code>resume()</code></td><td>Resumes autoplay.</td></tr>
                     <tr><td><code>destroy()</code></td><td>Removes all event listeners and resets state.</td></tr>
+                </tbody>
+            </table>
+
+            <h2>Accessibility</h2>
+            <p>The carousel follows the WAI-ARIA carousel pattern. The root is a <code>role="region"</code> with <code>aria-roledescription="carousel"</code>, named by the <code>label</code> option (use a unique one per page). Each slide is a labelled group ("Slide 2 of 4"), and slides out of view are <code>inert</code>. With <code>autoPlay</code> a play/pause button comes first in the Tab order (WCAG 2.2.2: Pause, Stop, Hide). Hovering or focusing the carousel also pauses it, and with <code>prefers-reduced-motion</code> it starts paused. While paused, slide changes are announced.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd></td><td>Play/pause, carousel, previous/next, slide indicators</td></tr>
+                    <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Previous / next slide (on the carousel or its buttons)</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Activate the focused button</td></tr>
                 </tbody>
             </table>
         </main>

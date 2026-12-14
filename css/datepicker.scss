@@ -378,6 +378,14 @@
   &.active {
     color: var(--accent-text);
   }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring(2px);
+  }
 }
 
 .datepicker-clock-display-separator {

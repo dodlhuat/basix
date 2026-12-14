@@ -85,6 +85,17 @@ gallery.destroy();`, 'js');
                     <tr><td><code>enableLightbox</code></td><td>boolean</td><td><code>true</code></td><td>Open a fullscreen lightbox when an image is clicked.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>With <code>enableLightbox</code> each card is a keyboard button (<code>role="button"</code>, <code>aria-haspopup="dialog"</code>) named by its image alt text, title and description. The Lightbox it opens is a dialog that keeps focus inside and returns focus to the card when it closes. New cards fade in as you scroll; the image <code>alt</code> comes from each item's <code>title</code>.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd></td><td>Next card</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Open the card in the Lightbox</td></tr>
+                    <tr><td><kbd>←</kbd> / <kbd>→</kbd>, <kbd>Escape</kbd></td><td>In the Lightbox: previous / next image, close</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

@@ -195,3 +195,9 @@
     }
   }
 }
+
+// Panels are a Tab stop (see Tabs), so they need a visible focus indicator.
+.tab-panel:focus-visible {
+  @include focus-ring(2px);
+  border-radius: $border-radius;
+}

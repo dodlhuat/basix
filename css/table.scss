@@ -44,32 +44,54 @@ th {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--secondary-text);
-  cursor: pointer;
-  user-select: none;
   white-space: nowrap;
-  transition: background 160ms ease;
+}
 
-  &:hover {
+// Sortable headers hold a <button>; it takes the cell's padding so the whole cell is clickable.
+th.sortable {
+  padding: 0;
+}
+
+button.table-sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  padding: calc($spacing * 0.75) $spacing;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+
+  &:hover:not(:disabled) {
     background-color: var(--hover);
   }
 
+  &:active:not(:disabled) {
+    transform: none;
+  }
+
   &:focus-visible {
+    box-shadow: none;
     @include focus-ring(-2px);
   }
 }
 
-th.sort-asc::after,
-th.sort-desc::after {
+th.sort-asc .table-sort::after,
+th.sort-desc .table-sort::after {
   font-size: 0.65em;
   margin-left: 0.35em;
   opacity: 0.7;
 }
 
-th.sort-asc::after {
+th.sort-asc .table-sort::after {
   content: " \25B2";
 }
 
-th.sort-desc::after {
+th.sort-desc .table-sort::after {
   content: " \25BC";
 }
 
@@ -188,6 +210,41 @@ tbody tr {
 
   thead {
     display: none;
+  }
+
+  // Tables with sort buttons (Table class) keep them as a wrapping "sort by" bar above the cards.
+  thead:has(.table-sort) {
+    display: block;
+    margin-bottom: calc($spacing * 0.75);
+    background: none;
+    border-bottom: none;
+
+    tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc($spacing * 0.375);
+    }
+
+    th {
+      display: none;
+    }
+
+    th.sortable {
+      display: block;
+      padding: 0;
+    }
+
+    button.table-sort {
+      width: auto;
+      padding: calc($spacing * 0.375) calc($spacing * 0.75);
+      border: 1px solid var(--divider);
+      border-radius: $radius-xl;
+    }
+
+    th[aria-sort] button.table-sort {
+      border-color: var(--accent-color);
+      color: var(--accent-text);
+    }
   }
 
   tbody tr {

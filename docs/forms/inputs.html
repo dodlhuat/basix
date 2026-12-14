@@ -9,8 +9,30 @@
         import { DocsNav } from '../../js/docs-nav.js';
         import { Theme } from '../../js/theme.js';
         import { CodeViewer } from '../../js/code-viewer.js';
+        import { Select } from '../../js/select.js';
         new DocsNav();
         Theme.init();
+
+        new Select('#select-fruit', { iconBasePath: '../../svg-icons/' });
+        new Select('#select-toppings', { iconBasePath: '../../svg-icons/', optionsLabel: 'Choose toppings' });
+
+        new CodeViewer('#code-select', `<div class="select-group">
+  <label for="fruit">Fruit</label>
+  <select id="fruit">
+    <option value="apple">Apple</option>
+    <option value="banana">Banana</option>
+    <option value="cherry" disabled>Cherry (sold out)</option>
+  </select>
+</div>
+
+<script type="module">
+  import { Select } from '@dodlhuat/basix/js/select.js';
+  const fruit = new Select('#fruit');
+  fruit.value(); // 'apple' | 'banana' | … (string[] for <select multiple>)
+
+  // optionsLabel: small-screen list heading and empty text of a multi-select
+  new Select('#toppings', { optionsLabel: 'Choose toppings', closeLabel: 'Close' });
+<\/script>`, 'html');
 
         new CodeViewer('#code-basic', `<!-- Text input -->
 <label for="name">Name</label>
@@ -191,6 +213,31 @@
             </div>
             <div id="code-input-group"></div>
 
+            <h2>Select</h2>
+            <p>The <code>Select</code> class turns a native <code>&lt;select&gt;</code> inside a <code>.select-group</code> into a styled dropdown. The native element stays in the page (hidden) and keeps its value in sync, so forms submit as usual.</p>
+            <div class="docs-demo" style="max-width:420px;display:flex;flex-direction:column;gap:0.75rem;">
+                <div class="select-group">
+                    <label for="select-fruit">Fruit</label>
+                    <select id="select-fruit">
+                        <option value="apple">Apple</option>
+                        <option value="banana">Banana</option>
+                        <option value="cherry" disabled>Cherry (sold out)</option>
+                        <option value="date">Date</option>
+                        <option value="elderberry">Elderberry</option>
+                    </select>
+                </div>
+                <div class="select-group">
+                    <label for="select-toppings">Toppings</label>
+                    <select id="select-toppings" multiple>
+                        <option value="cheese">Cheese</option>
+                        <option value="olives">Olives</option>
+                        <option value="peppers">Peppers</option>
+                        <option value="onions">Onions</option>
+                    </select>
+                </div>
+            </div>
+            <div id="code-select"></div>
+
             <h2>Input sizes</h2>
             <p>Use <code>.input-sm</code> or <code>.input-lg</code> when density or prominence requires it.</p>
             <div class="docs-demo" style="max-width:420px;display:flex;flex-direction:column;gap:0.75rem;">
@@ -199,6 +246,20 @@
                 <input type="text" class="input-lg" placeholder="Large input (.input-lg)"/>
             </div>
             <div id="code-sizes"></div>
+
+            <h2>Accessibility</h2>
+            <p>Native inputs need nothing extra: give each one a <code>&lt;label&gt;</code>. The <code>Select</code> trigger follows the WAI-ARIA select-only combobox pattern: it is a single Tab stop named by the group's label, and the list is a <code>listbox</code> whose options report <code>aria-selected</code>. Focus stays on the trigger while <code>aria-activedescendant</code> points at the active option, so screen readers read each option as you move.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>↓</kbd> / <kbd>↑</kbd> / <kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Open the list (closed)</td></tr>
+                    <tr><td><kbd>↓</kbd> / <kbd>↑</kbd>, <kbd>Home</kbd> / <kbd>End</kbd>, <kbd>PageDown</kbd> / <kbd>PageUp</kbd></td><td>Move the active option (disabled options are skipped)</td></tr>
+                    <tr><td>A letter</td><td>Jump to the next option starting with it</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Pick the option (multi-select: toggle, list stays open)</td></tr>
+                    <tr><td><kbd>Escape</kbd></td><td>Close without changes</td></tr>
+                    <tr><td><kbd>Tab</kbd></td><td>Close (single select keeps the active option)</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

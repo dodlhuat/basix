@@ -79,7 +79,9 @@ const describeFocus = (page) =>
         const indicator = hasRing(el) || (el.parentElement && hasRing(el.parentElement)) || (el.nextElementSibling && hasRing(el.nextElementSibling));
         const rect = el.getBoundingClientRect();
         const style = getComputedStyle(el);
-        const visible = rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.opacity !== '0';
+        // An element fading in (running animation from opacity 0) counts as visible.
+        const fadingIn = style.opacity === '0' && el.getAnimations().some((a) => a.playState === 'running');
+        const visible = rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && (style.opacity !== '0' || fadingIn);
         const content = document.querySelector('.docs-content');
         // Popups appended to <body> (pickers, menus) still count as part of the content walk.
         const inContent = !content || content.contains(el) || !document.querySelector('.sidebar-layout')?.contains(el);

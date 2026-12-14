@@ -858,10 +858,12 @@ class Chart {
             const item = document.createElement('button');
             item.type = 'button';
             item.className = `chart-legend-item${hidden ? ' is-hidden' : ''}`;
+            // Toggle button named by its visible text; aria-pressed says whether the series is shown.
             item.setAttribute('aria-pressed', String(!hidden));
-            item.setAttribute('aria-label', `Toggle ${s.name}`);
+            item.dataset.legendIndex = String(i);
 
             const swatch = this.div('chart-legend-swatch');
+            swatch.setAttribute('aria-hidden', 'true');
             swatch.style.background = this.colors[i];
             const label = document.createElement('span');
             label.textContent = s.name;
@@ -884,9 +886,10 @@ class Chart {
             item.type = 'button';
             item.className = `chart-pie-legend-item${hidden ? ' is-hidden' : ''}`;
             item.setAttribute('aria-pressed', String(!hidden));
-            item.setAttribute('aria-label', `Toggle ${d.label}`);
+            item.dataset.legendIndex = String(i);
 
             const swatch = this.div('chart-pie-legend-swatch');
+            swatch.setAttribute('aria-hidden', 'true');
             swatch.style.background = color;
             const label = document.createElement('span');
             label.textContent = d.label;
@@ -903,7 +906,10 @@ class Chart {
     private toggleIndex(index: number): void {
         if (this.hiddenIndices.has(index)) this.hiddenIndices.delete(index);
         else this.hiddenIndices.add(index);
+        // render() rebuilds the legend; keep keyboard focus on the toggled item.
+        const hadFocus = (document.activeElement as HTMLElement | null)?.dataset?.legendIndex === String(index);
         this.render();
+        if (hadFocus) this.container.querySelector<HTMLElement>(`[data-legend-index="${index}"]`)?.focus();
     }
 
     private updateDonutCenter(point: ChartDataPoint | null, total: number): void {

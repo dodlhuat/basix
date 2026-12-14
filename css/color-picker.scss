@@ -29,6 +29,14 @@ $preview-size:      40px;
   touch-action: none;
   flex-shrink: 0;
 
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring(2px);
+  }
+
   // Below the smallest phones the saturation field needs to shrink further
   // still — a genuinely component-specific cutoff, not a shared breakpoint.
   @media (min-width: 380px) {

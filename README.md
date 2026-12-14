@@ -51,6 +51,28 @@ Keyboard and focus handling for overlays (UX plan, phase 2):
 - **`Popover`** — Escape works from the first moment (it was bound one frame late). Click popovers are named (header, else trigger name) and use the shared focus trap; hover popovers also open on keyboard focus and stay open while hovered.
 - **`DatePicker`** — inside a `Modal` or `BottomSheet` the popup is mounted in the overlay's wrapper, so the dialog's scroll container does not clip it.
 
+Keyboard and semantics for widgets (UX plan, phase 3):
+
+**Migration:** the JavaScript APIs are backward-compatible (only new options). Check custom CSS or code that depends on the old internals: `.is-focused` on `Dropdown`/`ContextMenu` items (use `:focus` / `:focus-visible`), `Dropdown`'s `aria-activedescendant`, `th.sort-asc::after` in `Table` (now on `.table-sort`), the `::before` hit area of `.carousel-indicator` (now `::after` is the bar), direct children of `.cal__week-row`, the `Tree` focus element (now the `li`), and `GroupPicker` headers and subgroups, which are now `<button>`s. Toolbar buttons in `Editor` are now one Tab stop (use the arrow keys).
+
+- **`Tabs`** — the list gets `role="tablist"` and `aria-orientation`; each tab is linked to its panel (`aria-controls` / `aria-labelledby`, ids generated when missing). Panels are a Tab stop (`tabindex="0"`) with a focus ring. Arrow keys, Home and End skip disabled tabs.
+- **New: `Accordion`** (optional, `js/accordion.js`) — turns each `label.accordion-header` into a `<button aria-expanded aria-controls>`; the checkbox/radio stays as the CSS state (out of the Tab order), so markup, styles and the no-JS fallback are unchanged. Radio accordions can be closed again. The README example used non-existent classes (`accordion-input`, `accordion-label`) and is corrected.
+- **`TreeComponent`** — follows the WAI-ARIA tree pattern: the container gets `role="tree"` (name it with the new `label` option), each `li.tree-node` is a `treeitem` named by its label with `aria-expanded`/`aria-selected`, child lists are `role="group"` and `inert` while collapsed. One Tab stop; ↑/↓, →/← (open, enter, close, go to parent), Home/End, Enter/Space and first-letter type-ahead. Clicks are delegated from the container (listeners are removed by `destroy()`). **Breaking (markup):** focus sits on the `li`, not the `.tree-item` div.
+- **`Table`** — sortable headers contain a `<button class="table-sort">` and the sorted column reports `aria-sort`; headers get `scope="col"`. On small screens the sort buttons stay available as a wrapping bar above the cards (sorting was impossible on mobile before). Pagination is a `<nav aria-label="Pagination">` with `Page N` buttons and `aria-current="page"`; the "Showing …" line is a `role="status"` so result changes are announced; the search field is `type="search"` with a name. **Breaking (visual/markup):** plain `th` cells no longer get a pointer cursor and hover background; `th.sort-asc::after` moved to `th.sort-asc .table-sort::after`; the pagination container is a `nav`.
+- **`FileUploader`** — the drop zone gets `role="button"` and `tabindex="0"` (unless it already is a `<button>` or has a role) and opens the file dialog with Enter/Space; it has a focus ring. Each file's progress bar is a `role="progressbar"` named "Upload <file>" with `aria-valuenow`, remove buttons are named "Remove <file>", and completed or failed uploads are announced.
+- **`Select`** — the trigger is now a select-only combobox (`role="combobox"`, Tab stop, `aria-expanded`, `aria-controls`, named by the group's `<label>`); the list is a `role="listbox"` (`aria-multiselectable` for multi) of `role="option"` items with `aria-selected`, and disabled `<option>`s are kept disabled. Full keyboard support (arrows, Home/End, PageUp/PageDown, type-ahead, Enter/Space, Escape, Tab). New options `optionsLabel` (was the hard-coded "Select options") and `closeLabel`. Multi-selects now fire `change` on the native select, and preselected options (`selected` attribute) are shown. `Select.init()`'s cleanup function also closes the list. New demo on the Inputs page.
+- **`Dropdown`** — now follows the WAI-ARIA menu button pattern with real focus: the trigger has `aria-haspopup="menu"`/`aria-controls`, the menu is named by the trigger, `li`s get `role="none"` (fixing the menu structure), and items are focusable (`tabindex=-1`). Enter/Space/↓ on the trigger open the menu and focus the first item (↑ the last); ↑/↓, Home/End, type-ahead, →/← for submenus, Escape (topmost overlay first) and Tab close. Choosing an item returns focus to the trigger. **Breaking:** `aria-activedescendant` on the trigger and the `.is-focused` class are gone; style keyboard focus with `.dropdown-item:focus-visible`.
+- **`VirtualDropdown`** — the trigger is a `role="combobox"` and the only Tab stop (options were each a Tab stop). The active option is tracked with `aria-activedescendant` on the trigger, or on the search field (now an editable combobox) while that has focus, and it is scrolled into the virtual window. Keys: ↓/↑, PageDown/PageUp, Home/End and type-ahead on the trigger, Enter (Space on the trigger) selects, Escape/Alt+↑ close and return focus, Tab closes. `role="listbox"` moved from the menu (which also held the search field) to the option container; options get `id`, `aria-setsize` and `aria-posinset`. New options `label` (accessible name) and `searchPlaceholder` (was the hard-coded "Search..."). Option clicks are delegated (no per-render listeners).
+- **`ContextMenu`** — follows the WAI-ARIA menu pattern: `role="menu"`/`menuitem`/`separator`, named by the new `label` option (default "Context menu"); submenu items have `aria-haspopup`/`aria-expanded` and are named by their label only. Items get real focus (↑/↓, Home/End, type-ahead, →/← for submenus, Enter/Space), Escape closes through the shared dismiss stack and returns focus. Targets that are not focusable get `tabindex="0"` (removed by `destroy()`) plus `aria-keyshortcuts`, and open the menu with Shift+F10 or the ContextMenu key. Actions now run after the menu has closed. **Breaking:** the `.is-focused` class is gone; style `.context-menu-item:focus` / `:focus-visible`.
+- **`Carousel`** — WAI-ARIA carousel pattern: the root is a `role="region"` with `aria-roledescription="carousel"` named by the new `label` option; slides are labelled groups ("Slide 2 of 4", configurable via `slideLabel`), off-screen slides are `inert`, and the track is a `div` (it was a `ul` holding non-`li` children). **Autoplay can be paused (WCAG 2.2.2):** a play/pause button (`pauseLabel`/`playLabel`) comes first in the Tab order, hover/focus no longer restart a slideshow the user stopped, and with `prefers-reduced-motion` autoplay starts paused. A paused carousel announces slide changes (`aria-live`). Indicators have `aria-current` and a real 24px target (32px on small screens). New `prevLabel`/`nextLabel` (default text changed from "Previous Slide"/"Next Slide" to sentence case). Arrow keys only act on the carousel and its buttons, not inside slide content. **Breaking (CSS):** `.carousel-indicator` draws its bar with `::after`; the old `::before` hit-area hack is gone.
+- **`ColorPicker`** — the saturation/brightness field is a focusable `role="slider"` with `aria-valuetext` (←/→ saturation, ↑/↓ brightness, Shift or PageUp/PageDown in steps of 10, Home/End) and a focus ring; the hue slider reports degrees. The HEX/R/G/B labels are now linked to their inputs, which are named "Hex colour", "Red", "Green", "Blue". New `labels` option to localise all names (new `ColorPickerLabels` type).
+- **`GroupPicker`** — keyboard-operable: a group with subgroups has a disclosure `<button>` (chevron, label, count) with `aria-expanded`/`aria-controls` next to its select-all button (described by the group label); leaf groups and subgroups are `<button aria-pressed>` (subgroups covered by a selected parent are disabled); collapsed subgroups are `inert`; the search field is named; focus returns to the same control after the list re-renders. New `removeLabel` option (the German "… entfernen" was hard-coded). **Breaking (markup):** leaf `.group-picker__group-header` and `.group-picker__subgroup` are now `<button>`s, and group headers with subgroups wrap chevron/label/count in `.group-picker__group-toggle`.
+- **`MasonryGallery`** — with `enableLightbox` the cards are keyboard buttons (`tabindex="0"`, `role="button"`, `aria-haspopup="dialog"`, Enter/Space) and focus returns to the card when the Lightbox closes; card listeners are removed by `destroy()`.
+- **`DatePicker` — time picker keyboard** — the hour and minute fields are focusable `role="spinbutton"`s (↑/↓, PageUp/PageDown by 6 h / 10 min, Home/End, wrapping), so the time can be set without the pointer-only dial, which is now `aria-hidden`. Focus stays on the field while the clock re-renders. New `locales.hours` / `locales.minutes`.
+- **`Editor`** — the editing area gets `role="textbox"`, `aria-multiline` and a name (new `label` option, default "Text editor") unless the markup provides them; `.editor-toolbar` becomes a `role="toolbar"` (new `toolbarLabel`, default "Formatting") with one Tab stop and arrow-key navigation; bold/italic/underline/strikethrough buttons report `aria-pressed`. **Docs/markup:** buttons with visible text must keep it in their name (`aria-label="H1, Heading 1"`). **Behaviour change:** toolbar buttons are no longer separate Tab stops.
+- **`Chart`** — legend toggles are named by their visible text (series name, plus the percentage for pie/donut) instead of "Toggle …"; `aria-pressed` already reports whether the series is shown. Swatches are hidden from assistive technology, and focus stays on the legend item after the chart re-renders.
+- **`Calendar`** — month-view day cells are named by their content (full date, then events) instead of an `aria-label` that hid the events; multi-day span bars moved into their own `role="row"`/`gridcell` (both `display: contents`) since a row may only hold cells; event pills are at least 24px tall; the week view is a named `role="group"` instead of a `grid` without rows, and its events are named by their visible text plus the end time. **Breaking (markup):** `.cal__week-row` now contains `.cal__week-days` (the day cells) and `.cal__span-row > .cal__span-cell` (the bars); `.cal__week-row > .cal__span-bar` selectors need to become `.cal__week-row .cal__span-bar`.
+
 ### 1.7.0 → 1.8.0
 
 Backward-compatible. No code changes are needed; pickers without the new options look and behave as before for mouse users. The markup of the popup gained ARIA roles and focusable buttons (see below), so check custom CSS that targets `.datepicker-month` / `.datepicker-year` as `div`s.
@@ -663,7 +685,7 @@ pop.destroy();
 
 ### Dropdown Menu
 
-The Dropdown Menu allows to create multi-level dropdown menus with nested submenus. The menu fires custom events `CustomEvent<DropdownSelectDetail>` that can be listened to in order to react to user selections.
+The Dropdown Menu allows to create multi-level dropdown menus with nested submenus. The menu fires custom events `CustomEvent<DropdownSelectDetail>` that can be listened to in order to react to user selections. It follows the WAI-ARIA menu button pattern: the trigger opens the menu with Enter, Space or ↓ (↑ for the last item) and focus moves into it; ↑/↓, Home/End and type-ahead move between items, → / ← open and close submenus, Escape closes and returns focus to the trigger, and Tab closes the menu.
 
 ``` html
 <div class="dropdown-container" id="myDropdown">
@@ -943,13 +965,13 @@ stepper.getStepCount();
 
 ### Accordion
 
-The Accordion component creates collapsible content sections. Uses hidden radio/checkbox inputs with labels and is CSS only.
+The Accordion component creates collapsible content sections with hidden checkbox (or radio, for one-open-at-a-time) inputs and labels. It works with CSS only; the optional `Accordion` script turns each header into a `<button aria-expanded aria-controls>` so screen readers announce a disclosure button instead of a checkbox.
 
 ``` html
 <div class="accordion">
     <div class="accordion-item">
-        <input type="radio" name="accordion" id="acc1" class="accordion-input" checked />
-        <label for="acc1" class="accordion-label">Section Title</label>
+        <input type="checkbox" id="acc1" class="accordion-toggle" checked />
+        <label class="accordion-header" for="acc1">Section Title</label>
         <div class="accordion-content">
             <div class="accordion-body"><div><p>Content here.</p></div></div>
         </div>
@@ -957,9 +979,17 @@ The Accordion component creates collapsible content sections. Uses hidden radio/
 </div>
 ```
 
+``` js
+import { Accordion } from '@dodlhuat/basix/js/accordion.js';
+
+const [accordion] = Accordion.initAll(); // or new Accordion('#faq')
+accordion.toggle(0);                    // toggle; toggle(0, true) opens, toggle(0, false) closes
+accordion.destroy();                    // restores the CSS-only markup
+```
+
 ### Tabs
 
-The Tabs component creates accessible tabbed interfaces. Supports horizontal/vertical layouts, keyboard navigation (arrow keys, Home, End), and ARIA attributes.
+The Tabs component creates accessible tabbed interfaces following the WAI-ARIA tabs pattern: `role="tablist"`/`tab`/`tabpanel` with linked ids, one Tab stop for the list (arrow keys, Home, End; disabled tabs are skipped), and focusable panels. Supports horizontal/vertical layouts.
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -1062,7 +1092,7 @@ chart.destroy();           // remove listeners and DOM
 
 ### Calendar
 
-The Calendar component renders a full interactive calendar with month, week, and agenda views. Supports event display, keyboard navigation, and locale configuration.
+The Calendar component renders a full interactive calendar with month, week, and agenda views. Supports event display, keyboard navigation, and locale configuration. The month view is a grid (one Tab stop, arrow keys between days); each day cell is named by its full date and then its events, multi-day bars sit in a row of their own, and event pills are 24px targets. The week view is a named group of event buttons.
 
 ``` js
 const cal = new Calendar({
@@ -1107,7 +1137,7 @@ cal.destroy();
 
 ### Context Menu
 
-The Context Menu component shows a custom right-click menu on any target element. Supports icons, keyboard shortcuts, group labels, separators, submenus, destructive items, and disabled items. Automatically flips to avoid viewport overflow and animates in from the click origin.
+The Context Menu component shows a custom right-click menu on any target element. Supports icons, keyboard shortcuts, group labels, separators, submenus, destructive items, and disabled items. Automatically flips to avoid viewport overflow and animates in from the click origin. It follows the WAI-ARIA menu pattern: targets become focusable and open the menu with Shift+F10 or the ContextMenu key too; items (`role="menuitem"`) receive real focus (↑/↓, Home/End, type-ahead, → / ← for submenus, Enter/Space to activate), Escape closes and focus returns to where it was.
 
 ``` js
 new ContextMenu('.my-element', [
@@ -1134,6 +1164,7 @@ The constructor accepts a CSS selector string, a single `HTMLElement`, or an arr
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `spritePath` | string | — | Path to the SVG sprite file (e.g. `'svg-icons/icons.svg'`). Icons are only rendered when this is set. |
+| `label` | string | `'Context menu'` | Accessible name of the menu |
 
 #### Item types
 
@@ -1165,7 +1196,7 @@ The constructor accepts a CSS selector string, a single `HTMLElement`, or an arr
 
 ### Data Tables
 
-The Table component provides sortable, searchable, and paginated data tables. Pass `data`/`columns` programmatically, or omit them and it reads an existing `<table>`'s `thead`/`tbody` markup inside the container instead.
+The Table component provides sortable, searchable, and paginated data tables. Pass `data`/`columns` programmatically, or omit them and it reads an existing `<table>`'s `thead`/`tbody` markup inside the container instead. Sortable headers are buttons with `aria-sort` on the sorted column (also available as a sort bar on small screens); pagination is a named `nav` with `aria-current` on the current page, and the result count is announced.
 
 ``` js
 const table = new Table('#my-table', {
@@ -1241,6 +1272,7 @@ The DatePicker component provides a calendar interface for date selection. Suppo
 | `dialog` | string | `'Choose date'` | Accessible name of the popup |
 | `chooseMonth` | string | `'Choose month'` | Added to the accessible name of the month button (`December, Choose month`) |
 | `chooseYear` | string | `'Choose year'` | Added to the accessible name of the year button |
+| `hours` / `minutes` | string | `'Hours'` / `'Minutes'` | Accessible names of the time picker's hour and minute fields |
 | `dayLabel` | `(date: Date) => string` | `'24 December 2026'` | Accessible name of a day; must contain the visible day number |
 
 #### Day markers
@@ -1298,7 +1330,7 @@ new DatePicker('#my-date', {
 
 ### Tree Component
 
-The TreeComponent renders hierarchical data as an expandable/collapsible tree. Supports file/folder icons, selection, and programmatic expand/collapse.
+The TreeComponent renders hierarchical data as an expandable/collapsible tree. Supports file/folder icons, selection, and programmatic expand/collapse. It follows the WAI-ARIA tree pattern: `role="tree"`/`treeitem`/`group`, one Tab stop, arrow keys, Home/End, Enter/Space and type-ahead; collapsed folders are inert.
 
 ``` js
 import { TreeComponent, TreeNode } from '@dodlhuat/basix/js/tree.js';
@@ -1314,6 +1346,7 @@ const data = [
 ];
 
 const tree = new TreeComponent('#my-tree', data, {
+    label: 'Project files', // accessible name of the tree
     onSelect: (node) => console.log('selected:', node.label),
 });
 
@@ -1325,7 +1358,7 @@ tree.findNodeByLabel('Modal.ts'); // TreeNode | null
 tree.destroy();
 ```
 
-`new TreeComponent(elementOrSelector, data, options)` — `options` only has `onSelect?: (node: TreeNode) => void`.
+`new TreeComponent(elementOrSelector, data, options)` — `options`: `onSelect?: (node: TreeNode) => void`, `label?: string` (accessible name; or put `aria-label` on the container). Each `TreeNode` also gets `item`, its `role="treeitem"` element.
 
 #### TreeNode
 
@@ -1341,7 +1374,7 @@ tree.destroy();
 
 ### File Uploader
 
-The FileUploader component provides drag-and-drop file upload functionality with progress indication. Supports file validation (size, type), multiple files, and upload cancellation. It hydrates existing markup rather than rendering its own — the container must already contain `.file-input`, `.drop-zone`, `.file-list`, and `.upload-btn`.
+The FileUploader component provides drag-and-drop file upload functionality with progress indication. Supports file validation (size, type), multiple files, and upload cancellation. It hydrates existing markup rather than rendering its own — the container must already contain `.file-input`, `.drop-zone`, `.file-list`, and `.upload-btn`. A `div` drop zone becomes a keyboard button (`role="button"`, Tab stop, Enter/Space opens the file dialog); each file gets a named progress bar, and finished or failed uploads are announced.
 
 ``` html
 <div id="my-uploader">
@@ -1386,7 +1419,7 @@ uploader.destroy();
 
 ### Virtual Dropdown
 
-Virtual Dropdown is a performant, virtualized dropdown component that efficiently renders large option lists by only drawing visible items in the DOM. Supports single and multi-select modes, built-in search/filtering, keyboard navigation, and configurable item height and render limits — making it ideal for scenarios with hundreds or thousands of selectable options.
+Virtual Dropdown is a performant, virtualized dropdown component that efficiently renders large option lists by only drawing visible items in the DOM. Supports single and multi-select modes, built-in search/filtering, keyboard navigation, and configurable item height and render limits — making it ideal for scenarios with hundreds or thousands of selectable options. The trigger is a combobox and the only Tab stop; the active option is tracked with `aria-activedescendant` (from the trigger, or from the search field while it has focus), so arrows, PageUp/PageDown, Home/End, type-ahead, Enter and Escape work without each option being focusable. Options carry `aria-setsize`/`aria-posinset`, since only a window of them is rendered.
 
 ``` js
 const dropdown = new VirtualDropdown({
@@ -1419,10 +1452,12 @@ dropdown.destroy();
 | `itemHeight` | number | `40` | Row height in px, used to compute the virtual scroll |
 | `onSelect` | function | — | Callback `(selectedValues) => void` fired on selection change |
 | `selectedLabel` | function | `"N item(s) selected"` | Callback `(count) => string` formatting the trigger text in multi-select mode |
+| `label` | string | placeholder | Accessible name of the control and its list |
+| `searchPlaceholder` | string | `'Search...'` | Placeholder and accessible name of the search field |
 
 ### Group Picker
 
-The GroupPicker component enables hierarchical group and subgroup selection. Users can either select an entire parent group (covering all subgroups) or pick individual subgroups. Groups without children are directly selectable. Selecting all subgroups automatically promotes to a parent selection. Includes debounced search with match highlighting, expand/collapse, and a chip-based selection summary.
+The GroupPicker component enables hierarchical group and subgroup selection. Users can either select an entire parent group (covering all subgroups) or pick individual subgroups. Groups without children are directly selectable. Selecting all subgroups automatically promotes to a parent selection. Includes debounced search with match highlighting, expand/collapse, and a chip-based selection summary. Every control is a real button: group disclosure buttons report `aria-expanded` (collapsed subgroups are `inert`), leaf groups and subgroups are toggle buttons with `aria-pressed`, and focus stays on the same control when the list re-renders after a change.
 
 ``` html
 <div id="group-picker-demo"></div>
@@ -1463,6 +1498,7 @@ const picker = new GroupPicker('#group-picker-demo', data, {
 | `deselectLabel` | string | `'Abwahlen'` | Label shown when a parent group is selected |
 | `emptyLabel` | string | `'Keine Ergebnisse'` | Shown when search yields no results |
 | `selectionPlaceholder` | string | `'Noch keine Auswahl getroffen'` | Placeholder in the selection summary area |
+| `removeLabel` | function | `` (label) => `${label} entfernen` `` | Name of a chip's remove button |
 
 #### Public API
 
@@ -1497,7 +1533,7 @@ picker.destroy();
 
 ### Color Picker
 
-The ColorPicker component renders a canvas-based HSB color picker with a hue slider and hex/RGB inputs. It builds its own DOM inside any container element and is fully mobile-friendly — drag gestures on the color field do not trigger page scroll.
+The ColorPicker component renders a canvas-based HSB color picker with a hue slider and hex/RGB inputs. It builds its own DOM inside any container element and is fully mobile-friendly — drag gestures on the color field do not trigger page scroll. The colour field is also a keyboard slider (`role="slider"` with `aria-valuetext` such as "Saturation 40%, brightness 80%"; ←/→ saturation, ↑/↓ brightness, Shift for steps of 10), and every input has a name. Names can be localised with `labels: { field, fieldValue, hue, hex, red, green, blue }`.
 
 ``` js
 import { ColorPicker } from '@dodlhuat/basix/js/color-picker.js';
@@ -1527,14 +1563,23 @@ picker.destroy();            // removes listeners, disconnects ResizeObserver, c
 
 ### Select
 
-The Select component wraps a native `<select>` element with custom Basix styling. Supports single and multi-select.
+The Select component wraps a native `<select>` element with custom Basix styling. Supports single and multi-select and disabled options. The `<select>` must sit in a `.select-group` (its `<label>` names the control). The trigger is a select-only combobox following the WAI-ARIA pattern: one Tab stop, ↓/↑/Enter/Space open the list, arrows, Home/End and PageUp/PageDown move, typing jumps to a match, Enter/Space picks (multi-select stays open), Escape closes. Focus stays on the trigger (`aria-activedescendant`).
 
 ``` html
-<select id="my-select">
-    <option value="a">Option A</option>
-    <option value="b">Option B</option>
-</select>
+<div class="select-group">
+    <label for="my-select">Fruit</label>
+    <select id="my-select">
+        <option value="a">Option A</option>
+        <option value="b">Option B</option>
+    </select>
+</div>
 ```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `iconBasePath` | string | `'svg-icons/'` | Folder that holds `icons.svg` |
+| `optionsLabel` | string | `'Select options'` | Heading of the full-screen list on small screens; empty text of a multi-select |
+| `closeLabel` | string | `'Close'` | Name of the close icon in that heading |
 
 ``` js
 const sel = new Select('#my-select', { iconBasePath: 'svg-icons/' }); // options are optional
@@ -1618,6 +1663,10 @@ editor1.destroy();
 |---|---|---|---|
 | `root` | string \| HTMLElement | `document.body` | Root container. Required when multiple editors coexist on the same page. |
 | `simple` | boolean | `false` | Simple mode requires only `[data-editor="editable"]`. Full mode additionally requires `code`, `preview`, `side-panel`, `code-panel`, and `preview-panel` elements. |
+| `label` | string | `'Text editor'` | Accessible name of the editing area (`role="textbox"`, `aria-multiline`) unless it has `aria-label`/`aria-labelledby` |
+| `toolbarLabel` | string | `'Formatting'` | Accessible name of `.editor-toolbar` (`role="toolbar"`, one Tab stop, ←/→/Home/End between buttons) |
+
+Bold, italic, underline and strikethrough buttons report `aria-pressed`. A button with visible text such as `H1` must keep that text in its name: `aria-label="H1, Heading 1"`, not `aria-label="Heading 1"`.
 
 #### `data-editor` elements
 
@@ -1694,9 +1743,26 @@ The Carousel component creates image/content sliders with navigation buttons and
 </div>
 ```
 
+``` js
+new Carousel('#carouselIdHere', { loop: true, autoPlay: true, label: 'Product photos' });
+```
+
+It follows the WAI-ARIA carousel pattern: the root is a `role="region"` (`aria-roledescription="carousel"`, named by `label`), each slide a labelled group ("Slide 2 of 4"), and off-screen slides are `inert`. With `autoPlay` a play/pause button comes first in the Tab order (WCAG 2.2.2); hovering or focusing the carousel pauses it too, and with `prefers-reduced-motion` it starts paused. Indicators report `aria-current` and are 24px targets.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `loop` | boolean | `false` | Wrap from the last slide to the first |
+| `autoPlay` | boolean | `false` | Advance automatically; adds a play/pause button |
+| `autoPlayInterval` | number | `3000` | Milliseconds between slides |
+| `iconBasePath` | string | `'svg-icons/'` | Folder that holds `icons.svg` |
+| `label` | string | `'Carousel'` | Accessible name of the region (use a unique one per page) |
+| `pauseLabel` / `playLabel` | string | `'Pause slideshow'` / `'Start slideshow'` | Labels of the play/pause button |
+| `prevLabel` / `nextLabel` | string | `'Previous slide'` / `'Next slide'` | Labels of the arrow buttons |
+| `slideLabel` | function | `` (i, n) => `Slide ${i} of ${n}` `` | Name of each slide and its indicator |
+
 ### Gallery
 
-A responsive, infinite-scroll masonry gallery that dynamically arranges image cards into columns. The layout automatically adapts to the viewport width, redistributing items into the shortest column for a balanced, Pinterest-style grid. Cards feature lazy-loaded images with a smooth fade-in effect, titles, and descriptions. Scroll to the bottom to load more content — fetching can be throttled with a configurable reload limit to prevent runaway requests.
+A responsive, infinite-scroll masonry gallery that dynamically arranges image cards into columns. The layout automatically adapts to the viewport width, redistributing items into the shortest column for a balanced, Pinterest-style grid. Cards feature lazy-loaded images with a smooth fade-in effect, titles, and descriptions. Scroll to the bottom to load more content — fetching can be throttled with a configurable reload limit to prevent runaway requests. With `enableLightbox` each card is a keyboard button (`role="button"`, `aria-haspopup="dialog"`, Enter/Space) that opens the Lightbox, and focus returns to the card when it closes.
 
 #### Constructor Parameters
 

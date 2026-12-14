@@ -1,11 +1,14 @@
 import { bestPlacement } from './position.js';
 import { ListenerGroup } from './listeners.js';
+import { pushDismiss } from './a11y.js';
+let dropdownCount = 0;
 class Dropdown {
     container;
     trigger;
     menu;
     options;
     listeners = new ListenerGroup();
+    releaseDismiss = null;
     constructor(selector, options = {}) {
         const container = document.querySelector(selector);
         if (!container) {
@@ -35,7 +38,12 @@ class Dropdown {
             e.stopPropagation();
             this.toggle();
         }, { signal });
-        this.trigger.addEventListener('keydown', (e) => this.handleKeydown(e), { signal });
+        this.trigger.addEventListener('keydown', (e) => this.handleTriggerKeydown(e), { signal });
+        this.menu.addEventListener('keydown', (e) => this.handleMenuKeydown(e), { signal });
+        this.container.addEventListener('focusout', (e) => {
+            if (this.isOpen() && !this.container.contains(e.relatedTarget))
+                this.close();
+        }, { signal });
         document.addEventListener('click', (e) => {
             if (!this.container.contains(e.target)) {
                 this.close();
@@ -56,25 +64,34 @@ class Dropdown {
                 this.handleSelection(item);
                 if (this.options.closeOnSelect) {
                     this.close();
+                    this.trigger.focus();
                 }
             }
         }, { signal });
     }
     setupItems() {
+        const prefix = this.container.id || `dropdown-${++dropdownCount}`;
         this.menu.setAttribute('role', 'menu');
-        this.trigger.setAttribute('aria-haspopup', 'true');
+        this.menu.id ||= `${prefix}-menu`;
+        this.trigger.setAttribute('aria-haspopup', 'menu');
         this.trigger.setAttribute('aria-expanded', 'false');
+        this.trigger.setAttribute('aria-controls', this.menu.id);
+        this.trigger.id ||= `${prefix}-trigger`;
+        this.menu.setAttribute('aria-labelledby', this.trigger.id);
         const items = this.menu.querySelectorAll('.dropdown-item');
         items.forEach((item, index) => {
             const li = item.parentElement;
-            const submenu = li.querySelector('ul');
+            const submenu = li.querySelector(':scope > ul');
+            li.setAttribute('role', 'none');
             item.setAttribute('role', 'menuitem');
-            item.id ||= `${this.container.id || 'dropdown'}-item-${index}`;
+            item.tabIndex = -1;
+            item.id ||= `${prefix}-item-${index}`;
             if (submenu) {
                 item.classList.add('has-children');
-                item.setAttribute('aria-haspopup', 'true');
+                item.setAttribute('aria-haspopup', 'menu');
                 item.setAttribute('aria-expanded', 'false');
                 submenu.setAttribute('role', 'menu');
+                submenu.setAttribute('aria-labelledby', item.id);
             }
         });
     }
@@ -93,15 +110,25 @@ class Dropdown {
         }
     }
     close() {
+        const hadFocus = this.menu.contains(document.activeElement);
         this.container.classList.remove('active');
         this.trigger.setAttribute('aria-expanded', 'false');
         this.closeAllSubmenus();
-        this.clearFocus();
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        if (hadFocus)
+            this.trigger.focus();
     }
     open() {
+        if (this.isOpen())
+            return;
         this.updatePosition();
         this.container.classList.add('active');
         this.trigger.setAttribute('aria-expanded', 'true');
+        this.releaseDismiss = pushDismiss(() => {
+            this.close();
+            this.trigger.focus();
+        });
     }
     toggleSubmenu(li) {
         const isOpening = !li.classList.contains('open');
@@ -133,88 +160,95 @@ class Dropdown {
             item.querySelector(':scope > .dropdown-item')?.setAttribute('aria-expanded', 'false');
         });
     }
-    getActiveList() {
-        const focused = this.menu.querySelector('.dropdown-item.is-focused');
-        const parentUl = focused?.closest('ul');
-        return parentUl ?? this.menu;
+    isOpen() {
+        return this.container.classList.contains('active');
     }
-    getFocusableItems() {
-        const list = this.getActiveList();
+    itemsOf(list) {
         return Array.from(list.children)
             .map((li) => li.querySelector(':scope > .dropdown-item'))
             .filter((el) => el !== null);
     }
-    clearFocus() {
-        this.menu.querySelectorAll('.dropdown-item.is-focused').forEach((el) => el.classList.remove('is-focused'));
-        this.trigger.removeAttribute('aria-activedescendant');
+    focusItem(list, which) {
+        const items = this.itemsOf(list);
+        (which === 'first' ? items[0] : items[items.length - 1])?.focus();
     }
-    moveFocus(direction) {
-        const items = this.getFocusableItems();
-        if (!items.length)
-            return;
-        const currentIndex = items.findIndex((el) => el.classList.contains('is-focused'));
-        const nextIndex = currentIndex === -1 ? (direction === 1 ? 0 : items.length - 1) : (currentIndex + direction + items.length) % items.length;
-        items[currentIndex]?.classList.remove('is-focused');
-        items[nextIndex].classList.add('is-focused');
-        this.trigger.setAttribute('aria-activedescendant', items[nextIndex].id);
-    }
-    activateFocused() {
-        this.getActiveList().querySelector(':scope > li > .dropdown-item.is-focused')?.click();
-    }
-    openFocusedSubmenu() {
-        const focused = this.getActiveList().querySelector(':scope > li > .dropdown-item.is-focused.has-children');
-        if (!focused)
-            return;
-        const li = focused.parentElement;
-        focused.classList.remove('is-focused');
-        focused.click();
+    openSubmenu(item) {
+        const li = item.parentElement;
+        if (!li.classList.contains('open'))
+            this.toggleSubmenu(li);
         const submenu = li.querySelector(':scope > ul');
-        const firstItem = submenu?.querySelector(':scope > li > .dropdown-item');
-        firstItem?.classList.add('is-focused');
-        if (firstItem)
-            this.trigger.setAttribute('aria-activedescendant', firstItem.id);
+        if (submenu)
+            this.focusItem(submenu, 'first');
     }
-    closeCurrentLevel() {
-        const list = this.getActiveList();
-        if (list === this.menu)
-            return;
-        const parentLi = list.parentElement;
-        if (!parentLi)
-            return;
-        this.getFocusableItems().forEach((el) => el.classList.remove('is-focused'));
-        this.toggleSubmenu(parentLi);
-        const parentItem = parentLi.querySelector(':scope > .dropdown-item');
-        parentItem?.classList.add('is-focused');
-        if (parentItem)
-            this.trigger.setAttribute('aria-activedescendant', parentItem.id);
-    }
-    handleKeydown(e) {
-        if (!this.container.classList.contains('active'))
-            return;
-        if (e.key === 'Escape') {
+    handleTriggerKeydown(e) {
+        if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            this.close();
-        }
-        else if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            this.moveFocus(1);
+            this.open();
+            this.focusItem(this.menu, 'first');
         }
         else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            this.moveFocus(-1);
+            this.open();
+            this.focusItem(this.menu, 'last');
         }
-        else if (e.key === 'Enter' || e.key === ' ') {
+    }
+    handleMenuKeydown(e) {
+        const item = e.target.closest('.dropdown-item');
+        if (!item)
+            return;
+        const list = item.closest('ul');
+        const items = this.itemsOf(list);
+        const index = items.indexOf(item);
+        let handled = true;
+        switch (e.key) {
+            case 'ArrowDown':
+                items[(index + 1) % items.length]?.focus();
+                break;
+            case 'ArrowUp':
+                items[(index - 1 + items.length) % items.length]?.focus();
+                break;
+            case 'Home':
+                items[0]?.focus();
+                break;
+            case 'End':
+                items[items.length - 1]?.focus();
+                break;
+            case 'ArrowRight':
+                if (item.classList.contains('has-children'))
+                    this.openSubmenu(item);
+                break;
+            case 'ArrowLeft':
+                if (list !== this.menu) {
+                    const parentLi = list.parentElement;
+                    this.toggleSubmenu(parentLi);
+                    parentLi.querySelector(':scope > .dropdown-item')?.focus();
+                }
+                break;
+            case 'Enter':
+            case ' ':
+                if (item.classList.contains('has-children'))
+                    this.openSubmenu(item);
+                else
+                    item.click();
+                break;
+            default:
+                handled = this.typeAhead(e.key, items, index);
+        }
+        if (handled)
             e.preventDefault();
-            this.activateFocused();
+    }
+    typeAhead(key, items, index) {
+        if (key.length !== 1 || key === ' ')
+            return false;
+        const char = key.toLocaleLowerCase();
+        for (let i = 1; i <= items.length; i++) {
+            const candidate = items[(index + i) % items.length];
+            if ((candidate.textContent ?? '').trim().toLocaleLowerCase().startsWith(char)) {
+                candidate.focus();
+                return true;
+            }
         }
-        else if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            this.openFocusedSubmenu();
-        }
-        else if (e.key === 'ArrowLeft') {
-            e.preventDefault();
-            this.closeCurrentLevel();
-        }
+        return false;
     }
     handleSelection(item) {
         const text = item.textContent?.trim() ?? '';

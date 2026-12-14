@@ -12,6 +12,7 @@ declare class Dropdown {
     private menu;
     private options;
     private listeners;
+    private releaseDismiss;
     constructor(selector: string, options?: DropdownOptions);
     private init;
     private attachEventListeners;
@@ -22,14 +23,13 @@ declare class Dropdown {
     open(): void;
     private toggleSubmenu;
     private closeAllSubmenus;
-    private getActiveList;
-    private getFocusableItems;
-    private clearFocus;
-    private moveFocus;
-    private activateFocused;
-    private openFocusedSubmenu;
-    private closeCurrentLevel;
-    private handleKeydown;
+    private isOpen;
+    private itemsOf;
+    private focusItem;
+    private openSubmenu;
+    private handleTriggerKeydown;
+    private handleMenuKeydown;
+    private typeAhead;
     private handleSelection;
     destroy(): void;
 }

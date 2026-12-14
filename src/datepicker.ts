@@ -8,6 +8,8 @@ const DEFAULT_LABELS = {
     dialog: 'Choose date',
     chooseMonth: 'Choose month',
     chooseYear: 'Choose year',
+    hours: 'Hours',
+    minutes: 'Minutes',
 };
 
 // Containers whose focus trap or inertness would lock the popup out if it stayed in <body>. Overlay wrappers come
@@ -31,6 +33,10 @@ interface DatePickerLocales {
     chooseMonth?: string;
     /** Added to the accessible name of the year button in the header. Default `'Choose year'`. */
     chooseYear?: string;
+    /** Accessible name of the hour field of the time picker. Default `'Hours'`. */
+    hours?: string;
+    /** Accessible name of the minute field of the time picker. Default `'Minutes'`. */
+    minutes?: string;
     /** Accessible name of a day, e.g. `24. Dezember 2026`. Must contain the day number. Default `'24 December 2026'` from `months`. */
     dayLabel?: (date: Date) => string;
 }
@@ -489,7 +495,11 @@ class DatePicker {
             return;
         }
 
-        existing.replaceWith(this.createTimePicker());
+        // Re-rendering replaces the time segments; keep keyboard focus on the same one.
+        const focused = (document.activeElement as HTMLElement | null)?.dataset?.segment;
+        const replacement = this.createTimePicker();
+        existing.replaceWith(replacement);
+        if (focused) replacement.querySelector<HTMLElement>(`[data-segment="${focused}"]`)?.focus();
     }
 
     private getNavDisabled(): { prevDisabled: boolean; nextDisabled: boolean } {
@@ -1005,29 +1015,14 @@ class DatePicker {
         const display = document.createElement('div');
         display.className = 'datepicker-clock-display';
 
-        const hourSeg = document.createElement('span');
-        hourSeg.className = 'datepicker-clock-display-segment';
-        hourSeg.classList.toggle('active', this.clockMode === 'hours');
-        hourSeg.textContent = String(this.selectedHours).padStart(2, '0');
-        hourSeg.onclick = (e: MouseEvent) => {
-            e.stopPropagation();
-            this.clockMode = 'hours';
-            this.renderTimePicker();
-        };
+        const hourSeg = this.createClockSegment('hours', this.selectedHours, 23);
 
         const separator = document.createElement('span');
         separator.className = 'datepicker-clock-display-separator';
         separator.textContent = ':';
 
-        const minuteSeg = document.createElement('span');
-        minuteSeg.className = 'datepicker-clock-display-segment';
-        minuteSeg.classList.toggle('active', this.clockMode === 'minutes');
-        minuteSeg.textContent = String(this.selectedMinutes).padStart(2, '0');
-        minuteSeg.onclick = (e: MouseEvent) => {
-            e.stopPropagation();
-            this.clockMode = 'minutes';
-            this.renderTimePicker();
-        };
+        const minuteSeg = this.createClockSegment('minutes', this.selectedMinutes, 59);
+        separator.setAttribute('aria-hidden', 'true');
 
         display.appendChild(hourSeg);
         display.appendChild(separator);
@@ -1037,9 +1032,80 @@ class DatePicker {
         return header;
     }
 
+    // The keyboard (and screen reader) way to set the time: each segment is a spinbutton; the dial is a pointer shortcut.
+    private createClockSegment(mode: 'hours' | 'minutes', value: number, max: number): HTMLSpanElement {
+        const segment = document.createElement('span');
+        segment.className = 'datepicker-clock-display-segment';
+        segment.classList.toggle('active', this.clockMode === mode);
+        segment.textContent = String(value).padStart(2, '0');
+        segment.dataset.segment = mode;
+        segment.tabIndex = 0;
+        segment.setAttribute('role', 'spinbutton');
+        segment.setAttribute('aria-label', this.options.locales?.[mode] ?? DEFAULT_LABELS[mode]);
+        segment.setAttribute('aria-valuemin', '0');
+        segment.setAttribute('aria-valuemax', String(max));
+        segment.setAttribute('aria-valuenow', String(value));
+
+        const sig = { signal: this.clockListeners!.signal };
+        const showDial = (): void => {
+            if (this.clockMode === mode) return;
+            this.clockMode = mode;
+            this.renderTimePicker();
+        };
+        segment.addEventListener(
+            'click',
+            (e: MouseEvent) => {
+                e.stopPropagation();
+                showDial();
+            },
+            sig,
+        );
+        segment.addEventListener('focus', showDial, sig);
+        segment.addEventListener('keydown', (e: KeyboardEvent) => this.handleSegmentKeydown(e, mode, max), sig);
+        return segment;
+    }
+
+    private handleSegmentKeydown(e: KeyboardEvent, mode: 'hours' | 'minutes', max: number): void {
+        const current = mode === 'hours' ? this.selectedHours : this.selectedMinutes;
+        const big = mode === 'hours' ? 6 : 10;
+        let next: number;
+        switch (e.key) {
+            case 'ArrowUp':
+                next = current + 1;
+                break;
+            case 'ArrowDown':
+                next = current - 1;
+                break;
+            case 'PageUp':
+                next = current + big;
+                break;
+            case 'PageDown':
+                next = current - big;
+                break;
+            case 'Home':
+                next = 0;
+                break;
+            case 'End':
+                next = max;
+                break;
+            default:
+                return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        // Wraps like a clock: 23 → 0, 0 → 59.
+        next = ((next % (max + 1)) + max + 1) % (max + 1);
+        if (mode === 'hours') this.selectedHours = next;
+        else this.selectedMinutes = next;
+        this.clockMode = mode;
+        this.applyTimeToSelection();
+        this.renderTimePicker();
+    }
+
     private createClockFace(): HTMLDivElement {
         const face = document.createElement('div');
         face.className = 'datepicker-clock-face';
+        face.setAttribute('aria-hidden', 'true');
 
         const center = document.createElement('div');
         center.className = 'datepicker-clock-center';

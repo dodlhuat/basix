@@ -1,19 +1,38 @@
 import { ListenerGroup } from './listeners.js';
 import { escapeAttr } from './utils.js';
 
+let carouselCount = 0;
+
 /** Options for configuring a Carousel instance. */
 interface CarouselOptions {
     loop?: boolean;
     autoPlay?: boolean;
     autoPlayInterval?: number;
     iconBasePath?: string;
+    /** Accessible name of the carousel region. Default `'Carousel'`. */
+    label?: string;
+    /** Labels of the play/pause button shown with `autoPlay`. Defaults `'Pause slideshow'` / `'Start slideshow'`. */
+    pauseLabel?: string;
+    playLabel?: string;
+    /** Labels of the arrow buttons. Defaults `'Previous slide'` / `'Next slide'`. */
+    prevLabel?: string;
+    nextLabel?: string;
+    /** Name of a slide and of its indicator. Default `(index, total) => \`Slide ${index} of ${total}\``. */
+    slideLabel?: (index: number, total: number) => string;
 }
 
-/** Slide-based carousel with optional autoplay, loop, dot navigation, and touch support. */
+/**
+ * Slide-based carousel with optional autoplay, loop, dot navigation, and touch support. Follows the
+ * WAI-ARIA carousel pattern: a labelled region of labelled slides, and autoplay can be paused (WCAG 2.2.2).
+ */
 class Carousel {
     private root: HTMLElement;
-    private options: CarouselOptions;
-    private track!: HTMLUListElement;
+    private options: Required<Omit<CarouselOptions, 'slideLabel'>> & Pick<CarouselOptions, 'slideLabel'>;
+    private track!: HTMLElement;
+    private trackContainer!: HTMLElement;
+    private playButton: HTMLButtonElement | null = null;
+    // Set by the play/pause button (or reduced motion); hover and focus never restart a slideshow the user stopped.
+    private userPaused = false;
     private slides!: HTMLElement[];
     private slideWidth!: number;
     private currentIndex!: number;
@@ -32,6 +51,12 @@ class Carousel {
             autoPlay: options.autoPlay ?? false,
             autoPlayInterval: options.autoPlayInterval ?? 3000,
             iconBasePath: options.iconBasePath ?? 'svg-icons/',
+            label: options.label ?? 'Carousel',
+            pauseLabel: options.pauseLabel ?? 'Pause slideshow',
+            playLabel: options.playLabel ?? 'Start slideshow',
+            prevLabel: options.prevLabel ?? 'Previous slide',
+            nextLabel: options.nextLabel ?? 'Next slide',
+            slideLabel: options.slideLabel,
         };
 
         if (!element) {
@@ -55,7 +80,10 @@ class Carousel {
         this.bindEvents();
         this.updateDots(0);
         if (this.options.autoPlay) {
-            this.startAutoPlay();
+            // Users who ask for less motion get a paused slideshow they can start themselves.
+            this.userPaused = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+            if (!this.userPaused) this.startAutoPlay();
+            this.updatePlayButton();
         }
     }
 
@@ -63,27 +91,53 @@ class Carousel {
         const slides = Array.from(this.root.children) as HTMLElement[];
         const container = document.createElement('div');
         container.classList.add('carousel-track-container');
+        this.trackContainer = container;
 
-        this.track = document.createElement('ul');
+        // A div, not a ul: slides are arbitrary elements, which a list may not contain.
+        this.track = document.createElement('div');
         this.track.classList.add('carousel-track');
 
-        slides.forEach((slide) => {
+        slides.forEach((slide, index) => {
             slide.classList.add('carousel-slide');
+            slide.setAttribute('role', 'group');
+            slide.setAttribute('aria-roledescription', 'slide');
+            slide.setAttribute('aria-label', this.slideName(index, slides.length));
             this.track.appendChild(slide);
         });
 
         container.appendChild(this.track);
         this.root.appendChild(container);
 
+        this.root.setAttribute('role', 'region');
+        this.root.setAttribute('aria-roledescription', 'carousel');
+        if (!this.root.hasAttribute('aria-label') && !this.root.hasAttribute('aria-labelledby')) {
+            this.root.setAttribute('aria-label', this.options.label);
+        }
+
+        const icons = escapeAttr(this.options.iconBasePath);
+
         this.prevButton = document.createElement('button');
+        this.prevButton.type = 'button';
         this.prevButton.classList.add('carousel-button', 'carousel-button--left');
-        this.prevButton.innerHTML = `<svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(this.options.iconBasePath ?? 'svg-icons/')}icons.svg#chevron_left"/></svg>`;
-        this.prevButton.setAttribute('aria-label', 'Previous Slide');
+        this.prevButton.innerHTML = `<svg class="icon-svg" aria-hidden="true"><use href="${icons}icons.svg#chevron_left"/></svg>`;
+        this.prevButton.setAttribute('aria-label', this.options.prevLabel);
+        this.prevButton.setAttribute('aria-controls', this.trackId());
 
         this.nextButton = document.createElement('button');
+        this.nextButton.type = 'button';
         this.nextButton.classList.add('carousel-button', 'carousel-button--right');
-        this.nextButton.innerHTML = `<svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(this.options.iconBasePath ?? 'svg-icons/')}icons.svg#chevron_right"/></svg>`;
-        this.nextButton.setAttribute('aria-label', 'Next Slide');
+        this.nextButton.innerHTML = `<svg class="icon-svg" aria-hidden="true"><use href="${icons}icons.svg#chevron_right"/></svg>`;
+        this.nextButton.setAttribute('aria-label', this.options.nextLabel);
+        this.nextButton.setAttribute('aria-controls', this.trackId());
+
+        // The pause control comes first in the Tab order, before the rotating content (APG carousel).
+        if (this.options.autoPlay) {
+            this.playButton = document.createElement('button');
+            this.playButton.type = 'button';
+            this.playButton.classList.add('carousel-button', 'carousel-play-toggle');
+            this.playButton.setAttribute('aria-controls', this.trackId());
+            this.root.insertBefore(this.playButton, container);
+        }
 
         this.root.appendChild(this.prevButton);
         this.root.appendChild(this.nextButton);
@@ -94,8 +148,10 @@ class Carousel {
         this.dots = [];
         slides.forEach((_, index) => {
             const dot = document.createElement('button');
+            dot.type = 'button';
             dot.classList.add('carousel-indicator');
-            dot.setAttribute('aria-label', `Slide ${index + 1}`);
+            dot.setAttribute('aria-label', this.slideName(index, slides.length));
+            dot.setAttribute('aria-controls', this.trackId());
             this.dotsNav.appendChild(dot);
             this.dots.push(dot);
         });
@@ -105,11 +161,38 @@ class Carousel {
         this.root.setAttribute('tabindex', '0');
     }
 
+    private trackId(): string {
+        this.track.id ||= `carousel-track-${++carouselCount}`;
+        return this.track.id;
+    }
+
+    private slideName(index: number, total: number): string {
+        return this.options.slideLabel?.(index + 1, total) ?? `Slide ${index + 1} of ${total}`;
+    }
+
+    private updatePlayButton(): void {
+        if (!this.playButton) return;
+        const playing = !this.userPaused;
+        const icons = escapeAttr(this.options.iconBasePath);
+        this.playButton.setAttribute('aria-label', playing ? this.options.pauseLabel : this.options.playLabel);
+        this.playButton.innerHTML = `<svg class="icon-svg" aria-hidden="true"><use href="${icons}icons.svg#${playing ? 'pause' : 'play_arrow'}"/></svg>`;
+        // A rotating carousel must not announce every change; a still one does.
+        this.trackContainer.setAttribute('aria-live', playing ? 'off' : 'polite');
+    }
+
+    private toggleUserPause(): void {
+        this.userPaused = !this.userPaused;
+        if (this.userPaused) this.pauseAutoPlay();
+        else if (!this.root.matches(':hover, :focus-within')) this.startAutoPlay();
+        this.updatePlayButton();
+    }
+
     private bindEvents(): void {
         const sig = { signal: this.listeners.signal };
 
         this.nextButton.addEventListener('click', () => this.moveToNextSlide(), sig);
         this.prevButton.addEventListener('click', () => this.moveToPrevSlide(), sig);
+        this.playButton?.addEventListener('click', () => this.toggleUserPause(), sig);
 
         this.dotsNav.addEventListener(
             'click',
@@ -139,6 +222,9 @@ class Carousel {
         this.root.addEventListener(
             'keydown',
             (e: KeyboardEvent) => {
+                // Arrow keys on the carousel itself or its buttons; not inside slide content (inputs, etc.).
+                const target = e.target as HTMLElement;
+                if (target !== this.root && !target.matches('.carousel-button, .carousel-indicator')) return;
                 if (e.key === 'ArrowLeft') this.moveToPrevSlide();
                 if (e.key === 'ArrowRight') this.moveToNextSlide();
             },
@@ -149,7 +235,13 @@ class Carousel {
             this.root.addEventListener('mouseenter', () => this.pauseAutoPlay(), sig);
             this.root.addEventListener('mouseleave', () => this.resumeAutoPlay(), sig);
             this.root.addEventListener('focusin', () => this.pauseAutoPlay(), sig);
-            this.root.addEventListener('focusout', () => this.resumeAutoPlay(), sig);
+            this.root.addEventListener(
+                'focusout',
+                (e: FocusEvent) => {
+                    if (!this.root.contains(e.relatedTarget as Node | null)) this.resumeAutoPlay();
+                },
+                sig,
+            );
         }
 
         this.addTouchSupport();
@@ -191,8 +283,16 @@ class Carousel {
     }
 
     private updateDots(targetIndex: number): void {
-        this.dots.forEach((dot) => dot.classList.remove('current-slide'));
-        this.dots[targetIndex].classList.add('current-slide');
+        this.dots.forEach((dot, index) => {
+            const current = index === targetIndex;
+            dot.classList.toggle('current-slide', current);
+            if (current) dot.setAttribute('aria-current', 'true');
+            else dot.removeAttribute('aria-current');
+        });
+        // Off-screen slides are out of the Tab order and hidden from screen readers.
+        this.slides?.forEach((slide, index) => {
+            slide.inert = index !== targetIndex;
+        });
     }
 
     private addTouchSupport(): void {
@@ -239,7 +339,7 @@ class Carousel {
     }
 
     private resumeAutoPlay(): void {
-        if (this.options.autoPlay && this.autoPlayTimer === null) {
+        if (this.options.autoPlay && !this.userPaused && this.autoPlayTimer === null) {
             this.startAutoPlay();
         }
     }

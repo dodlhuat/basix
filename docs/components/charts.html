@@ -219,6 +219,16 @@ new Chart('#my-chart', {
                     <tr><td><code>onPointClick</code></td><td>function</td><td>—</td><td>Callback <code>(series, point, index) =&gt; void</code> fired when a point/bar/slice is activated (click, or <code>Enter</code>/<code>Space</code> while focused).</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>Legend entries are toggle buttons. Each is named by its visible text (series name, plus the share for pie and donut charts), and <code>aria-pressed</code> says whether the series is shown. Focus stays on the entry when the chart redraws. Colour swatches are decorative. Give charts a nearby heading or caption that states what they show, and provide the key figures as text or a table when exact values matter.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd></td><td>Next legend entry</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Show or hide the series</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

@@ -1,5 +1,9 @@
 import { isSafeUrl, sanitizeHtml } from './utils.js';
 import { ListenerGroup } from './listeners.js';
+import { RovingFocus } from './a11y.js';
+
+// Commands whose buttons are toggles (aria-pressed follows the formatting at the caret).
+const TOGGLE_COMMANDS = new Set(['bold', 'italic', 'underline', 'strikeThrough']);
 
 interface EditorOptions {
     /** Hides the entire side panel (code/preview) permanently. Safe to use
@@ -7,6 +11,10 @@ interface EditorOptions {
     simple?: boolean;
     /** Root container element or CSS selector. Required when using multiple editors on one page. */
     root?: string | HTMLElement;
+    /** Accessible name of the editing area, used when it has no `aria-label`/`aria-labelledby`. Default `'Text editor'`. */
+    label?: string;
+    /** Accessible name of the toolbar, used when it has none. Default `'Formatting'`. */
+    toolbarLabel?: string;
 }
 
 /** Rich-text editor built on contenteditable with undo/redo and code/preview panels. */
@@ -20,6 +28,7 @@ class Editor {
     private undoStack: string[] = [];
     private redoStack: string[] = [];
     private listeners = new ListenerGroup();
+    private toolbarFocus: RovingFocus | null = null;
 
     public constructor(options: EditorOptions = {}) {
         if (options.root instanceof HTMLElement) {
@@ -37,6 +46,7 @@ class Editor {
 
         this.editable = editable;
         this.wordCount = this.q<HTMLElement>('[data-editor="wordcount"]');
+        this.setupSemantics(options);
 
         if (options.simple) {
             this.code = null;
@@ -531,6 +541,28 @@ ${content}
         URL.revokeObjectURL(a.href);
     }
 
+    // A contenteditable has no role or name of its own; the toolbar becomes one Tab stop with arrow keys (APG toolbar).
+    private setupSemantics(options: EditorOptions): void {
+        if (!this.editable.hasAttribute('role')) this.editable.setAttribute('role', 'textbox');
+        if (!this.editable.hasAttribute('aria-multiline')) this.editable.setAttribute('aria-multiline', 'true');
+        if (!this.editable.hasAttribute('aria-label') && !this.editable.hasAttribute('aria-labelledby')) {
+            this.editable.setAttribute('aria-label', options.label ?? 'Text editor');
+        }
+
+        const toolbar = this.q<HTMLElement>('.editor-toolbar');
+        if (toolbar) {
+            toolbar.setAttribute('role', 'toolbar');
+            if (!toolbar.hasAttribute('aria-label') && !toolbar.hasAttribute('aria-labelledby')) {
+                toolbar.setAttribute('aria-label', options.toolbarLabel ?? 'Formatting');
+            }
+            this.toolbarFocus = new RovingFocus(toolbar, { selector: 'button', orientation: 'horizontal' });
+        }
+
+        this.qAll<HTMLElement>('[data-cmd]').forEach((btn) => {
+            if (TOGGLE_COMMANDS.has(btn.dataset.cmd ?? '')) btn.setAttribute('aria-pressed', 'false');
+        });
+    }
+
     private refreshActiveState(): void {
         const sel = window.getSelection();
         if (!sel || sel.rangeCount === 0) return;
@@ -559,11 +591,13 @@ ${content}
             }
 
             btn.classList.toggle('active', active);
+            if (TOGGLE_COMMANDS.has(cmd ?? '')) btn.setAttribute('aria-pressed', String(active));
         });
     }
 
     public destroy(): void {
         this.listeners.destroy();
+        this.toolbarFocus?.destroy();
     }
 }
 

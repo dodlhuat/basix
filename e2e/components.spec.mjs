@@ -269,17 +269,38 @@ test.describe('ContextMenu', () => {
         await page.locator('#ctx-target').click({ button: 'right' });
         const menu = page.locator('.context-menu.is-visible');
         await expect(menu).toBeVisible();
-        known('Phase 3.9: no menu/menuitem roles; items are highlighted with a class instead of receiving focus');
         await expect(menu).toHaveAttribute('role', 'menu');
         await page.keyboard.press('ArrowDown');
         await expect.poll(() => activeInside(page, '.context-menu')).toBe(true);
     });
 
     test('can be opened from the keyboard (Shift+F10)', async ({ page }) => {
-        known('Phase 3.9: the target is not focusable and Shift+F10 / ContextMenu key do nothing');
-        await page.locator('#ctx-target').focus();
+        const target = page.locator('#ctx-target');
+        await target.focus();
         await page.keyboard.press('Shift+F10');
-        await expect(page.locator('.context-menu.is-visible')).toBeVisible();
+        const menu = page.getByRole('menu', { name: 'Context menu' });
+        await expect(menu).toBeVisible();
+        const items = menu.locator(':scope > [role="menuitem"]:not([aria-disabled="true"])');
+        await expect(items.first()).toBeFocused();
+        await page.keyboard.press('End');
+        await expect(items.last()).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.context-menu.is-visible')).toHaveCount(0);
+        await expect(target).toBeFocused();
+    });
+
+    test('submenus open with ArrowRight and close with ArrowLeft', async ({ page }) => {
+        const target = page.locator('#ctx-target');
+        await target.focus();
+        await page.keyboard.press('Shift+F10');
+        const parent = page.locator('.context-menu-item[aria-haspopup="menu"]').first();
+        await parent.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(parent).toHaveAttribute('aria-expanded', 'true');
+        await expect.poll(() => activeInside(page, '.context-menu .context-menu')).toBe(true);
+        await page.keyboard.press('ArrowLeft');
+        await expect(parent).toBeFocused();
+        await expect(parent).toHaveAttribute('aria-expanded', 'false');
     });
 });
 
@@ -313,16 +334,26 @@ test.describe('Dropdown', () => {
 
     test('menu is operable with the keyboard', async ({ page }) => {
         const trigger = page.locator('#demo-dropdown .dropdown-trigger');
+        const menu = page.getByRole('menu', { name: 'Select Option' });
         await trigger.focus();
         await page.keyboard.press('Enter');
         await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        // Focus moves into the menu (WAI-ARIA menu button).
+        await expect(menu.getByRole('menuitem', { name: 'Profile' })).toBeFocused();
         await page.keyboard.press('ArrowDown');
-        // Focus stays on the trigger; the highlighted item is exposed via aria-activedescendant.
-        const activeId = await trigger.getAttribute('aria-activedescendant');
-        expect(activeId).toBeTruthy();
-        await expect(page.locator(`#${activeId}`)).toHaveAttribute('role', 'menuitem');
+        const settings = menu.getByRole('menuitem', { name: 'Settings' });
+        await expect(settings).toBeFocused();
+        await page.keyboard.press('ArrowRight');
+        await expect(settings).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.getByRole('menuitem', { name: 'Account' })).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        await expect(settings).toBeFocused();
+        await expect(settings).toHaveAttribute('aria-expanded', 'false');
+        await page.keyboard.press('End');
         await page.keyboard.press('Enter');
-        await expect(page.locator('#selected-value')).not.toHaveText('—');
+        await expect(page.locator('#selected-value')).toHaveText('Logout');
+        await expect(trigger).toBeFocused();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
 
     test('Escape closes and returns focus to the trigger', async ({ page }) => {
@@ -347,7 +378,6 @@ test.describe('Tabs', () => {
         await expect(tabs.nth(1)).toBeFocused();
         await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
         await expect(page.locator('#demo-tabs [role="tabpanel"]:not([aria-hidden="true"])')).toHaveCount(1);
-        known('Phase 3.6: the tab list has no role="tablist" (axe: aria-required-parent)');
         expect(await page.locator('#demo-tabs [role="tablist"]').count()).toBe(1);
     });
 });
@@ -355,39 +385,115 @@ test.describe('Tabs', () => {
 // ── Accordion ────────────────────────────────────────────────────────────
 
 test.describe('Accordion', () => {
-    test('header toggles with the keyboard and exposes an expanded state', async ({ page }) => {
+    test('header is a button that toggles with the keyboard and exposes an expanded state', async ({ page }) => {
         await page.goto('/docs/components/accordion.html');
-        await page.locator('#acc1').focus();
+        const header = page.getByRole('button', { name: 'What is Basix?' });
+        const content = page.locator('#acc1 ~ .accordion-content .accordion-body');
+        await expect(header).toHaveAttribute('aria-expanded', 'true');
+        await header.focus();
+        await page.keyboard.press('Enter');
+        await expect(header).toHaveAttribute('aria-expanded', 'false');
+        await expect(content).toBeHidden();
         await page.keyboard.press('Space');
-        await expect(page.locator('#acc1 ~ .accordion-content')).toBeVisible();
-        known('Phase 3.5: the CSS-only accordion is announced as a checkbox, not a button with aria-expanded');
-        await expect(page.getByRole('button', { name: 'What is Basix?' })).toHaveAttribute('aria-expanded', 'true');
+        await expect(header).toHaveAttribute('aria-expanded', 'true');
+        await expect(content).toBeVisible();
+        await expect(page.locator('#acc1')).toHaveJSProperty('tabIndex', -1);
     });
 });
 
 // ── Tree ─────────────────────────────────────────────────────────────────
 
 test.describe('Tree', () => {
-    test('is a keyboard-operable tree', async ({ page }) => {
-        known('Phase 3.2: tree items are click-only divs without roles or tab stops');
+    test('is a keyboard-operable tree with one Tab stop', async ({ page }) => {
         await page.goto('/docs/components/tree.html');
-        await expect(page.getByRole('tree')).toBeVisible();
-        await page.getByRole('treeitem').first().focus();
+        const tree = page.getByRole('tree', { name: 'Project files' });
+        await expect(tree).toBeVisible();
+        const item = (name) => tree.getByRole('treeitem', { name, exact: true });
+
+        await expect(tree.locator('[role="treeitem"][tabindex="0"]')).toHaveCount(1);
+        await item('src').focus();
         await page.keyboard.press('ArrowRight');
-        await expect(page.getByRole('treeitem').first()).toHaveAttribute('aria-expanded', 'true');
+        await expect(item('src')).toHaveAttribute('aria-expanded', 'true');
+        await page.keyboard.press('ArrowRight');
+        await expect(item('index.ts')).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        await expect(item('components')).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        await expect(item('src')).toBeFocused();
+        await page.keyboard.press('End');
+        await expect(item('README.md')).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(item('README.md')).toHaveAttribute('aria-selected', 'true');
+        await page.keyboard.press('p');
+        await expect(item('package.json')).toBeFocused();
+        await page.keyboard.press('Home');
+        await page.keyboard.press('ArrowLeft');
+        await expect(item('src')).toHaveAttribute('aria-expanded', 'false');
+        // Collapsed children are inert: out of the Tab order and the accessibility tree.
+        await expect(item('src').locator('> [role="group"]')).toHaveJSProperty('inert', true);
     });
 });
 
+
 // ── Table ────────────────────────────────────────────────────────────────
+
+test.describe('Select', () => {
+    test('is a select-only combobox operable with the keyboard', async ({ page }) => {
+        await page.goto('/docs/forms/inputs.html');
+        const combo = page.getByRole('combobox', { name: /Fruit/ });
+        await combo.focus();
+        await page.keyboard.press('ArrowDown');
+        await expect(combo).toHaveAttribute('aria-expanded', 'true');
+        const listbox = page.getByRole('listbox', { name: 'Fruit' });
+        await expect(listbox).toBeVisible();
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowDown'); // skips the disabled "Cherry"
+        const activeId = await combo.getAttribute('aria-activedescendant');
+        await expect(page.locator(`[id="${activeId}"]`)).toHaveText('Date');
+        await page.keyboard.press('Enter');
+        await expect(combo).toHaveAttribute('aria-expanded', 'false');
+        await expect(combo).toHaveText('Date');
+        await expect(combo).toBeFocused();
+        await expect(page.locator('#select-fruit')).toHaveValue('date');
+        await page.keyboard.press('Space');
+        await page.keyboard.press('Escape');
+        await expect(combo).toHaveAttribute('aria-expanded', 'false');
+        await page.keyboard.press('b');
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#select-fruit')).toHaveValue('banana');
+    });
+
+    test('multi-select keeps the list open and toggles aria-selected', async ({ page }) => {
+        await page.goto('/docs/forms/inputs.html');
+        const combo = page.getByRole('combobox', { name: /Toppings/ });
+        await combo.focus();
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Enter');
+        await expect(combo).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.getByRole('option', { name: 'Cheese' })).toHaveAttribute('aria-selected', 'true');
+        await expect(page.getByRole('option', { name: 'Olives' })).toHaveAttribute('aria-selected', 'true');
+        await expect(combo).toHaveText('Cheese, Olives');
+    });
+});
 
 test.describe('Table', () => {
     test('sortable headers are buttons and report aria-sort', async ({ page }) => {
-        known('Phase 3.3: sorting is a click on <th> without button or aria-sort');
         await page.goto('/docs/components/table.html');
         const header = page.locator('#js-table-demo th.sortable').first();
         await expect(header.getByRole('button')).toBeVisible();
         await header.getByRole('button').press('Enter');
         await expect(header).toHaveAttribute('aria-sort', /ascending|descending/);
+    });
+
+    test('pagination is a named nav with page buttons and aria-current', async ({ page }) => {
+        await page.goto('/docs/components/table.html');
+        const nav = page.locator('#js-table-demo').getByRole('navigation', { name: 'Pagination' });
+        await expect(nav.getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
+        await nav.getByRole('button', { name: 'Page 2' }).press('Enter');
+        await expect(nav.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page');
+        await expect(page.locator('#js-table-demo [role="status"]')).toContainText('Showing 6 to 10');
     });
 });
 
@@ -395,7 +501,6 @@ test.describe('Table', () => {
 
 test.describe('FileUploader', () => {
     test('the drop zone opens the file dialog from the keyboard', async ({ page }) => {
-        known('Phase 3.4: the drop zone is a div without tab stop or key handling');
         await page.goto('/docs/forms/file-uploader.html');
         await page.locator('#uploader-demo .drop-zone').focus();
         const chooser = page.waitForEvent('filechooser', { timeout: 2000 });
@@ -406,30 +511,142 @@ test.describe('FileUploader', () => {
 
 // ── Virtual dropdown ─────────────────────────────────────────────────────
 
-test.describe('VirtualDropdown', () => {
-    test('opens and selects with the keyboard', async ({ page }) => {
-        known('Phase 3.8: arrow keys do not move from the search field into the list; every option is its own Tab stop');
-        await page.goto('/docs/components/virtual-dropdown.html');
-        const trigger = page.locator('#vd-single [role="combobox"], #vd-single button, #vd-single [tabindex="0"]').first();
-        await trigger.focus();
+test.describe('GroupPicker', () => {
+    test('groups, subgroups and chips are keyboard-operable buttons', async ({ page }) => {
+        await page.goto('/docs/components/group-picker.html');
+        const picker = page.locator('#group-picker-demo');
+        const design = picker.getByRole('button', { name: /^Design/ });
+        await expect(design).toHaveAttribute('aria-expanded', 'false');
+        await design.focus();
         await page.keyboard.press('Enter');
-        await page.keyboard.press('ArrowDown');
+        await expect(design).toHaveAttribute('aria-expanded', 'true');
+        await page.keyboard.press('Tab'); // "All" for Design
+        await page.keyboard.press('Tab'); // first subgroup
+        const ux = picker.getByRole('button', { name: 'UX Research', exact: true });
+        await expect(ux).toBeFocused();
+        await page.keyboard.press('Space');
+        await expect(ux).toHaveAttribute('aria-pressed', 'true');
+        // The list re-renders; focus stays on the same subgroup.
+        await expect(ux).toBeFocused();
+        await expect(picker.getByRole('button', { name: 'Remove UX Research' })).toBeVisible();
+
+        const sales = picker.getByRole('button', { name: 'Sales', exact: true });
+        await sales.focus();
         await page.keyboard.press('Enter');
-        await expect(page.locator('#vd-single .trigger-text')).not.toHaveText(/select/i);
+        await expect(sales).toHaveAttribute('aria-pressed', 'true');
+        await picker.getByRole('button', { name: 'Remove Sales' }).click();
+        await expect(sales).toHaveAttribute('aria-pressed', 'false');
     });
 });
+
+test.describe('MasonryGallery', () => {
+    test('cards open the lightbox from the keyboard and get focus back', async ({ page }) => {
+        await page.goto('/docs/components/gallery.html');
+        const card = page.locator('#gallery-demo .masonry-item[role="button"]').first();
+        await expect(card).toBeVisible();
+        await card.focus();
+        await page.keyboard.press('Enter');
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(dialog).toHaveCount(0);
+        await expect(card).toBeFocused();
+    });
+});
+
+test.describe('Editor', () => {
+    test('named textbox, one-stop toolbar with arrow keys, pressed state', async ({ page }) => {
+        await page.goto('/docs/components/editor.html');
+        const root = page.locator('#editor-main');
+        const textbox = root.getByRole('textbox', { name: 'Text editor' });
+        await expect(textbox).toBeVisible();
+        const toolbar = root.getByRole('toolbar', { name: 'Formatting' });
+        await expect(toolbar.locator('button[tabindex="0"]')).toHaveCount(1);
+        await toolbar.locator('button[tabindex="0"]').focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(toolbar.locator('button[tabindex="0"]')).toBeFocused();
+        await expect(toolbar.getByRole('button', { name: 'H1, Heading 1' })).toBeVisible();
+
+        await textbox.click();
+        await page.keyboard.press('ControlOrMeta+a');
+        await toolbar.getByRole('button', { name: 'Bold' }).click();
+        await textbox.click();
+        await expect(toolbar.getByRole('button', { name: 'Bold' })).toHaveAttribute('aria-pressed', 'true');
+    });
+});
+
+test.describe('Chart', () => {
+    test('legend items are toggle buttons named by their text; focus survives re-render', async ({ page }) => {
+        await page.goto('/docs/components/charts.html');
+        const item = page.locator('#chart-pie .chart-pie-legend-item').first();
+        const name = (await item.locator('span').first().textContent()).trim();
+        const button = item;
+        await expect(button).toHaveAccessibleName(new RegExp(`^${name}\\s*\\d`));
+        await expect(button).toHaveAttribute('aria-pressed', 'true');
+        await button.focus();
+        await page.keyboard.press('Enter');
+        await expect(button).toHaveAttribute('aria-pressed', 'false');
+        await expect(button).toBeFocused();
+    });
+});
+
+test.describe('VirtualDropdown', () => {
+    test('opens and selects with the keyboard from a single Tab stop', async ({ page }) => {
+        await page.goto('/docs/components/virtual-dropdown.html');
+        const combo = page.locator('#vd-single').getByRole('combobox', { name: /Country/ });
+        await combo.focus();
+        await page.keyboard.press('Enter');
+        await expect(combo).toHaveAttribute('aria-expanded', 'true');
+        const search = page.getByRole('combobox', { name: 'Search...' }).first();
+        await expect(search).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowDown');
+        const activeId = await search.getAttribute('aria-activedescendant');
+        const active = page.locator(`[id="${activeId}"]`);
+        await expect(active).toHaveAttribute('aria-posinset', '3');
+        const label = (await active.textContent()).trim();
+        await page.keyboard.press('Enter');
+        await expect(combo).toHaveAttribute('aria-expanded', 'false');
+        await expect(page.locator('#vd-single .trigger-text')).toHaveText(label);
+        await expect(combo).toBeFocused();
+        // Options are not Tab stops.
+        await expect(page.locator('#vd-single [role="option"][tabindex]')).toHaveCount(0);
+        await page.keyboard.press('Space');
+        await page.keyboard.press('Escape');
+        await expect(combo).toHaveAttribute('aria-expanded', 'false');
+        await expect(combo).toBeFocused();
+    });
+
+    test('active option scrolls into the virtual window', async ({ page }) => {
+        await page.goto('/docs/components/virtual-dropdown.html');
+        const combo = page.locator('#vd-single').getByRole('combobox', { name: /Country/ });
+        await combo.focus();
+        await page.keyboard.press('End');
+        const search = page.getByRole('combobox', { name: 'Search...' }).first();
+        const activeId = await search.getAttribute('aria-activedescendant');
+        await expect(page.locator(`[id="${activeId}"]`)).toBeVisible();
+    });
+});
+
 
 // ── Color picker ─────────────────────────────────────────────────────────
 
 test.describe('ColorPicker', () => {
     test('saturation field and hue slider are keyboard-operable', async ({ page }) => {
-        known('Phase 3.11: the colour field and hue slider only react to the pointer');
         await page.goto('/docs/forms/color-picker.html');
-        const hex = page.locator('#cp-basic .color-picker__hex');
-        const before = await hex.inputValue();
-        await page.locator('#cp-basic .color-picker__hue-slider, #cp-basic .color-picker__hue-track').first().focus();
-        await page.keyboard.press('ArrowRight');
+        const picker = page.locator('#cp-basic');
+        const hex = picker.getByRole('textbox', { name: /hex/i });
+        const field = picker.getByRole('slider', { name: 'Saturation and brightness' });
+        let before = await hex.inputValue();
+        await field.focus();
+        await page.keyboard.press('ArrowDown');
         await expect(hex).not.toHaveValue(before);
+        await expect(field).toHaveAttribute('aria-valuetext', /brightness/);
+        before = await hex.inputValue();
+        await picker.getByRole('slider', { name: 'Hue' }).focus();
+        await page.keyboard.press('Shift+ArrowRight');
+        await expect(hex).not.toHaveValue(before);
+        await expect(picker.getByRole('spinbutton', { name: 'Red' })).toBeVisible();
     });
 });
 
@@ -443,9 +660,32 @@ test.describe('Carousel', () => {
     });
 
     test('auto-playing carousel can be paused (WCAG 2.2.2)', async ({ page }) => {
-        known('Phase 3.10: no pause/stop control for autoPlay');
         await page.goto('/docs/components/carousel.html');
-        await expect(page.locator('#carousel-auto').getByRole('button', { name: /pause|stop/i })).toBeVisible();
+        const carousel = page.locator('#carousel-auto');
+        const pause = carousel.getByRole('button', { name: 'Pause slideshow' });
+        await expect(pause).toBeVisible();
+        await pause.click();
+        const play = carousel.getByRole('button', { name: 'Start slideshow' });
+        await expect(play).toBeVisible();
+        await page.mouse.move(0, 0);
+        const current = await carousel.locator('.carousel-indicator[aria-current="true"]').getAttribute('aria-label');
+        await page.waitForTimeout(3000);
+        await expect(carousel.locator('.carousel-indicator[aria-current="true"]')).toHaveAttribute('aria-label', current);
+    });
+
+    test('is a labelled region of labelled slides; hidden slides are inert', async ({ page }) => {
+        await page.goto('/docs/components/carousel.html');
+        const carousel = page.locator('#carousel-default');
+        await expect(carousel).toHaveAttribute('role', 'region');
+        await expect(carousel).toHaveAttribute('aria-roledescription', 'carousel');
+        await expect(carousel.locator('.carousel-slide').first()).toHaveAttribute('aria-label', 'Slide 1 of 4');
+        await expect(carousel.locator('.carousel-slide').nth(1)).toHaveJSProperty('inert', true);
+        await carousel.getByRole('button', { name: 'Slide 2 of 4' }).click();
+        await expect(carousel.getByRole('button', { name: 'Slide 2 of 4' })).toHaveAttribute('aria-current', 'true');
+        await expect(carousel.locator('.carousel-slide').nth(1)).toHaveJSProperty('inert', false);
+        const box = await carousel.getByRole('button', { name: 'Slide 3 of 4' }).boundingBox();
+        expect(box.width).toBeGreaterThanOrEqual(24);
+        expect(box.height).toBeGreaterThanOrEqual(24);
     });
 });
 
@@ -465,6 +705,27 @@ test.describe('DatePicker', () => {
         await expect(dialog).toBeHidden();
         await expect(input).toBeFocused();
         await expect(input).not.toHaveValue('');
+    });
+
+    test('time can be set with the keyboard (hour/minute spinbuttons)', async ({ page }) => {
+        await page.goto('/docs/forms/datepicker.html');
+        const input = page.locator('#dp-time');
+        await input.focus();
+        await page.keyboard.press('ArrowDown');
+        await expect.poll(() => activeIs(page, '.datepicker-day-button')).toBe(true);
+        await page.keyboard.press('Enter');
+        const dialog = page.locator('.datepicker.visible');
+        const hours = dialog.getByRole('spinbutton', { name: 'Hours' });
+        await hours.focus();
+        const before = Number(await hours.getAttribute('aria-valuenow'));
+        await page.keyboard.press('ArrowUp');
+        await expect(hours).toHaveAttribute('aria-valuenow', String((before + 1) % 24));
+        await expect(hours).toBeFocused();
+        const minutes = dialog.getByRole('spinbutton', { name: 'Minutes' });
+        await minutes.focus();
+        await page.keyboard.press('End');
+        await expect(minutes).toHaveAttribute('aria-valuenow', '59');
+        await expect(input).toHaveValue(/59/);
     });
 
     test('popup stays inside the viewport', async ({ page }) => {

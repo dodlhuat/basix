@@ -30,11 +30,7 @@
     "docs/components/calendar.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "aria-required-children": 2,
-        "label-content-name-mismatch": 7,
-        "target-size": 2
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -43,10 +39,7 @@
     "docs/components/carousel.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "list": 2,
-        "target-size": 7
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -55,9 +48,7 @@
     "docs/components/charts.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "label-content-name-mismatch": 10
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -75,10 +66,7 @@
     "docs/components/editor.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "aria-input-field-name": 3,
-        "label-content-name-mismatch": 2
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -177,9 +165,7 @@
     "docs/forms/color-picker.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "label": 12
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -209,7 +195,7 @@
       "axeCounts": {},
       "focus": {
         "noIndicator": 0,
-        "hidden": 4
+        "hidden": 3
       }
     },
     "docs/forms/range-slider.html": {
@@ -334,10 +320,7 @@
     "docs/navigation/tabs.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "aria-required-parent": 7,
-        "list": 2
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -465,11 +448,7 @@
     "docs/components/calendar.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "aria-required-children": 2,
-        "label-content-name-mismatch": 7,
-        "target-size": 2
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -478,10 +457,7 @@
     "docs/components/carousel.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "list": 2,
-        "target-size": 7
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -490,9 +466,7 @@
     "docs/components/charts.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "label-content-name-mismatch": 10
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -510,10 +484,7 @@
     "docs/components/editor.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "aria-input-field-name": 3,
-        "label-content-name-mismatch": 2
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -612,9 +583,7 @@
     "docs/forms/color-picker.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "label": 12
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -644,7 +613,7 @@
       "axeCounts": {},
       "focus": {
         "noIndicator": 0,
-        "hidden": 4
+        "hidden": 3
       }
     },
     "docs/forms/range-slider.html": {
@@ -769,10 +738,7 @@
     "docs/navigation/tabs.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "aria-required-parent": 7,
-        "list": 2
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -900,10 +866,7 @@
     "docs/components/calendar.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "aria-required-children": 1,
-        "label-content-name-mismatch": 4
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -912,10 +875,7 @@
     "docs/components/carousel.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "list": 2,
-        "target-size": 7
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -924,9 +884,7 @@
     "docs/components/charts.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "label-content-name-mismatch": 10
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -944,10 +902,7 @@
     "docs/components/editor.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "aria-input-field-name": 3,
-        "label-content-name-mismatch": 2
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -1046,9 +1001,7 @@
     "docs/forms/color-picker.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "label": 12
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -1078,7 +1031,7 @@
       "axeCounts": {},
       "focus": {
         "noIndicator": 0,
-        "hidden": 4
+        "hidden": 3
       }
     },
     "docs/forms/range-slider.html": {
@@ -1158,11 +1111,7 @@
     "docs/navigation/dropdown.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "aria-required-children": 2,
-        "aria-required-parent": 5,
-        "listitem": 5
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -1207,10 +1156,7 @@
     "docs/navigation/tabs.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "aria-required-parent": 7,
-        "list": 2
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0

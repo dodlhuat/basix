@@ -294,6 +294,16 @@ table.destroy();          // remove listeners and clear container`, 'js');
                     <tr><td><code>destroy()</code></td><td>Removes all event listeners and clears the container element.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>Static tables are read as normal data tables; on small screens the <code>data-label</code> of each cell names it in the card layout. In the JS table every sortable header holds a <code>&lt;button&gt;</code>, and the sorted column reports <code>aria-sort="ascending"</code> or <code>"descending"</code>. On small screens the sort buttons stay available as a bar above the cards. Pagination is a navigation landmark with named page buttons (<code>aria-current="page"</code> on the current one), and the result count is a status message, so screen readers hear the new count after searching, sorting or paging.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd></td><td>Search field, page size, sort buttons, pagination</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd> on a header</td><td>Sort by the column; again to reverse</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

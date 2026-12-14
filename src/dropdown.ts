@@ -1,5 +1,8 @@
 import { bestPlacement } from './position.js';
 import { ListenerGroup } from './listeners.js';
+import { pushDismiss } from './a11y.js';
+
+let dropdownCount = 0;
 
 /** Configuration options for a Dropdown instance. */
 interface DropdownOptions {
@@ -20,6 +23,7 @@ class Dropdown {
     private menu: HTMLElement;
     private options: Required<DropdownOptions>;
     private listeners = new ListenerGroup();
+    private releaseDismiss: (() => void) | null = null;
 
     public constructor(selector: string, options: DropdownOptions = {}) {
         const container = document.querySelector<HTMLElement>(selector);
@@ -65,7 +69,16 @@ class Dropdown {
             { signal },
         );
 
-        this.trigger.addEventListener('keydown', (e: KeyboardEvent) => this.handleKeydown(e), { signal });
+        this.trigger.addEventListener('keydown', (e: KeyboardEvent) => this.handleTriggerKeydown(e), { signal });
+        this.menu.addEventListener('keydown', (e: KeyboardEvent) => this.handleMenuKeydown(e), { signal });
+        // Tabbing out of an open menu closes it.
+        this.container.addEventListener(
+            'focusout',
+            (e: FocusEvent) => {
+                if (this.isOpen() && !this.container.contains(e.relatedTarget as Node | null)) this.close();
+            },
+            { signal },
+        );
 
         document.addEventListener(
             'click',
@@ -96,6 +109,7 @@ class Dropdown {
                     this.handleSelection(item);
                     if (this.options.closeOnSelect) {
                         this.close();
+                        this.trigger.focus();
                     }
                 }
             },
@@ -103,25 +117,34 @@ class Dropdown {
         );
     }
 
+    // WAI-ARIA menu button: ul[role=menu] > li[role=none] > .dropdown-item[role=menuitem], focus moves into the menu.
     private setupItems(): void {
+        const prefix = this.container.id || `dropdown-${++dropdownCount}`;
         this.menu.setAttribute('role', 'menu');
-        this.trigger.setAttribute('aria-haspopup', 'true');
+        this.menu.id ||= `${prefix}-menu`;
+        this.trigger.setAttribute('aria-haspopup', 'menu');
         this.trigger.setAttribute('aria-expanded', 'false');
+        this.trigger.setAttribute('aria-controls', this.menu.id);
+        this.trigger.id ||= `${prefix}-trigger`;
+        this.menu.setAttribute('aria-labelledby', this.trigger.id);
 
         const items = this.menu.querySelectorAll<HTMLElement>('.dropdown-item');
 
         items.forEach((item, index) => {
             const li = item.parentElement as HTMLLIElement;
-            const submenu = li.querySelector('ul');
+            const submenu = li.querySelector<HTMLUListElement>(':scope > ul');
 
+            li.setAttribute('role', 'none');
             item.setAttribute('role', 'menuitem');
-            item.id ||= `${this.container.id || 'dropdown'}-item-${index}`;
+            item.tabIndex = -1;
+            item.id ||= `${prefix}-item-${index}`;
 
             if (submenu) {
                 item.classList.add('has-children');
-                item.setAttribute('aria-haspopup', 'true');
+                item.setAttribute('aria-haspopup', 'menu');
                 item.setAttribute('aria-expanded', 'false');
                 submenu.setAttribute('role', 'menu');
+                submenu.setAttribute('aria-labelledby', item.id);
             }
         });
     }
@@ -142,16 +165,25 @@ class Dropdown {
     }
 
     public close(): void {
+        const hadFocus = this.menu.contains(document.activeElement);
         this.container.classList.remove('active');
         this.trigger.setAttribute('aria-expanded', 'false');
         this.closeAllSubmenus();
-        this.clearFocus();
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        // Focus inside a closed (hidden) menu would be lost; hand it back to the trigger.
+        if (hadFocus) this.trigger.focus();
     }
 
     public open(): void {
+        if (this.isOpen()) return;
         this.updatePosition();
         this.container.classList.add('active');
         this.trigger.setAttribute('aria-expanded', 'true');
+        this.releaseDismiss = pushDismiss(() => {
+            this.close();
+            this.trigger.focus();
+        });
     }
 
     private toggleSubmenu(li: HTMLLIElement): void {
@@ -190,91 +222,96 @@ class Dropdown {
         });
     }
 
-    private getActiveList(): HTMLElement {
-        const focused = this.menu.querySelector<HTMLElement>('.dropdown-item.is-focused');
-        const parentUl = focused?.closest('ul');
-        return parentUl ?? this.menu;
+    private isOpen(): boolean {
+        return this.container.classList.contains('active');
     }
 
-    private getFocusableItems(): HTMLElement[] {
-        const list = this.getActiveList();
+    // Menu items of one level: the direct items of `list`.
+    private itemsOf(list: HTMLElement): HTMLElement[] {
         return Array.from(list.children)
             .map((li) => li.querySelector<HTMLElement>(':scope > .dropdown-item'))
             .filter((el): el is HTMLElement => el !== null);
     }
 
-    private clearFocus(): void {
-        this.menu.querySelectorAll<HTMLElement>('.dropdown-item.is-focused').forEach((el) => el.classList.remove('is-focused'));
-        this.trigger.removeAttribute('aria-activedescendant');
+    private focusItem(list: HTMLElement, which: 'first' | 'last'): void {
+        const items = this.itemsOf(list);
+        (which === 'first' ? items[0] : items[items.length - 1])?.focus();
     }
 
-    private moveFocus(direction: 1 | -1): void {
-        const items = this.getFocusableItems();
-        if (!items.length) return;
-
-        const currentIndex = items.findIndex((el) => el.classList.contains('is-focused'));
-        const nextIndex = currentIndex === -1 ? (direction === 1 ? 0 : items.length - 1) : (currentIndex + direction + items.length) % items.length;
-
-        items[currentIndex]?.classList.remove('is-focused');
-        items[nextIndex].classList.add('is-focused');
-        this.trigger.setAttribute('aria-activedescendant', items[nextIndex].id);
-    }
-
-    private activateFocused(): void {
-        this.getActiveList().querySelector<HTMLElement>(':scope > li > .dropdown-item.is-focused')?.click();
-    }
-
-    private openFocusedSubmenu(): void {
-        const focused = this.getActiveList().querySelector<HTMLElement>(':scope > li > .dropdown-item.is-focused.has-children');
-        if (!focused) return;
-
-        const li = focused.parentElement as HTMLLIElement;
-        focused.classList.remove('is-focused');
-        focused.click();
-
+    private openSubmenu(item: HTMLElement): void {
+        const li = item.parentElement as HTMLLIElement;
+        if (!li.classList.contains('open')) this.toggleSubmenu(li);
         const submenu = li.querySelector<HTMLElement>(':scope > ul');
-        const firstItem = submenu?.querySelector<HTMLElement>(':scope > li > .dropdown-item');
-        firstItem?.classList.add('is-focused');
-        if (firstItem) this.trigger.setAttribute('aria-activedescendant', firstItem.id);
+        if (submenu) this.focusItem(submenu, 'first');
     }
 
-    private closeCurrentLevel(): void {
-        const list = this.getActiveList();
-        if (list === this.menu) return;
-
-        const parentLi = list.parentElement as HTMLLIElement | null;
-        if (!parentLi) return;
-
-        this.getFocusableItems().forEach((el) => el.classList.remove('is-focused'));
-        this.toggleSubmenu(parentLi);
-
-        const parentItem = parentLi.querySelector<HTMLElement>(':scope > .dropdown-item');
-        parentItem?.classList.add('is-focused');
-        if (parentItem) this.trigger.setAttribute('aria-activedescendant', parentItem.id);
-    }
-
-    private handleKeydown(e: KeyboardEvent): void {
-        if (!this.container.classList.contains('active')) return;
-
-        if (e.key === 'Escape') {
+    private handleTriggerKeydown(e: KeyboardEvent): void {
+        if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            this.close();
-        } else if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            this.moveFocus(1);
+            this.open();
+            this.focusItem(this.menu, 'first');
         } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            this.moveFocus(-1);
-        } else if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            this.activateFocused();
-        } else if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            this.openFocusedSubmenu();
-        } else if (e.key === 'ArrowLeft') {
-            e.preventDefault();
-            this.closeCurrentLevel();
+            this.open();
+            this.focusItem(this.menu, 'last');
         }
+    }
+
+    private handleMenuKeydown(e: KeyboardEvent): void {
+        const item = (e.target as HTMLElement).closest<HTMLElement>('.dropdown-item');
+        if (!item) return;
+        const list = item.closest('ul') as HTMLElement;
+        const items = this.itemsOf(list);
+        const index = items.indexOf(item);
+        let handled = true;
+
+        switch (e.key) {
+            case 'ArrowDown':
+                items[(index + 1) % items.length]?.focus();
+                break;
+            case 'ArrowUp':
+                items[(index - 1 + items.length) % items.length]?.focus();
+                break;
+            case 'Home':
+                items[0]?.focus();
+                break;
+            case 'End':
+                items[items.length - 1]?.focus();
+                break;
+            case 'ArrowRight':
+                if (item.classList.contains('has-children')) this.openSubmenu(item);
+                break;
+            case 'ArrowLeft':
+                if (list !== this.menu) {
+                    const parentLi = list.parentElement as HTMLLIElement;
+                    this.toggleSubmenu(parentLi);
+                    parentLi.querySelector<HTMLElement>(':scope > .dropdown-item')?.focus();
+                }
+                break;
+            case 'Enter':
+            case ' ':
+                if (item.classList.contains('has-children')) this.openSubmenu(item);
+                else item.click();
+                break;
+            default:
+                handled = this.typeAhead(e.key, items, index);
+        }
+
+        if (handled) e.preventDefault();
+    }
+
+    // A printable character focuses the next item of the level whose text starts with it.
+    private typeAhead(key: string, items: HTMLElement[], index: number): boolean {
+        if (key.length !== 1 || key === ' ') return false;
+        const char = key.toLocaleLowerCase();
+        for (let i = 1; i <= items.length; i++) {
+            const candidate = items[(index + i) % items.length];
+            if ((candidate.textContent ?? '').trim().toLocaleLowerCase().startsWith(char)) {
+                candidate.focus();
+                return true;
+            }
+        }
+        return false;
     }
 
     private handleSelection(item: HTMLElement): void {

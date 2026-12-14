@@ -174,8 +174,14 @@
     font-size: 0.9375rem;
     transition: background-color 0.1s ease;
 
-    &:hover {
+    &:hover,
+    &.active {
       background-color: var(--hover);
+    }
+
+    // Keyboard-active option (aria-activedescendant); focus stays on the trigger or search field.
+    &.active {
+      box-shadow: inset 0 0 0 2px var(--accent-color);
     }
 
     &.selected {

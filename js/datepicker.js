@@ -7,6 +7,8 @@ const DEFAULT_LABELS = {
     dialog: 'Choose date',
     chooseMonth: 'Choose month',
     chooseYear: 'Choose year',
+    hours: 'Hours',
+    minutes: 'Minutes',
 };
 const OVERLAY_HOST_SELECTOR = '.modal-wrapper, .bottom-sheet-wrapper';
 const MODAL_HOST_SELECTOR = 'dialog, [aria-modal="true"]';
@@ -351,7 +353,11 @@ class DatePicker {
             this.render();
             return;
         }
-        existing.replaceWith(this.createTimePicker());
+        const focused = document.activeElement?.dataset?.segment;
+        const replacement = this.createTimePicker();
+        existing.replaceWith(replacement);
+        if (focused)
+            replacement.querySelector(`[data-segment="${focused}"]`)?.focus();
     }
     getNavDisabled() {
         if (this.viewMode === 'days') {
@@ -811,36 +817,86 @@ class DatePicker {
         header.className = 'datepicker-clock-header';
         const display = document.createElement('div');
         display.className = 'datepicker-clock-display';
-        const hourSeg = document.createElement('span');
-        hourSeg.className = 'datepicker-clock-display-segment';
-        hourSeg.classList.toggle('active', this.clockMode === 'hours');
-        hourSeg.textContent = String(this.selectedHours).padStart(2, '0');
-        hourSeg.onclick = (e) => {
-            e.stopPropagation();
-            this.clockMode = 'hours';
-            this.renderTimePicker();
-        };
+        const hourSeg = this.createClockSegment('hours', this.selectedHours, 23);
         const separator = document.createElement('span');
         separator.className = 'datepicker-clock-display-separator';
         separator.textContent = ':';
-        const minuteSeg = document.createElement('span');
-        minuteSeg.className = 'datepicker-clock-display-segment';
-        minuteSeg.classList.toggle('active', this.clockMode === 'minutes');
-        minuteSeg.textContent = String(this.selectedMinutes).padStart(2, '0');
-        minuteSeg.onclick = (e) => {
-            e.stopPropagation();
-            this.clockMode = 'minutes';
-            this.renderTimePicker();
-        };
+        const minuteSeg = this.createClockSegment('minutes', this.selectedMinutes, 59);
+        separator.setAttribute('aria-hidden', 'true');
         display.appendChild(hourSeg);
         display.appendChild(separator);
         display.appendChild(minuteSeg);
         header.appendChild(display);
         return header;
     }
+    createClockSegment(mode, value, max) {
+        const segment = document.createElement('span');
+        segment.className = 'datepicker-clock-display-segment';
+        segment.classList.toggle('active', this.clockMode === mode);
+        segment.textContent = String(value).padStart(2, '0');
+        segment.dataset.segment = mode;
+        segment.tabIndex = 0;
+        segment.setAttribute('role', 'spinbutton');
+        segment.setAttribute('aria-label', this.options.locales?.[mode] ?? DEFAULT_LABELS[mode]);
+        segment.setAttribute('aria-valuemin', '0');
+        segment.setAttribute('aria-valuemax', String(max));
+        segment.setAttribute('aria-valuenow', String(value));
+        const sig = { signal: this.clockListeners.signal };
+        const showDial = () => {
+            if (this.clockMode === mode)
+                return;
+            this.clockMode = mode;
+            this.renderTimePicker();
+        };
+        segment.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showDial();
+        }, sig);
+        segment.addEventListener('focus', showDial, sig);
+        segment.addEventListener('keydown', (e) => this.handleSegmentKeydown(e, mode, max), sig);
+        return segment;
+    }
+    handleSegmentKeydown(e, mode, max) {
+        const current = mode === 'hours' ? this.selectedHours : this.selectedMinutes;
+        const big = mode === 'hours' ? 6 : 10;
+        let next;
+        switch (e.key) {
+            case 'ArrowUp':
+                next = current + 1;
+                break;
+            case 'ArrowDown':
+                next = current - 1;
+                break;
+            case 'PageUp':
+                next = current + big;
+                break;
+            case 'PageDown':
+                next = current - big;
+                break;
+            case 'Home':
+                next = 0;
+                break;
+            case 'End':
+                next = max;
+                break;
+            default:
+                return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        next = ((next % (max + 1)) + max + 1) % (max + 1);
+        if (mode === 'hours')
+            this.selectedHours = next;
+        else
+            this.selectedMinutes = next;
+        this.clockMode = mode;
+        this.applyTimeToSelection();
+        this.renderTimePicker();
+    }
     createClockFace() {
         const face = document.createElement('div');
         face.className = 'datepicker-clock-face';
+        face.setAttribute('aria-hidden', 'true');
         const center = document.createElement('div');
         center.className = 'datepicker-clock-center';
         face.appendChild(center);

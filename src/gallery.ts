@@ -207,7 +207,7 @@ class MasonryGallery {
 
             if (this.options.enableLightbox) {
                 const index = startIndex + i;
-                item.addEventListener('click', () => {
+                const openLightbox = (): void => {
                     new Lightbox({
                         images: this.allImages.map((img) => ({
                             src: img.src,
@@ -216,7 +216,21 @@ class MasonryGallery {
                         })),
                         startIndex: index,
                     }).show();
-                });
+                };
+                // The card opens a dialog, so it is a keyboard button; the Lightbox returns focus to it on close.
+                item.tabIndex = 0;
+                item.setAttribute('role', 'button');
+                item.setAttribute('aria-haspopup', 'dialog');
+                item.addEventListener('click', openLightbox, { signal: this.listeners.signal });
+                item.addEventListener(
+                    'keydown',
+                    (e: KeyboardEvent) => {
+                        if (e.key !== 'Enter' && e.key !== ' ') return;
+                        e.preventDefault();
+                        openLightbox();
+                    },
+                    { signal: this.listeners.signal },
+                );
             }
 
             const col = sorted[i % sorted.length];

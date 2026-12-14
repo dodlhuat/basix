@@ -103,6 +103,17 @@ tabs.destroy();`, 'js');
             <h2>Usage</h2>
             <div id="code-html"></div>
             <div id="code-js" style="margin-top:0.5rem;"></div>
+
+            <h2>Accessibility</h2>
+            <p>Tabs follow the WAI-ARIA tabs pattern with automatic activation. The list is a <code>role="tablist"</code> (with <code>aria-orientation</code>), each tab a <code>role="tab"</code> linked to its <code>role="tabpanel"</code> through <code>aria-controls</code> and <code>aria-labelledby</code>. Only the selected tab is in the Tab order; panels are a Tab stop of their own. Disabled tabs (<code>disableTab()</code>) are skipped.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>←</kbd> / <kbd>→</kbd> (vertical: <kbd>↑</kbd> / <kbd>↓</kbd>)</td><td>Previous / next tab, wrapping; the panel switches with it</td></tr>
+                    <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First / last tab</td></tr>
+                    <tr><td><kbd>Tab</kbd></td><td>Leave the tab list into the active panel</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

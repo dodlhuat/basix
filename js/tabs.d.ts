@@ -12,10 +12,14 @@ declare class Tabs {
     private tabItems;
     private tabPanels;
     private currentTab;
+    private readonly idPrefix;
     private listeners;
     constructor(elementOrSelector: string | HTMLElement, options?: TabsOptions);
     private init;
     private bindEvents;
+    private linkTabsAndPanels;
+    private isDisabled;
+    private findEnabled;
     private handleKeyboardNavigation;
     private activateTab;
     goToTab(index: number): void;

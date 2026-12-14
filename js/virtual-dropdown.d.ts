@@ -12,6 +12,8 @@ interface VirtualDropdownConfig {
     itemHeight?: number;
     onSelect?: (selectedValues: Array<string | number>) => void;
     selectedLabel?: (count: number) => string;
+    label?: string;
+    searchPlaceholder?: string;
 }
 declare class VirtualDropdown {
     private readonly container;
@@ -24,6 +26,9 @@ declare class VirtualDropdown {
     private readonly onSelect;
     private readonly selectedLabel;
     private readonly anchorName;
+    private readonly label;
+    private readonly searchPlaceholder;
+    private readonly id;
     private trigger;
     private triggerText;
     private menu;
@@ -36,6 +41,8 @@ declare class VirtualDropdown {
     private filteredOptions;
     private isOpen;
     private scrollTop;
+    private activeIndex;
+    private releaseDismiss;
     private listeners;
     constructor(config: VirtualDropdownConfig);
     private init;
@@ -45,6 +52,14 @@ declare class VirtualDropdown {
     private toggle;
     private open;
     private close;
+    private focusOwner;
+    private setActive;
+    private optionId;
+    private handleListKeys;
+    private selectActive;
+    private handleTriggerKeydown;
+    private handleSearchKeydown;
+    private typeAhead;
     private handleSearch;
     private renderList;
     private handleSelect;

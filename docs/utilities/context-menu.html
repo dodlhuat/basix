@@ -77,7 +77,7 @@ menu.destroy();`, 'js');
             <h2>Demo</h2>
             <div class="docs-demo">
                 <div id="ctx-target" style="padding:2rem;border:2px dashed var(--divider);border-radius:var(--radius-md);text-align:center;cursor:context-menu;user-select:none;">
-                    Right-click here to open the context menu
+                    Right-click here (or focus and press Shift+F10) to open the context menu
                 </div>
             </div>
 
@@ -123,6 +123,21 @@ menu.destroy();`, 'js');
                     <tr><td>↑ / ↓</td><td>Move focus between items.</td></tr>
                     <tr><td>Enter</td><td>Activate focused item.</td></tr>
                     <tr><td>Escape</td><td>Close the menu.</td></tr>
+                </tbody>
+            </table>
+
+            <h2>Accessibility</h2>
+            <p>The menu follows the WAI-ARIA menu pattern: <code>role="menu"</code> with <code>menuitem</code>s and <code>separator</code>s, named by the <code>label</code> option. Targets that cannot take focus get <code>tabindex="0"</code>, so keyboard users can reach them and open the menu. Items receive real focus. When the menu closes, focus returns to where it was.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Shift</kbd>+<kbd>F10</kbd> / <kbd>ContextMenu</kbd> key</td><td>Open the menu for the focused target (first item focused)</td></tr>
+                    <tr><td><kbd>↓</kbd> / <kbd>↑</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td><td>Move between enabled items</td></tr>
+                    <tr><td><kbd>→</kbd> / <kbd>←</kbd></td><td>Open a submenu / return to its parent</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Run the item (or open its submenu)</td></tr>
+                    <tr><td>A letter</td><td>Next item starting with it</td></tr>
+                    <tr><td><kbd>Escape</kbd></td><td>Close and return focus</td></tr>
+                    <tr><td><kbd>Tab</kbd></td><td>Close and move on</td></tr>
                 </tbody>
             </table>
         </main>

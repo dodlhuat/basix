@@ -119,7 +119,10 @@ test('month grid exposes row / columnheader / gridcell roles and marks today', (
     assert.equal(el.querySelector('.cal__month-grid').getAttribute('role'), 'grid');
     assert.ok(el.querySelector('.cal__month-head[role="row"]'));
     assert.equal(el.querySelectorAll('.cal__weekday[role="columnheader"]').length, 7);
-    assert.ok(el.querySelectorAll('.cal__week-row[role="row"]').length >= 4);
+    assert.ok(el.querySelectorAll('.cal__week-row > .cal__week-days[role="row"]').length >= 4);
+    // Day cells are named by their content (full date), not by an aria-label that would hide their events.
+    assert.equal(el.querySelectorAll('.cal__day[aria-label]').length, 0);
+    assert.ok(el.querySelector('.cal__day[data-date] .cal__day-num .visually-hidden'));
     assert.equal(el.querySelectorAll('.cal__day[role="gridcell"]').length, el.querySelectorAll('.cal__day').length);
     assert.equal(el.querySelectorAll('[aria-current="date"]').length, 1);
     cal.destroy();

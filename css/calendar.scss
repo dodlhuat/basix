@@ -169,6 +169,13 @@
   text-transform: uppercase;
 }
 
+// Semantic wrappers (row of day cells, row/cell of span bars) take no part in the layout.
+.cal__week-days,
+.cal__span-row,
+.cal__span-cell {
+  display: contents;
+}
+
 .cal__week-row {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -255,7 +262,8 @@
 
 .cal__event-pill {
   font-size: 0.6875rem;
-  line-height: 1.4;
+  line-height: 20px;
+  min-height: 24px; // WCAG 2.5.8 target size
   padding: 2px 6px;
   border-radius: var(--cal-radius-sm);
   background: var(--cal-bg-alt);
@@ -336,7 +344,7 @@
   &.badge-info    { border-left-color: var(--accent-color); background: color-mix(in srgb, var(--accent-color) $tint-medium, var(--cal-bg)); }
 }
 
-.cal__week-row > .cal__span-bar {
+.cal__week-row .cal__span-bar {
   top: calc(36px + var(--span-lane) * var(--cal-span-lane-height, 20px));
 }
 

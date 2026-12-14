@@ -1,5 +1,6 @@
 @use "properties";
 @use "parameters" as *;
+@use "mixins" as *;
 
 ul.tree {
   list-style: none;
@@ -12,6 +13,15 @@ ul.tree {
 .tree-node {
   position: relative;
   margin: calc($spacing * 0.25) 0;
+
+  // The treeitem (li) holds focus; the ring goes on its own row, not around the whole subtree.
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible > .tree-item {
+    @include focus-ring(-2px);
+  }
 }
 
 .tree-item {

@@ -21,6 +21,11 @@
     transform: scale(1);
     pointer-events: auto;
   }
+
+  // The menu itself takes focus when opened by pointer; its items show focus instead.
+  &:focus {
+    outline: none;
+  }
 }
 
 .context-menu-item {
@@ -78,8 +83,16 @@
     color: var(--secondary-text);
   }
 
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
+
   &:hover,
-  &.is-focused,
+  &:focus,
   &.is-active {
     background: var(--secondary-background);
     color: var(--accent-text);
@@ -102,7 +115,7 @@
     }
 
     &:hover,
-    &.is-focused {
+    &:focus {
       background: color-mix(in srgb, var(--error) $tint-subtle, var(--background));
       color: var(--error-text);
 

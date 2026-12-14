@@ -1,10 +1,12 @@
 import { ListenerGroup } from './listeners.js';
+let tabsCount = 0;
 class Tabs {
     container;
     options;
     tabItems;
     tabPanels;
     currentTab;
+    idPrefix = `tabs-${++tabsCount}`;
     listeners = new ListenerGroup();
     constructor(elementOrSelector, options = {}) {
         const element = typeof elementOrSelector === 'string' ? document.querySelector(elementOrSelector) : elementOrSelector;
@@ -57,47 +59,62 @@ class Tabs {
         this.tabPanels.forEach((panel, index) => {
             panel.setAttribute('role', 'tabpanel');
             panel.setAttribute('aria-hidden', index === this.options.defaultTab ? 'false' : 'true');
+            if (!panel.hasAttribute('tabindex'))
+                panel.setAttribute('tabindex', '0');
         });
+        this.linkTabsAndPanels();
+    }
+    linkTabsAndPanels() {
+        const list = this.tabItems[0]?.parentElement;
+        if (list) {
+            list.setAttribute('role', 'tablist');
+            list.setAttribute('aria-orientation', this.options.layout === 'vertical' ? 'vertical' : 'horizontal');
+        }
+        this.tabItems.forEach((item, index) => {
+            const panel = this.tabPanels[index];
+            if (!panel)
+                return;
+            item.id ||= `${this.idPrefix}-tab-${index}`;
+            panel.id ||= `${this.idPrefix}-panel-${index}`;
+            item.setAttribute('aria-controls', panel.id);
+            panel.setAttribute('aria-labelledby', item.id);
+        });
+    }
+    isDisabled(index) {
+        const tab = this.tabItems[index];
+        return !tab || tab.classList.contains('disabled') || tab.getAttribute('aria-disabled') === 'true';
+    }
+    findEnabled(from, step) {
+        const count = this.tabItems.length;
+        for (let i = 1; i <= count; i++) {
+            const index = (from + step * i + count) % count;
+            if (!this.isDisabled(index))
+                return index;
+        }
+        return from;
     }
     handleKeyboardNavigation(e, currentIndex) {
         let newIndex = currentIndex;
         const isVertical = this.options.layout === 'vertical';
+        const next = isVertical ? 'ArrowDown' : 'ArrowRight';
+        const previous = isVertical ? 'ArrowUp' : 'ArrowLeft';
         switch (e.key) {
-            case 'ArrowLeft':
-                if (!isVertical) {
-                    newIndex = currentIndex > 0 ? currentIndex - 1 : this.tabItems.length - 1;
-                    e.preventDefault();
-                }
+            case next:
+                newIndex = this.findEnabled(currentIndex, 1);
                 break;
-            case 'ArrowRight':
-                if (!isVertical) {
-                    newIndex = currentIndex < this.tabItems.length - 1 ? currentIndex + 1 : 0;
-                    e.preventDefault();
-                }
-                break;
-            case 'ArrowUp':
-                if (isVertical) {
-                    newIndex = currentIndex > 0 ? currentIndex - 1 : this.tabItems.length - 1;
-                    e.preventDefault();
-                }
-                break;
-            case 'ArrowDown':
-                if (isVertical) {
-                    newIndex = currentIndex < this.tabItems.length - 1 ? currentIndex + 1 : 0;
-                    e.preventDefault();
-                }
+            case previous:
+                newIndex = this.findEnabled(currentIndex, -1);
                 break;
             case 'Home':
-                newIndex = 0;
-                e.preventDefault();
+                newIndex = this.findEnabled(-1, 1);
                 break;
             case 'End':
-                newIndex = this.tabItems.length - 1;
-                e.preventDefault();
+                newIndex = this.findEnabled(this.tabItems.length, -1);
                 break;
             default:
                 return;
         }
+        e.preventDefault();
         if (newIndex !== currentIndex) {
             this.activateTab(newIndex);
             this.tabItems[newIndex].focus();
@@ -168,11 +185,17 @@ class Tabs {
             item.removeAttribute('role');
             item.removeAttribute('tabindex');
             item.removeAttribute('aria-selected');
+            item.removeAttribute('aria-controls');
         });
         this.tabPanels.forEach((panel) => {
             panel.removeAttribute('role');
             panel.removeAttribute('aria-hidden');
+            panel.removeAttribute('aria-labelledby');
+            panel.removeAttribute('tabindex');
         });
+        const list = this.tabItems[0]?.parentElement;
+        list?.removeAttribute('role');
+        list?.removeAttribute('aria-orientation');
     }
 }
 export { Tabs };
