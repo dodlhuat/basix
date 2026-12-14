@@ -13,7 +13,9 @@ class Editor {
     redoStack = [];
     listeners = new ListenerGroup();
     toolbarFocus = null;
+    clearConfirm;
     constructor(options = {}) {
+        this.clearConfirm = options.clearConfirm ?? 'Clear all content?';
         if (options.root instanceof HTMLElement) {
             this.root = options.root;
         }
@@ -130,7 +132,7 @@ class Editor {
         }
         this.q('[data-editor-action="save"]')?.addEventListener('click', () => this.downloadHTML(), sig);
         this.q('[data-editor-action="clear"]')?.addEventListener('click', () => {
-            if (confirm('Clear all content?')) {
+            if (confirm(this.clearConfirm)) {
                 this.editable.innerHTML = '';
                 this.onContentChange();
             }

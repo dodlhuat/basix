@@ -14,6 +14,8 @@ interface TimeSpanPickerOptions {
     defaultEnd?: string;
     fromString?: string;
     toLabel?: string;
+    /** Validation message when the end is not after the start. Default `'End time must be after start time'`. */
+    invalidRangeMessage?: string;
 }
 
 /** Interactive time-range picker with a draggable bar and dual time inputs. */
@@ -25,6 +27,7 @@ class TimeSpanPicker {
     private readonly uid: string;
     private fromString: string;
     private toLabel: string;
+    private readonly invalidRangeMessage: string;
 
     private pickerEl!: HTMLElement;
     private durationEl!: HTMLElement;
@@ -62,6 +65,7 @@ class TimeSpanPicker {
         this.uid = `tsp-${Math.random().toString(36).slice(2, 9)}`;
         this.fromString = options?.fromString ?? 'From';
         this.toLabel = options?.toLabel ?? 'To';
+        this.invalidRangeMessage = options?.invalidRangeMessage ?? 'End time must be after start time';
 
         this.render();
 
@@ -253,9 +257,10 @@ class TimeSpanPicker {
         const isError = !!(start && end && start >= end);
 
         this.pickerEl.classList.toggle('is-error', isError);
+        this.endTimeInput.setAttribute('aria-invalid', String(isError));
 
         if (isError) {
-            this.endTimeInput.setCustomValidity('End time must be after start time');
+            this.endTimeInput.setCustomValidity(this.invalidRangeMessage);
             this.durationEl.textContent = '!';
             this.barFillEl.classList.remove('is-active');
             return;

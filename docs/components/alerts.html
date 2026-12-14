@@ -74,6 +74,9 @@
 
             <h2>Usage</h2>
             <div id="code-alerts"></div>
+
+            <h2>Accessibility</h2>
+            <p>Alerts are plain text: a screen reader reads them where they are on the page. An alert that appears after an action (a form error, a saved message) is not announced on its own: insert it into a container that is already on the page with <code>role="status"</code> (polite) or <code>role="alert"</code> (urgent), or use the <a href="../overlays/toast.html">Toast</a>, which does this for you. Colour alone does not say what kind of alert it is, so start the text with a word such as <strong>Error:</strong>, as the demos do. The dismiss button shows only ×: give it a name (<code>aria-label="Dismiss"</code>). On touch screens it has a 44px hit area.</p>
         </main>
     </div>
 </div>

@@ -72,6 +72,16 @@ new Toast({
                     <tr><td><code>.show(ms?)</code></td><td>number</td><td>—</td><td>Pass milliseconds to <code>.show()</code> to auto-dismiss. Omit to persist.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>Toasts are added to a shared live region, so screen readers read them without moving focus: <code>role="status"</code> (polite) for most types, <code>role="alert"</code> (assertive) for <code>error</code>. The close button is a real button named by <code>closeLabel</code> (default "Close"). A toast that hides itself after a delay stops its timer while the pointer is over it or focus is inside it, so it can be read in full (WCAG 2.2.1). Do not put the only copy of important information or the only way to do something in a toast that disappears.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd></td><td>Reach the close button or a link in the toast</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Close (on the close button)</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

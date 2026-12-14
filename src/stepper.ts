@@ -17,6 +17,7 @@ class Stepper {
     private readonly iconBasePath: string;
     private listeners = new ListenerGroup();
     private injectedConnectors = false;
+    private buttonSteps: HTMLElement[] = [];
 
     public constructor(elementOrSelector: string | HTMLElement, options: StepperOptions = {}) {
         const element = typeof elementOrSelector === 'string' ? document.querySelector<HTMLElement>(elementOrSelector) : elementOrSelector;
@@ -39,8 +40,24 @@ class Stepper {
 
         if (options.clickable) {
             this.container.classList.add('stepper-clickable');
+            const sig = { signal: this.listeners.signal };
+            // Clickable steps are buttons for keyboard users too.
             this.steps.forEach((step, i) => {
-                step.addEventListener('click', () => this.goTo(i), { signal: this.listeners.signal });
+                if (step.tagName !== 'BUTTON' && !step.hasAttribute('role') && !step.hasAttribute('tabindex')) {
+                    step.setAttribute('role', 'button');
+                    step.tabIndex = 0;
+                    this.buttonSteps.push(step);
+                }
+                step.addEventListener('click', () => this.goTo(i), sig);
+                step.addEventListener(
+                    'keydown',
+                    (e) => {
+                        if (e.key !== 'Enter' && e.key !== ' ') return;
+                        e.preventDefault();
+                        this.goTo(i);
+                    },
+                    sig,
+                );
             });
         }
 
@@ -143,6 +160,11 @@ class Stepper {
             this.connectors = [];
         }
         this.steps.forEach((step) => step.removeAttribute('aria-current'));
+        this.buttonSteps.forEach((step) => {
+            step.removeAttribute('role');
+            step.removeAttribute('tabindex');
+        });
+        this.buttonSteps = [];
     }
 }
 

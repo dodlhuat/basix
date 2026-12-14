@@ -197,6 +197,12 @@ $connector-thickness: 2px;
 }
 
 .stepper-clickable {
+  .stepper-step:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 4px;
+    border-radius: $radius-sm;
+  }
+
   .stepper-step {
     &:is(.is-completed, .completed),
     &:is(.is-active, .active) {

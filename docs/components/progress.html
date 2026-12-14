@@ -12,30 +12,32 @@
         new DocsNav();
         Theme.init();
 
-        new CodeViewer('#code-progress', `<!-- Determinate -->
-<div class="progress">
+        new CodeViewer('#code-progress', `<!-- Determinate: role, value and a name -->
+<div class="progress" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65">
   <div class="progress-bar" style="width: 65%"></div>
 </div>
 
 <!-- With label -->
-<div class="progress">
+<div class="progress" role="progressbar" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
   <div class="progress-bar accent" style="width: 40%">40%</div>
 </div>
 
-<!-- Indeterminate / animated -->
-<div class="progress">
+<!-- Indeterminate / animated: no aria-valuenow -->
+<div class="progress" role="progressbar" aria-label="Loading">
   <div class="progress-bar animated"></div>
 </div>`, 'html');
 
-        new CodeViewer('#code-skeleton', `<!-- Text skeleton -->
-<div class="skeleton skeleton-text"></div>
-<div class="skeleton skeleton-text" style="width:60%"></div>
-
-<!-- Block skeleton -->
-<div class="skeleton" style="height:120px;border-radius:var(--radius-md);"></div>
-
-<!-- Avatar skeleton -->
-<div class="skeleton skeleton-avatar"></div>`, 'html');
+        new CodeViewer('#code-skeleton', `<!-- Mark the loading region busy and say so in text; the shapes are decoration -->
+<div aria-busy="true">
+  <span class="visually-hidden">Loading…</span>
+  <div aria-hidden="true">
+    <div class="skeleton skeleton-avatar"></div>
+    <div class="skeleton skeleton-text"></div>
+    <div class="skeleton skeleton-text" style="width:60%"></div>
+    <div class="skeleton" style="height:120px;border-radius:var(--radius-md);"></div>
+  </div>
+</div>
+<!-- When the content arrives, replace the skeleton and remove aria-busy. -->`, 'html');
     </script>
 </head>
 <body class="primary-light-bg primary">
@@ -61,34 +63,35 @@
             <h2>Progress bar</h2>
             <div class="docs-demo" style="display:flex;flex-direction:column;gap:1rem;max-width:480px;">
                 <div>
-                    <p style="margin:0 0 0.4rem;font-size:0.85rem;color:var(--secondary-text);">30%</p>
-                    <div class="progress">
+                    <p style="margin:0 0 0.4rem;font-size:0.85rem;color:var(--secondary-text);" id="progress-label-30">30%</p>
+                    <div class="progress" role="progressbar" aria-labelledby="progress-label-30" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30">
                         <div class="progress-bar" style="width:30%"></div>
                     </div>
                 </div>
                 <div>
-                    <p style="margin:0 0 0.4rem;font-size:0.85rem;color:var(--secondary-text);">65% — accent</p>
-                    <div class="progress">
+                    <p style="margin:0 0 0.4rem;font-size:0.85rem;color:var(--secondary-text);" id="progress-label-65">65% — accent</p>
+                    <div class="progress" role="progressbar" aria-labelledby="progress-label-65" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65">
                         <div class="progress-bar accent" style="width:65%"></div>
                     </div>
                 </div>
                 <div>
-                    <p style="margin:0 0 0.4rem;font-size:0.85rem;color:var(--secondary-text);">100% — success</p>
-                    <div class="progress">
+                    <p style="margin:0 0 0.4rem;font-size:0.85rem;color:var(--secondary-text);" id="progress-label-100">100% — success</p>
+                    <div class="progress" role="progressbar" aria-labelledby="progress-label-100" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
                         <div class="progress-bar success" style="width:100%"></div>
                     </div>
                 </div>
                 <div>
-                    <p style="margin:0 0 0.4rem;font-size:0.85rem;color:var(--secondary-text);">Indeterminate (animated)</p>
-                    <div class="progress">
+                    <p style="margin:0 0 0.4rem;font-size:0.85rem;color:var(--secondary-text);" id="progress-label-indeterminate">Indeterminate (animated)</p>
+                    <div class="progress" role="progressbar" aria-labelledby="progress-label-indeterminate">
                         <div class="progress-bar animated"></div>
                     </div>
                 </div>
             </div>
 
             <h2>Skeleton</h2>
-            <div class="docs-demo" style="max-width:480px;display:flex;flex-direction:column;gap:0.75rem;">
-                <div style="display:flex;align-items:center;gap:1rem;">
+            <div class="docs-demo" style="max-width:480px;display:flex;flex-direction:column;gap:0.75rem;" aria-busy="true">
+                <span class="visually-hidden">Loading…</span>
+                <div style="display:flex;align-items:center;gap:1rem;" aria-hidden="true">
                     <div class="skeleton skeleton-avatar"></div>
                     <div style="flex:1;display:flex;flex-direction:column;gap:0.5rem;">
                         <div class="skeleton skeleton-text"></div>
@@ -129,6 +132,9 @@
                     <tr><td><code>.skeleton-avatar</code></td><td>Circular avatar placeholder (40 × 40 px).</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>A progress bar needs <code>role="progressbar"</code> on <code>.progress</code>, a name (<code>aria-label</code> or <code>aria-labelledby</code>) and its value in <code>aria-valuenow</code> (with <code>aria-valuemin</code> / <code>aria-valuemax</code>); update the value together with the width. An indeterminate bar (<code>.animated</code>) leaves out <code>aria-valuenow</code>. For skeletons, mark the region that is loading with <code>aria-busy="true"</code> and a visually hidden "Loading…", hide the shapes with <code>aria-hidden="true"</code>, and remove <code>aria-busy</code> when the content arrives. With <em>reduce motion</em> on, the shimmer stops; the indeterminate bar keeps moving so it does not look stuck.</p>
         </main>
     </div>
 </div>

@@ -1,17 +1,41 @@
 import { ListenerGroup } from './listeners.js';
 import { escapeHtml } from './utils.js';
+import { announce } from './a11y.js';
 
-type SupportedLanguage = 'javascript' | 'js' | 'html' | 'css';
+// shell and text are shown without highlighting.
+type SupportedLanguage = 'javascript' | 'js' | 'html' | 'css' | 'scss' | 'shell' | 'text';
+
+/** Built-in texts, for translation. */
+interface CodeViewerLabels {
+    /** Copy button. Default `'Copy'`. */
+    copy: string;
+    /** Copy button after copying, also announced to screen readers. Default `'Copied!'`. */
+    copied: string;
+    /** Accessible name of the code area. Default `(language) => \`${language} code\``. */
+    code: (language: string) => string;
+}
+
+interface CodeViewerOptions {
+    /** Built-in texts, for translation; missing entries keep their English default. */
+    labels?: Partial<CodeViewerLabels>;
+}
+
+const DEFAULT_LABELS: CodeViewerLabels = {
+    copy: 'Copy',
+    copied: 'Copied!',
+    code: (language) => `${language} code`,
+};
 
 /** Renders syntax-highlighted code inside a container element. */
 class CodeViewer {
     private container: HTMLElement;
     private code: string;
     private language: string;
+    private readonly labels: CodeViewerLabels;
     private listeners = new ListenerGroup();
     private resizeObserver: ResizeObserver | null = null;
 
-    public constructor(elementOrSelector: string | HTMLElement, code: string, language: SupportedLanguage = 'javascript') {
+    public constructor(elementOrSelector: string | HTMLElement, code: string, language: SupportedLanguage = 'javascript', options: CodeViewerOptions = {}) {
         const element = typeof elementOrSelector === 'string' ? document.querySelector<HTMLElement>(elementOrSelector) : elementOrSelector;
 
         if (!element) {
@@ -21,6 +45,7 @@ class CodeViewer {
         this.container = element;
         this.code = code;
         this.language = language.toLowerCase();
+        this.labels = { ...DEFAULT_LABELS, ...options.labels };
         this.render();
     }
 
@@ -38,6 +63,7 @@ class CodeViewer {
             case 'html':
                 return this.highlightHTML(code);
             case 'css':
+            case 'scss':
                 return this.highlightCSS(code);
             default:
                 return this.escape(code);
@@ -160,11 +186,12 @@ class CodeViewer {
 
             if (!btn) return;
 
-            btn.textContent = 'copied!';
+            btn.textContent = this.labels.copied;
             btn.classList.add('copied');
+            announce(this.labels.copied);
 
             setTimeout(() => {
-                btn.textContent = 'Copy';
+                btn.textContent = this.labels.copy;
                 btn.classList.remove('copied');
             }, 2000);
         } catch (err) {
@@ -179,9 +206,9 @@ class CodeViewer {
                     <div class="code-display">
                         <div class="code-header">
                             <span class="code-language">${escapeHtml(this.language)}</span>
-                            <button type="button" class="copy-button">Copy</button>
+                            <button type="button" class="copy-button">${escapeHtml(this.labels.copy)}</button>
                         </div>
-                        <div class="code-content" role="group" aria-label="${escapeHtml(this.language)} code">
+                        <div class="code-content" role="group" aria-label="${escapeHtml(this.labels.code(this.language))}">
                             <pre>${highlighted}</pre>
                         </div>
                     </div>
@@ -215,4 +242,4 @@ class CodeViewer {
     }
 }
 export { CodeViewer };
-export type { SupportedLanguage };
+export type { SupportedLanguage, CodeViewerOptions, CodeViewerLabels };

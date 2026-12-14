@@ -31,6 +31,9 @@ class Toast {
     private toastElement: HTMLDivElement | null = null;
     private timerId: number | null = null;
     private openListeners: ListenerGroup | null = null;
+    // The auto-hide timer stands still while the pointer is over the toast or focus is inside it (WCAG 2.2.1).
+    private hovered = false;
+    private focused = false;
 
     public constructor(options: ToastOptions);
     public constructor(content: string, header?: string, type?: ToastType, closeable?: boolean);
@@ -79,11 +82,14 @@ class Toast {
             requestAnimationFrame(() => {
                 if (this.toastElement) setState(this.toastElement, 'visible', true, 'show');
 
+                this.openListeners = new ListenerGroup();
+                const sig = { signal: this.openListeners.signal };
                 const closeButton = this.toastElement?.querySelector<HTMLElement>('.close');
-                if (closeButton) {
-                    this.openListeners = new ListenerGroup();
-                    closeButton.addEventListener('click', () => this.hide(), { signal: this.openListeners.signal });
-                }
+                closeButton?.addEventListener('click', () => this.hide(), sig);
+                div.addEventListener('mouseenter', () => (this.hovered = true), sig);
+                div.addEventListener('mouseleave', () => (this.hovered = false), sig);
+                div.addEventListener('focusin', () => (this.focused = true), sig);
+                div.addEventListener('focusout', (e) => (this.focused = div.contains(e.relatedTarget as Node | null)), sig);
 
                 if (ms !== undefined && ms > 0) {
                     this.startTimer(ms);
@@ -133,14 +139,12 @@ class Toast {
         }
 
         this.timerId = window.setTimeout(() => {
-            elapsed += stepSize;
+            if (!this.hovered && !this.focused) elapsed += stepSize;
             const width = 100 - (100 / ms) * elapsed;
 
             const barElement = this.toastElement?.querySelector<HTMLElement>('.bar');
-            if (barElement) {
-                barElement.style.width = `${width}%`;
-                this.startTimer(ms, elapsed);
-            }
+            if (barElement) barElement.style.width = `${width}%`;
+            this.startTimer(ms, elapsed);
         }, stepSize);
     }
 

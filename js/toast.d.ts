@@ -18,6 +18,8 @@ declare class Toast {
     private toastElement;
     private timerId;
     private openListeners;
+    private hovered;
+    private focused;
     constructor(options: ToastOptions);
     constructor(content: string, header?: string, type?: ToastType, closeable?: boolean);
     show(ms?: number): void;

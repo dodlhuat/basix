@@ -437,6 +437,34 @@ test.describe('Tree', () => {
 
 // ── Table ────────────────────────────────────────────────────────────────
 
+test.describe('PushMenu', () => {
+    test('opens from the keyboard, drills into a submenu and back, Escape closes and returns focus', async ({ page }) => {
+        await page.goto('/docs/navigation/push-menu-demo.html');
+        const toggle = page.getByRole('checkbox', { name: 'Menu' });
+        const menu = page.locator('nav.push-menu');
+        expect(await menu.evaluate((el) => el.inert)).toBe(true);
+
+        await toggle.focus();
+        await page.keyboard.press('Space');
+        expect(await menu.evaluate((el) => el.inert)).toBe(false);
+
+        const settings = menu.getByRole('button', { name: 'Settings' });
+        await settings.focus();
+        await page.keyboard.press('Enter');
+        const back = menu.locator('.push-menu-panel.is-active .push-menu-back');
+        await expect(back).toBeFocused();
+        await expect(back).toHaveAccessibleName('Back');
+
+        await page.keyboard.press('Enter');
+        await expect(settings).toBeFocused();
+
+        await page.keyboard.press('Escape');
+        await expect(toggle).toBeFocused();
+        await expect(toggle).not.toBeChecked();
+        expect(await menu.evaluate((el) => el.inert)).toBe(true);
+    });
+});
+
 test.describe('Form check', () => {
     test('checkbox, radio and switch: the label is the target, Space toggles, focus is visible on the input', async ({ page }) => {
         await page.goto('/docs/forms/inputs.html');
@@ -550,7 +578,8 @@ test.describe('FileUploader', () => {
 // ── Virtual dropdown ─────────────────────────────────────────────────────
 
 test.describe('GroupPicker', () => {
-    test('groups, subgroups and chips are keyboard-operable buttons', async ({ page }) => {
+    test('groups, subgroups and chips are keyboard-operable buttons', async ({ page, browserName }) => {
+        test.skip(browserName === 'webkit', "walks through buttons with Tab, which Safari's default setting skips");
         await page.goto('/docs/components/group-picker.html');
         const picker = page.locator('#group-picker-demo');
         const design = picker.getByRole('button', { name: /^Design/ });

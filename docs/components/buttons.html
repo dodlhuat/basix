@@ -57,11 +57,11 @@
 
         new CodeViewer('#code-chips', `<div class="chips">
   <div class="chip">Default</div>
-  <div class="chip clickable">Clickable</div>
-  <div class="chip clickable is-selected">Selected</div>
+  <button type="button" class="chip clickable" aria-pressed="false">Clickable</button>
+  <button type="button" class="chip clickable is-selected" aria-pressed="true">Selected</button>
   <div class="chip closeable">
     Closeable
-    <button class="close" aria-label="Remove"><svg class="icon-svg"><use href="../../svg-icons/icons.svg#close"/></svg></button>
+    <button type="button" class="close" aria-label="Remove Closeable"><svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#close"/></svg></button>
   </div>
   <div class="chip chip-accent">Accent</div>
   <div class="chip chip-success">Success</div>
@@ -170,21 +170,21 @@
                     <button class="button-primary button-icon" aria-label="More options"><svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#keyboard_arrow_down"/></svg></button>
                 </div>
                 <div class="button-group">
-                    <button class="is-active">Day</button>
-                    <button>Week</button>
-                    <button>Month</button>
+                    <button type="button" class="is-active" aria-pressed="true">Day</button>
+                    <button type="button" aria-pressed="false">Week</button>
+                    <button type="button" aria-pressed="false">Month</button>
                 </div>
             </div>
             <div id="code-group"></div>
 
             <h2>Chips</h2>
-            <p>Use <code>.chips</code> as a container and <code>.chip</code> on each item. Add <code>.clickable</code> for hover effects, <code>.selected</code> for active filter state, <code>.closeable</code> for a remove button.</p>
+            <p>Use <code>.chips</code> as a container and <code>.chip</code> on each item. A chip you can click is a <code>&lt;button class="chip clickable"&gt;</code>; for a filter add <code>aria-pressed</code> and <code>.is-selected</code> (the class is only the look). <code>.closeable</code> adds a remove button.</p>
             <div class="docs-demo">
                 <div class="chips">
                     <div class="chip">Default</div>
-                    <div class="chip clickable">Clickable</div>
-                    <div class="chip clickable is-selected">Selected</div>
-                    <div class="chip closeable">Closeable <button class="close" aria-label="Remove"><svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#close"/></svg></button></div>
+                    <button type="button" class="chip clickable" aria-pressed="false">Clickable</button>
+                    <button type="button" class="chip clickable is-selected" aria-pressed="true">Selected</button>
+                    <div class="chip closeable">Closeable <button type="button" class="close" aria-label="Remove Closeable"><svg class="icon-svg" aria-hidden="true"><use href="../../svg-icons/icons.svg#close"/></svg></button></div>
                     <div class="chip chip-accent">Accent</div>
                     <div class="chip chip-success">Success</div>
                     <div class="chip chip-warning">Warning</div>
@@ -193,6 +193,22 @@
                 </div>
             </div>
             <div id="code-chips"></div>
+            <script>
+                document.querySelectorAll('.docs-demo .chip.clickable, .docs-demo .button-group:last-child button[aria-pressed]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        if (btn.classList.contains('chip')) {
+                            const on = btn.getAttribute('aria-pressed') !== 'true';
+                            btn.setAttribute('aria-pressed', String(on));
+                            btn.classList.toggle('is-selected', on);
+                            return;
+                        }
+                        btn.parentElement.querySelectorAll('button').forEach((b) => {
+                            b.setAttribute('aria-pressed', String(b === btn));
+                            b.classList.toggle('is-active', b === btn);
+                        });
+                    });
+                });
+            </script>
 
             <h2>Badge</h2>
             <p>Compact status labels. Supports soft (default), solid, and outline styles plus size variants and dot indicators.</p>
@@ -227,6 +243,16 @@
                 </div>
             </div>
             <div id="code-badge"></div>
+
+            <h2>Accessibility</h2>
+            <p>Use <code>&lt;button type="button"&gt;</code> for actions and <code>&lt;a href&gt;</code> for navigation: both work with the keyboard without any script. Icon-only buttons (<code>.button-icon</code>, <code>.close</code>) need an <code>aria-label</code>. A button that stays on or off (one of a button group, a filter chip) reports that with <code>aria-pressed</code>; <code>.is-active</code> and <code>.is-selected</code> are only its look. A chip you can click must be a <code>&lt;button&gt;</code>, not a <code>div</code>, and a chip's remove button needs a name that says what it removes ("Remove Design"). A <code>badge-dot</code> has no text: add a visually hidden one if the dot carries meaning. On touch screens buttons are at least 44px tall.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd></td><td>Move to the next button</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Activate the button (links: <kbd>Enter</kbd>)</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

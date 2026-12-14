@@ -9,6 +9,25 @@ interface LightboxImage {
     caption?: string;
 }
 
+/** Built-in texts, for translation. */
+interface LightboxLabels {
+    /** Accessible name of the dialog. Default `'Image lightbox'`. */
+    dialog: string;
+    /** Default `'Close lightbox'`. */
+    close: string;
+    /** Default `'Previous image'`. */
+    previous: string;
+    /** Default `'Next image'`. */
+    next: string;
+}
+
+const DEFAULT_LABELS: LightboxLabels = {
+    dialog: 'Image lightbox',
+    close: 'Close lightbox',
+    previous: 'Previous image',
+    next: 'Next image',
+};
+
 /** Configuration options for a Lightbox instance. */
 interface LightboxOptions {
     src?: string;
@@ -20,6 +39,8 @@ interface LightboxOptions {
     onOpen?: () => void;
     onClose?: () => void;
     iconBasePath?: string;
+    /** Built-in texts, for translation; missing entries keep their English default. */
+    labels?: Partial<LightboxLabels>;
 }
 
 /** Full-screen image viewer with gallery navigation, zoom, and touch support. */
@@ -30,6 +51,7 @@ class Lightbox {
     private readonly onOpen?: () => void;
     private readonly onClose?: () => void;
     private readonly iconBasePath: string;
+    private readonly labels: LightboxLabels;
     private wrapper: HTMLElement | null = null;
     private imgEl: HTMLImageElement | null = null;
     private captionEl: HTMLElement | null = null;
@@ -51,6 +73,7 @@ class Lightbox {
         this.onOpen = options.onOpen;
         this.onClose = options.onClose;
         this.iconBasePath = options.iconBasePath ?? 'svg-icons/';
+        this.labels = { ...DEFAULT_LABELS, ...options.labels };
     }
 
     public show(): void {
@@ -60,7 +83,7 @@ class Lightbox {
         wrapper.className = 'lightbox-wrapper';
         wrapper.setAttribute('role', 'dialog');
         wrapper.setAttribute('aria-modal', 'true');
-        wrapper.setAttribute('aria-label', 'Image lightbox');
+        wrapper.setAttribute('aria-label', this.labels.dialog);
         wrapper.setAttribute('tabindex', '-1');
         wrapper.innerHTML = this.buildTemplate();
         document.body.append(wrapper);
@@ -277,7 +300,7 @@ class Lightbox {
         const icon = (name: string): string => `<svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(this.iconBasePath)}icons.svg#${name}"/></svg>`;
 
         return `
-            ${this.closeable ? `<button class="lightbox-close" aria-label="Close lightbox">${icon('close')}</button>` : ''}
+            ${this.closeable ? `<button class="lightbox-close" aria-label="${escapeAttr(this.labels.close)}">${icon('close')}</button>` : ''}
             <div class="lightbox" role="document">
                 <div class="lightbox-img-wrap">
                     <div class="lightbox-spinner"><div class="spinner"></div></div>
@@ -286,17 +309,17 @@ class Lightbox {
                 <p class="lightbox-caption" hidden></p>
                 <div class="lightbox-counter" hidden></div>
             </div>
-            <button class="lightbox-prev" aria-label="Previous image" hidden>
+            <button class="lightbox-prev" aria-label="${escapeAttr(this.labels.previous)}" hidden>
                 ${icon('chevron_left')}
             </button>
-            <button class="lightbox-next" aria-label="Next image" hidden>
+            <button class="lightbox-next" aria-label="${escapeAttr(this.labels.next)}" hidden>
                 ${icon('chevron_right')}
             </button>
             <div class="lightbox-background"></div>
         `;
     }
 
-    public static bind(selector: string = '[data-lightbox]', iconBasePath?: string): void {
+    public static bind(selector: string = '[data-lightbox]', iconBasePath?: string, labels?: Partial<LightboxLabels>): void {
         const elements = document.querySelectorAll<HTMLElement>(selector);
         const groups = new Map<string, { el: HTMLElement; image: LightboxImage }[]>();
 
@@ -320,6 +343,7 @@ class Lightbox {
                         images: items.map((i) => i.image),
                         startIndex: idx,
                         iconBasePath,
+                        labels,
                     }).show();
                 });
             });
@@ -327,4 +351,4 @@ class Lightbox {
     }
 }
 
-export { Lightbox, type LightboxOptions, type LightboxImage };
+export { Lightbox, type LightboxOptions, type LightboxImage, type LightboxLabels };

@@ -5,6 +5,7 @@ interface SidebarNavOptions {
     swipeEdge?: number;
     iconBasePath?: string;
     activeSelector?: string;
+    closeLabel?: string;
 }
 declare class SidebarNav {
     private nav;

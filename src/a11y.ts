@@ -135,18 +135,17 @@ class FocusTrap {
             return;
         }
 
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
+        // The trap moves focus itself on every Tab instead of relying on the browser's order: Safari skips
+        // buttons by default and would otherwise Tab out of the page into the browser toolbar.
+        e.preventDefault();
+        const stops = tabStops(focusable);
         const active = document.activeElement;
-        const inside = active instanceof Node && this.container.contains(active);
+        const index = active && this.container.contains(active) ? stops.indexOf(tabStopOf(active as HTMLElement, stops)) : -1;
 
-        if (e.shiftKey && (!inside || active === first || active === this.container)) {
-            e.preventDefault();
-            last.focus();
-        } else if (!e.shiftKey && (!inside || active === last)) {
-            e.preventDefault();
-            first.focus();
-        }
+        let next: HTMLElement;
+        if (index === -1) next = e.shiftKey ? stops[stops.length - 1] : stops[0];
+        else next = stops[(index + (e.shiftKey ? stops.length - 1 : 1)) % stops.length];
+        next.focus();
     };
 
     private handleFocusIn = (e: FocusEvent): void => {
@@ -254,6 +253,30 @@ class RovingFocus {
 function isVisible(el: HTMLElement): boolean {
     if (el.closest('[hidden], [inert]')) return false;
     return typeof el.checkVisibility === 'function' ? el.checkVisibility({ visibilityProperty: true }) : true;
+}
+
+// A radio group is one Tab stop, like natively: its checked radio, else its first one.
+// Tag checks instead of instanceof, which fails for elements from another realm (iframes, test DOMs).
+function isRadio(el: Element): el is HTMLInputElement {
+    return el.tagName === 'INPUT' && (el as HTMLInputElement).type === 'radio' && !!(el as HTMLInputElement).name;
+}
+
+function sameRadioGroup(a: HTMLInputElement, b: HTMLInputElement): boolean {
+    return a.name === b.name && a.form === b.form;
+}
+
+function tabStops(focusable: HTMLElement[]): HTMLElement[] {
+    return focusable.filter((el) => {
+        if (!isRadio(el)) return true;
+        const group = focusable.filter((other): other is HTMLInputElement => isRadio(other) && sameRadioGroup(other, el));
+        return (group.find((radio) => radio.checked) ?? group[0]) === el;
+    });
+}
+
+// The stop that stands for `el`: the element itself, or the Tab stop of its radio group.
+function tabStopOf(el: HTMLElement, stops: HTMLElement[]): HTMLElement {
+    if (stops.includes(el) || !isRadio(el)) return el;
+    return stops.find((stop) => isRadio(stop) && sameRadioGroup(stop, el)) ?? el;
 }
 
 /** Focusable, visible elements inside `container`, in DOM order. */

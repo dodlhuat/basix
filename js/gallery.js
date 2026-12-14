@@ -25,6 +25,7 @@ class MasonryGallery {
             reload: options.reload ?? 2,
             fetchFunction: options.fetchFunction,
             enableLightbox: options.enableLightbox ?? true,
+            lightboxLabels: options.lightboxLabels ?? {},
         };
         this.init();
     }
@@ -165,6 +166,7 @@ class MasonryGallery {
                             caption: img.desc,
                         })),
                         startIndex: index,
+                        labels: this.options.lightboxLabels,
                     }).show();
                 };
                 item.tabIndex = 0;

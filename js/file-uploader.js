@@ -1,6 +1,20 @@
 import { escapeAttr, escapeHtml } from './utils.js';
 import { ListenerGroup } from './listeners.js';
 import { announce } from './a11y.js';
+const DEFAULT_LABELS = {
+    upload: (count) => `Upload ${count} File${count === 1 ? '' : 's'}`,
+    uploadEmpty: 'Upload Files',
+    uploading: 'Uploading...',
+    uploadComplete: 'Upload Complete',
+    waiting: 'Waiting...',
+    completed: 'Completed',
+    failed: 'Failed',
+    networkError: 'Network Error',
+    cancelled: 'Cancelled',
+    remove: (fileName) => `Remove ${fileName}`,
+    progress: (fileName) => `Upload ${fileName}`,
+    sizeUnits: ['Bytes', 'KB', 'MB', 'GB', 'TB'],
+};
 class FileUploader {
     container;
     dropZone;
@@ -11,6 +25,7 @@ class FileUploader {
     uploadUrl;
     maxFileSize;
     allowedTypes;
+    labels;
     xhrAborts = new Map();
     listeners = new ListenerGroup();
     addedDropZoneRole = false;
@@ -35,6 +50,7 @@ class FileUploader {
         this.uploadUrl = config.uploadUrl ?? 'https://httpbin.org/post';
         this.maxFileSize = config.maxFileSize;
         this.allowedTypes = config.allowedTypes;
+        this.labels = { ...DEFAULT_LABELS, ...config.labels };
         if (this.dropZone.tagName !== 'BUTTON') {
             this.addedDropZoneRole = !this.dropZone.hasAttribute('role');
             if (this.addedDropZoneRole)
@@ -85,10 +101,10 @@ class FileUploader {
             if (this.files.size === 0)
                 return;
             this.uploadBtn.disabled = true;
-            this.uploadBtn.textContent = 'Uploading...';
+            this.uploadBtn.textContent = this.labels.uploading;
             const uploadPromises = Array.from(this.files.values()).map(({ file, element }) => this.uploadFile(file, element));
             const results = await Promise.allSettled(uploadPromises);
-            this.uploadBtn.textContent = 'Upload Complete';
+            this.uploadBtn.textContent = this.labels.uploadComplete;
             setTimeout(() => {
                 this.dispatchUploadCompletedEvent(results);
                 this.fileList.innerHTML = '';
@@ -143,17 +159,17 @@ class FileUploader {
             <span class="file-size">${this.formatSize(file.size)}</span>
           </div>
         </div>
-        <button class="remove-btn" type="button" aria-label="Remove ${escapeAttr(file.name)}">
+        <button class="remove-btn" type="button" aria-label="${escapeAttr(this.labels.remove(file.name))}">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
-      <div class="progress-container" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Upload ${escapeAttr(file.name)}">
+      <div class="progress-container" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${escapeAttr(this.labels.progress(file.name))}">
         <div class="progress-bar"></div>
       </div>
-      <div class="status-text">Waiting...</div>
+      <div class="status-text">${escapeHtml(this.labels.waiting)}</div>
     `;
         const removeBtn = item.querySelector('.remove-btn');
         if (removeBtn) {
@@ -196,8 +212,8 @@ class FileUploader {
                     progressBar.style.width = '100%';
                     progressContainer.setAttribute('aria-valuenow', '100');
                     progressBar.style.backgroundColor = 'var(--success)';
-                    statusText.textContent = 'Completed';
-                    announce(`${file.name}: Completed`);
+                    statusText.textContent = this.labels.completed;
+                    announce(`${file.name}: ${this.labels.completed}`);
                     statusText.classList.add('success');
                     try {
                         resolve(JSON.parse(xhr.responseText));
@@ -208,8 +224,8 @@ class FileUploader {
                 }
                 else {
                     progressBar.style.backgroundColor = 'var(--error)';
-                    statusText.textContent = 'Failed';
-                    announce(`${file.name}: Failed`, 'assertive');
+                    statusText.textContent = this.labels.failed;
+                    announce(`${file.name}: ${this.labels.failed}`, 'assertive');
                     statusText.classList.add('error');
                     removeBtn.style.display = 'flex';
                     reject(new Error(`Upload failed: ${xhr.statusText}`));
@@ -218,15 +234,15 @@ class FileUploader {
             xhr.addEventListener('error', () => {
                 this.xhrAborts.delete(key);
                 progressBar.style.backgroundColor = 'var(--error)';
-                statusText.textContent = 'Network Error';
-                announce(`${file.name}: Network Error`, 'assertive');
+                statusText.textContent = this.labels.networkError;
+                announce(`${file.name}: ${this.labels.networkError}`, 'assertive');
                 statusText.classList.add('error');
                 removeBtn.style.display = 'flex';
                 reject(new Error('Network error'));
             });
             xhr.addEventListener('abort', () => {
                 this.xhrAborts.delete(key);
-                statusText.textContent = 'Cancelled';
+                statusText.textContent = this.labels.cancelled;
                 statusText.classList.add('error');
                 removeBtn.style.display = 'flex';
                 reject(new Error('Upload aborted'));
@@ -250,7 +266,7 @@ class FileUploader {
     }
     updateUploadButton() {
         this.uploadBtn.disabled = this.files.size === 0;
-        this.uploadBtn.textContent = this.files.size > 0 ? `Upload ${this.files.size} File${this.files.size === 1 ? '' : 's'}` : 'Upload Files';
+        this.uploadBtn.textContent = this.files.size > 0 ? this.labels.upload(this.files.size) : this.labels.uploadEmpty;
     }
     dispatchUploadCompletedEvent(results) {
         const files = Array.from(this.files.values()).map(({ file }) => file);
@@ -260,10 +276,10 @@ class FileUploader {
         }));
     }
     formatSize(bytes) {
+        const sizes = this.labels.sizeUnits;
         if (bytes === 0)
-            return '0 Bytes';
+            return `0 ${sizes[0]}`;
         const k = 1024;
-        const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
         const i = Math.floor(Math.log(bytes) / Math.log(k));
         return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
     }

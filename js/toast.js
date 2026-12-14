@@ -15,6 +15,8 @@ class Toast {
     toastElement = null;
     timerId = null;
     openListeners = null;
+    hovered = false;
+    focused = false;
     constructor(contentOrOptions, header = '', type, closeable = true) {
         if (typeof contentOrOptions === 'object') {
             this.content = contentOrOptions.content;
@@ -56,11 +58,14 @@ class Toast {
             requestAnimationFrame(() => {
                 if (this.toastElement)
                     setState(this.toastElement, 'visible', true, 'show');
+                this.openListeners = new ListenerGroup();
+                const sig = { signal: this.openListeners.signal };
                 const closeButton = this.toastElement?.querySelector('.close');
-                if (closeButton) {
-                    this.openListeners = new ListenerGroup();
-                    closeButton.addEventListener('click', () => this.hide(), { signal: this.openListeners.signal });
-                }
+                closeButton?.addEventListener('click', () => this.hide(), sig);
+                div.addEventListener('mouseenter', () => (this.hovered = true), sig);
+                div.addEventListener('mouseleave', () => (this.hovered = false), sig);
+                div.addEventListener('focusin', () => (this.focused = true), sig);
+                div.addEventListener('focusout', (e) => (this.focused = div.contains(e.relatedTarget)), sig);
                 if (ms !== undefined && ms > 0) {
                     this.startTimer(ms);
                 }
@@ -102,13 +107,13 @@ class Toast {
             return;
         }
         this.timerId = window.setTimeout(() => {
-            elapsed += stepSize;
+            if (!this.hovered && !this.focused)
+                elapsed += stepSize;
             const width = 100 - (100 / ms) * elapsed;
             const barElement = this.toastElement?.querySelector('.bar');
-            if (barElement) {
+            if (barElement)
                 barElement.style.width = `${width}%`;
-                this.startTimer(ms, elapsed);
-            }
+            this.startTimer(ms, elapsed);
         }, stepSize);
     }
     destroy() {

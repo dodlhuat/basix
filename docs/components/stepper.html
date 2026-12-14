@@ -193,6 +193,16 @@ stepper.destroy();`, 'js');
                     <tr><td><code>destroy()</code></td><td>Removes event listeners and injected connector elements.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>The current step has <code>aria-current="step"</code>; completed steps show a check mark that is decoration, so the step's label should say what it is. With <code>clickable: true</code> every step that is not already a button becomes one (<code>role="button"</code>, a Tab stop, a focus ring) and moves to its step with <code>Enter</code> or <code>Space</code>. <code>setError()</code> marks a step in colour only: put the error in text near the form too.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Tab</kbd></td><td>Move between steps (clickable)</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Go to the focused step (clickable)</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

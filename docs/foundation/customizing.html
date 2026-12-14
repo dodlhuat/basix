@@ -51,6 +51,26 @@
   --menu-width: 400px;
   --transition-speed: 0.25s;
 }`, 'css');
+        new CodeViewer('#code-component-token', `/* css/calendar.scss */
+.cal {
+  --cal-accent: var(--accent-color);
+}`, 'css');
+        new CodeViewer('#code-touch-mixins', `@use "@dodlhuat/basix/css/mixins" as *;
+
+// Invisible 44px ::before on touch screens
+.my-icon-button {
+  @include touch-hit-area;
+}
+
+@include coarse-pointer {
+  .my-row { min-height: $touch-target; }
+}`, 'scss');
+        new CodeViewer('#code-scss-config', `// your-entry.scss
+@use "@dodlhuat/basix/css/style" with (
+  $spacing: 1.25rem,
+  $border-radius: 0.5rem,
+  $bp-md: 800px
+);`, 'scss');
     </script>
 </head>
 <body class="primary-light-bg primary">
@@ -93,10 +113,7 @@
                 </tbody>
             </table>
             <p>Component tokens usually default to a semantic token, so re-theming <code>--accent-color</code> already re-themes most components — the component tokens exist for the cases where you want a component to diverge from the global palette without touching anything else:</p>
-            <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;font-size:0.85rem;overflow-x:auto;"><code>/* css/calendar.scss */
-.cal {
-  --cal-accent: var(--accent-color);
-}</code></pre>
+            <div id="code-component-token"></div>
 
             <h2>Semantic tokens</h2>
             <p>Defined on <code>:root</code> in <code>properties.scss</code>. Colour tokens have a separate dark-mode value; spacing/radius tokens don't change with the theme.</p>
@@ -196,16 +213,7 @@
 
             <h3>Touch targets</h3>
             <p>On touch screens (<code>pointer: coarse</code>) buttons, fields, tabs, menu items and paging buttons are at least <code>$touch-target</code> (44px) tall. Small icon buttons (close, copy, theme toggle, legend items) keep their look and get an invisible 44px hit area instead. Use the mixins for your own controls:</p>
-            <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;font-size:0.85rem;overflow-x:auto;"><code>@use "@dodlhuat/basix/css/mixins" as *;
-
-// Invisible 44px ::before on touch screens
-.my-icon-button {
-  @include touch-hit-area;
-}
-
-@include coarse-pointer {
-  .my-row { min-height: $touch-target; }
-}</code></pre>
+            <div id="code-touch-mixins"></div>
 
             <h3>State classes</h3>
             <p>Components mark state with <code>is-*</code> classes: <code>is-open</code>, <code>is-visible</code>, <code>is-active</code>, <code>is-selected</code>, <code>is-expanded</code>, <code>is-current</code>, <code>is-completed</code>. Until the next major version they also set the old bare class (<code>open</code>, <code>active</code>, <code>selected</code>, <code>expanded</code>, <code>current</code>, <code>completed</code>, <code>show</code> on the toast, <code>current-slide</code> on carousel indicators), and the CSS accepts both — so markup or styles written against the old names keep working. Use <code>is-*</code> in new code.</p>
@@ -302,12 +310,7 @@
                 </tbody>
             </table>
             <p>All of the above carry <code>!default</code>, so they can be configured from a consuming stylesheet without forking the file:</p>
-            <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;font-size:0.85rem;overflow-x:auto;"><code>// your-entry.scss
-@use "@dodlhuat/basix/css/style" with (
-  $spacing: 1.25rem,
-  $border-radius: 0.5rem,
-  $bp-md: 800px
-);</code></pre>
+            <div id="code-scss-config"></div>
 
             <h2>Runtime properties — don't override</h2>
             <p>Set by component JavaScript to position and animate individual elements. They aren't theming knobs — overriding them fights the component's own layout logic instead of customizing it:</p>

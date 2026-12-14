@@ -46,6 +46,8 @@ class Chart {
             yMax: options.yMax,
             iconBasePath: options.iconBasePath ?? 'svg-icons/',
             emptyMessage: options.emptyMessage ?? 'No data to display',
+            label: options.label ?? '',
+            totalLabel: options.totalLabel ?? 'Total',
             onPointClick: options.onPointClick ?? (() => { }),
         };
         this.render();
@@ -655,7 +657,7 @@ class Chart {
         return rect;
     }
     buildChartLabel() {
-        const base = this.opts.title || Chart.TYPE_LABELS[this.opts.type];
+        const base = this.opts.title || this.opts.label || Chart.TYPE_LABELS[this.opts.type];
         const names = this.opts.type === 'pie' ? (this.opts.series[0]?.data.map((d) => d.label) ?? []) : this.opts.series.map((s) => s.name);
         const joined = names.filter(Boolean).join(', ');
         return joined ? `${base}: ${joined}` : base;
@@ -734,7 +736,7 @@ class Chart {
         }
         else {
             this.donutCenterValueEl.textContent = this.fmt(total);
-            this.donutCenterLabelEl.textContent = 'Total';
+            this.donutCenterLabelEl.textContent = this.opts.totalLabel;
         }
     }
     bindInteraction(el, ariaLabel, tipHtml, activate, onHover) {

@@ -2,8 +2,9 @@ class Scroll {
     static to(target, options = {}) {
         const fixedHeader = document.querySelector('.main-header');
         const offset = fixedHeader ? fixedHeader.offsetHeight : 0;
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
         const settings = {
-            behavior: 'smooth',
+            behavior: reduceMotion ? 'auto' : 'smooth',
             offset,
             block: 'start',
             ...options,

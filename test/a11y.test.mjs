@@ -76,7 +76,26 @@ test('FocusTrap wraps Tab and Shift+Tab at the edges', () => {
 
     page.querySelector('#first').focus();
     const middle = key(document.activeElement, 'Tab');
-    assert.equal(middle.defaultPrevented, false, 'Tab between inner elements is left to the browser');
+    assert.equal(middle.defaultPrevented, true, 'the trap moves focus itself, so a browser that skips buttons cannot leave');
+    assert.equal(document.activeElement.id, 'last');
+});
+
+test('FocusTrap treats a radio group as one Tab stop', () => {
+    const page = html(`<div id="dialog">
+        <button id="before">a</button>
+        <input type="radio" name="size" id="s"/><input type="radio" name="size" id="m" checked/><input type="radio" name="size" id="l"/>
+        <button id="after">b</button></div>`);
+    const trap = new FocusTrap(page.querySelector('#dialog'));
+    trap.activate();
+    cleanup.push(() => trap.deactivate());
+
+    page.querySelector('#before').focus();
+    key(document.activeElement, 'Tab');
+    assert.equal(document.activeElement.id, 'm', 'the checked radio is the stop');
+    key(document.activeElement, 'Tab');
+    assert.equal(document.activeElement.id, 'after');
+    key(document.activeElement, 'Tab', { shiftKey: true });
+    assert.equal(document.activeElement.id, 'm');
 });
 
 test('FocusTrap focuses the container when it has nothing focusable', () => {

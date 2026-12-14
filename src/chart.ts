@@ -44,6 +44,10 @@ interface ChartOptions {
     iconBasePath?: string;
     /** Message shown when there is no data to render. Default: 'No data to display' */
     emptyMessage?: string;
+    /** Accessible name of the chart when it has no title, followed by the series names. Default by type, e.g. `'Line chart'`. */
+    label?: string;
+    /** Label under the total in the centre of a donut. Default `'Total'`. */
+    totalLabel?: string;
     onPointClick?: (series: ChartSeries, point: ChartDataPoint, index: number) => void;
 }
 
@@ -119,6 +123,8 @@ class Chart {
             yMax: options.yMax,
             iconBasePath: options.iconBasePath ?? 'svg-icons/',
             emptyMessage: options.emptyMessage ?? 'No data to display',
+            label: options.label ?? '',
+            totalLabel: options.totalLabel ?? 'Total',
             onPointClick: options.onPointClick ?? (() => {}),
         };
 
@@ -840,7 +846,7 @@ class Chart {
     }
 
     private buildChartLabel(): string {
-        const base = this.opts.title || Chart.TYPE_LABELS[this.opts.type];
+        const base = this.opts.title || this.opts.label || Chart.TYPE_LABELS[this.opts.type];
         const names = this.opts.type === 'pie' ? (this.opts.series[0]?.data.map((d) => d.label) ?? []) : this.opts.series.map((s) => s.name);
         const joined = names.filter(Boolean).join(', ');
         return joined ? `${base}: ${joined}` : base;
@@ -926,7 +932,7 @@ class Chart {
             this.donutCenterLabelEl.textContent = point.label;
         } else {
             this.donutCenterValueEl.textContent = this.fmt(total);
-            this.donutCenterLabelEl.textContent = 'Total';
+            this.donutCenterLabelEl.textContent = this.opts.totalLabel;
         }
     }
 

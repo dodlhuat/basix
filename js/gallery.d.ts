@@ -1,3 +1,4 @@
+import { type LightboxLabels } from './lightbox.js';
 interface ImageData {
     src: string;
     title: string;
@@ -10,6 +11,7 @@ interface MasonryGalleryOptions {
     loaderSelector?: string;
     reload?: number;
     enableLightbox?: boolean;
+    lightboxLabels?: Partial<LightboxLabels>;
 }
 declare class MasonryGallery {
     private container;

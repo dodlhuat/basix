@@ -21,12 +21,57 @@ interface FileValidationErrorDetail {
     reason: 'size' | 'type';
 }
 
+/** Built-in texts, for translation. */
+interface FileUploaderLabels {
+    /** Upload button with files queued. Default `(count) => \`Upload ${count} File(s)\``. */
+    upload: (count: number) => string;
+    /** Upload button with no files. Default `'Upload Files'`. */
+    uploadEmpty: string;
+    /** Upload button while uploading. Default `'Uploading...'`. */
+    uploading: string;
+    /** Upload button when all uploads are done. Default `'Upload Complete'`. */
+    uploadComplete: string;
+    /** Status of a queued file. Default `'Waiting...'`. */
+    waiting: string;
+    /** Default `'Completed'`. */
+    completed: string;
+    /** Default `'Failed'`. */
+    failed: string;
+    /** Default `'Network Error'`. */
+    networkError: string;
+    /** Default `'Cancelled'`. */
+    cancelled: string;
+    /** Accessible name of a file's remove button. Default `(name) => \`Remove ${name}\``. */
+    remove: (fileName: string) => string;
+    /** Accessible name of a file's progress bar. Default `(name) => \`Upload ${name}\``. */
+    progress: (fileName: string) => string;
+    /** Size units, smallest first. Default `['Bytes', 'KB', 'MB', 'GB', 'TB']`. */
+    sizeUnits: [string, string, string, string, string];
+}
+
 /** Configuration options for the FileUploader. */
 interface FileUploaderConfig {
     uploadUrl?: string;
     maxFileSize?: number;
     allowedTypes?: string[];
+    /** Built-in texts, for translation; missing entries keep their English default. */
+    labels?: Partial<FileUploaderLabels>;
 }
+
+const DEFAULT_LABELS: FileUploaderLabels = {
+    upload: (count) => `Upload ${count} File${count === 1 ? '' : 's'}`,
+    uploadEmpty: 'Upload Files',
+    uploading: 'Uploading...',
+    uploadComplete: 'Upload Complete',
+    waiting: 'Waiting...',
+    completed: 'Completed',
+    failed: 'Failed',
+    networkError: 'Network Error',
+    cancelled: 'Cancelled',
+    remove: (fileName) => `Remove ${fileName}`,
+    progress: (fileName) => `Upload ${fileName}`,
+    sizeUnits: ['Bytes', 'KB', 'MB', 'GB', 'TB'],
+};
 
 /** Drag-and-drop file uploader with progress tracking and XHR-based uploads. */
 class FileUploader {
@@ -39,6 +84,7 @@ class FileUploader {
     private uploadUrl: string;
     private maxFileSize?: number;
     private allowedTypes?: string[];
+    private readonly labels: FileUploaderLabels;
     private xhrAborts: Map<string, () => void> = new Map();
     private listeners = new ListenerGroup();
     private addedDropZoneRole = false;
@@ -70,6 +116,7 @@ class FileUploader {
         this.uploadUrl = config.uploadUrl ?? 'https://httpbin.org/post';
         this.maxFileSize = config.maxFileSize;
         this.allowedTypes = config.allowedTypes;
+        this.labels = { ...DEFAULT_LABELS, ...config.labels };
 
         // The drop zone is usually a div; make it a keyboard-operable button that opens the file dialog.
         if (this.dropZone.tagName !== 'BUTTON') {
@@ -140,13 +187,13 @@ class FileUploader {
                 if (this.files.size === 0) return;
 
                 this.uploadBtn.disabled = true;
-                this.uploadBtn.textContent = 'Uploading...';
+                this.uploadBtn.textContent = this.labels.uploading;
 
                 const uploadPromises = Array.from(this.files.values()).map(({ file, element }) => this.uploadFile(file, element));
 
                 const results = await Promise.allSettled(uploadPromises);
 
-                this.uploadBtn.textContent = 'Upload Complete';
+                this.uploadBtn.textContent = this.labels.uploadComplete;
 
                 setTimeout(() => {
                     this.dispatchUploadCompletedEvent(results);
@@ -215,17 +262,17 @@ class FileUploader {
             <span class="file-size">${this.formatSize(file.size)}</span>
           </div>
         </div>
-        <button class="remove-btn" type="button" aria-label="Remove ${escapeAttr(file.name)}">
+        <button class="remove-btn" type="button" aria-label="${escapeAttr(this.labels.remove(file.name))}">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
-      <div class="progress-container" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Upload ${escapeAttr(file.name)}">
+      <div class="progress-container" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${escapeAttr(this.labels.progress(file.name))}">
         <div class="progress-bar"></div>
       </div>
-      <div class="status-text">Waiting...</div>
+      <div class="status-text">${escapeHtml(this.labels.waiting)}</div>
     `;
 
         const removeBtn = item.querySelector<HTMLButtonElement>('.remove-btn');
@@ -276,8 +323,8 @@ class FileUploader {
                     progressBar.style.width = '100%';
                     progressContainer.setAttribute('aria-valuenow', '100');
                     progressBar.style.backgroundColor = 'var(--success)';
-                    statusText.textContent = 'Completed';
-                    announce(`${file.name}: Completed`);
+                    statusText.textContent = this.labels.completed;
+                    announce(`${file.name}: ${this.labels.completed}`);
                     statusText.classList.add('success');
                     try {
                         resolve(JSON.parse(xhr.responseText));
@@ -286,8 +333,8 @@ class FileUploader {
                     }
                 } else {
                     progressBar.style.backgroundColor = 'var(--error)';
-                    statusText.textContent = 'Failed';
-                    announce(`${file.name}: Failed`, 'assertive');
+                    statusText.textContent = this.labels.failed;
+                    announce(`${file.name}: ${this.labels.failed}`, 'assertive');
                     statusText.classList.add('error');
                     removeBtn.style.display = 'flex';
                     reject(new Error(`Upload failed: ${xhr.statusText}`));
@@ -297,8 +344,8 @@ class FileUploader {
             xhr.addEventListener('error', () => {
                 this.xhrAborts.delete(key);
                 progressBar.style.backgroundColor = 'var(--error)';
-                statusText.textContent = 'Network Error';
-                announce(`${file.name}: Network Error`, 'assertive');
+                statusText.textContent = this.labels.networkError;
+                announce(`${file.name}: ${this.labels.networkError}`, 'assertive');
                 statusText.classList.add('error');
                 removeBtn.style.display = 'flex';
                 reject(new Error('Network error'));
@@ -306,7 +353,7 @@ class FileUploader {
 
             xhr.addEventListener('abort', () => {
                 this.xhrAborts.delete(key);
-                statusText.textContent = 'Cancelled';
+                statusText.textContent = this.labels.cancelled;
                 statusText.classList.add('error');
                 removeBtn.style.display = 'flex';
                 reject(new Error('Upload aborted'));
@@ -333,7 +380,7 @@ class FileUploader {
 
     private updateUploadButton(): void {
         this.uploadBtn.disabled = this.files.size === 0;
-        this.uploadBtn.textContent = this.files.size > 0 ? `Upload ${this.files.size} File${this.files.size === 1 ? '' : 's'}` : 'Upload Files';
+        this.uploadBtn.textContent = this.files.size > 0 ? this.labels.upload(this.files.size) : this.labels.uploadEmpty;
     }
 
     private dispatchUploadCompletedEvent(results: PromiseSettledResult<unknown>[]): void {
@@ -347,9 +394,9 @@ class FileUploader {
     }
 
     private formatSize(bytes: number): string {
-        if (bytes === 0) return '0 Bytes';
+        const sizes = this.labels.sizeUnits;
+        if (bytes === 0) return `0 ${sizes[0]}`;
         const k = 1024;
-        const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'] as const;
         const i = Math.floor(Math.log(bytes) / Math.log(k));
         return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
     }
@@ -365,4 +412,4 @@ class FileUploader {
 }
 
 export { FileUploader };
-export type { FileUploaderConfig, UploadCompletedDetail, FileValidationErrorDetail };
+export type { FileUploaderConfig, FileUploaderLabels, UploadCompletedDetail, FileValidationErrorDetail };

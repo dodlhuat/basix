@@ -148,6 +148,17 @@ slider.destroy();`, 'js');
                     <tr><td><code>RangeSliderRange.initAll(selector?)</code></td><td>Initialises all matching containers. Default: <code>'.range-slider--range'</code>.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>Each slider is a native <code>&lt;input type="range"&gt;</code>, so arrows, PageUp/PageDown and Home/End work and screen readers announce the value. Give every input a name (<code>aria-label</code> or a <code>&lt;label&gt;</code>); the two inputs of a range need different names, such as "Minimum value" and "Maximum value". When the number alone is unclear, set <code>aria-valuetext</code> ("€ 25"). The two-handle slider is at least 24px tall, and on touch screens the thumb is 24px.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>←</kbd> / <kbd>→</kbd>, <kbd>↑</kbd> / <kbd>↓</kbd></td><td>One step down / up</td></tr>
+                    <tr><td><kbd>PageDown</kbd> / <kbd>PageUp</kbd></td><td>A larger step</td></tr>
+                    <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Minimum / maximum</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

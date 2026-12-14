@@ -1,11 +1,24 @@
 import { Select } from './select.js';
 import { ListenerGroup } from './listeners.js';
+const DEFAULT_LABELS = {
+    search: 'Search...',
+    searchLabel: 'Search table',
+    pageSize: 'Page Size',
+    perPage: (size) => `${size} per page`,
+    noResults: 'No results found',
+    info: (from, to, total) => `Showing ${from} to ${to} of ${total} entries`,
+    pagination: 'Pagination',
+    previous: 'Previous',
+    next: 'Next',
+    page: (page) => `Page ${page}`,
+};
 class Table {
     container;
     data;
     columns;
     pageSize;
     iconBasePath;
+    labels;
     currentPage;
     sortColumn;
     sortDirection;
@@ -24,6 +37,7 @@ class Table {
         this.columns = options.columns ?? [];
         this.pageSize = options.pageSize ?? 10;
         this.iconBasePath = options.iconBasePath ?? 'svg-icons/';
+        this.labels = { ...DEFAULT_LABELS, ...options.labels };
         this.currentPage = 1;
         this.sortColumn = null;
         this.sortDirection = 'asc';
@@ -70,8 +84,8 @@ class Table {
         controlsDiv.className = 'table-controls';
         const searchInput = document.createElement('input');
         searchInput.type = 'search';
-        searchInput.placeholder = 'Search...';
-        searchInput.setAttribute('aria-label', 'Search table');
+        searchInput.placeholder = this.labels.search;
+        searchInput.setAttribute('aria-label', this.labels.searchLabel);
         searchInput.className = 'search-input';
         searchInput.addEventListener('input', (e) => {
             this.handleSearch(e.target.value);
@@ -80,14 +94,14 @@ class Table {
         const selectGroup = document.createElement('div');
         selectGroup.className = 'select-group';
         const label = document.createElement('label');
-        label.textContent = 'Page Size';
+        label.textContent = this.labels.pageSize;
         selectGroup.appendChild(label);
         const pageSizeSelect = document.createElement('select');
         pageSizeSelect.className = 'page-size-select';
         [5, 10, 20, 50].forEach((size) => {
             const option = document.createElement('option');
             option.value = String(size);
-            option.textContent = `${size} per page`;
+            option.textContent = this.labels.perPage(size);
             option.selected = size === this.pageSize;
             pageSizeSelect.appendChild(option);
         });
@@ -132,7 +146,7 @@ class Table {
         this.container.appendChild(wrapper);
         const paginationDiv = document.createElement('nav');
         paginationDiv.className = 'pagination';
-        paginationDiv.setAttribute('aria-label', 'Pagination');
+        paginationDiv.setAttribute('aria-label', this.labels.pagination);
         this.container.appendChild(paginationDiv);
         this.tableBody = tbody;
         this.tableHeader = thead;
@@ -192,7 +206,7 @@ class Table {
             const tr = document.createElement('tr');
             const td = document.createElement('td');
             td.colSpan = this.columns.length;
-            td.textContent = 'No results found';
+            td.textContent = this.labels.noResults;
             td.style.textAlign = 'center';
             tr.appendChild(td);
             this.tableBody.appendChild(tr);
@@ -227,7 +241,7 @@ class Table {
         const info = document.createElement('div');
         info.className = 'pagination-info';
         info.setAttribute('role', 'status');
-        info.textContent = `Showing ${startIndex + 1} to ${endIndex} of ${totalItems} entries`;
+        info.textContent = this.labels.info(startIndex + 1, endIndex, totalItems);
         this.paginationContainer.appendChild(info);
         const buttonsDiv = document.createElement('div');
         buttonsDiv.className = 'pagination-buttons';
@@ -235,7 +249,7 @@ class Table {
         const prevBtn = document.createElement('button');
         prevBtn.type = 'button';
         prevBtn.className = 'page-btn';
-        prevBtn.textContent = 'Previous';
+        prevBtn.textContent = this.labels.previous;
         prevBtn.disabled = this.currentPage === 1;
         prevBtn.addEventListener('click', () => this.setPage(this.currentPage - 1), sig);
         buttonsDiv.appendChild(prevBtn);
@@ -249,7 +263,7 @@ class Table {
             btn.type = 'button';
             btn.className = `page-btn${i === this.currentPage ? ' is-active active' : ''}`;
             btn.textContent = String(i);
-            btn.setAttribute('aria-label', `Page ${i}`);
+            btn.setAttribute('aria-label', this.labels.page(i));
             if (i === this.currentPage)
                 btn.setAttribute('aria-current', 'page');
             btn.addEventListener('click', () => this.setPage(i), sig);
@@ -258,7 +272,7 @@ class Table {
         const nextBtn = document.createElement('button');
         nextBtn.type = 'button';
         nextBtn.className = 'page-btn';
-        nextBtn.textContent = 'Next';
+        nextBtn.textContent = this.labels.next;
         nextBtn.disabled = this.currentPage === totalPages;
         nextBtn.addEventListener('click', () => this.setPage(this.currentPage + 1), sig);
         buttonsDiv.appendChild(nextBtn);

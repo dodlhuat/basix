@@ -8,9 +8,15 @@ interface PushMenuElements {
 }
 interface PushMenuOptions {
     iconBasePath?: string;
+    backLabel?: string;
+    menuLabel?: string;
 }
 declare class PushMenu {
     private static iconBasePath;
+    private static backLabel;
+    private static menuLabel;
+    private static openers;
+    private static releaseDismiss;
     private static elements;
     private static initialized;
     private static panelStack;
@@ -24,6 +30,8 @@ declare class PushMenu {
     private static resetPanels;
     private static handleNavigationChange;
     static pushToggle(): void;
+    private static syncOpenState;
+    private static nameToggle;
     private static clickNav;
     private static handleBackdropClick;
     static open(): void;

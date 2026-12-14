@@ -130,6 +130,9 @@
                 <svg class="icon-svg icon-toggle is-active" width="28" height="28" onclick="this.classList.toggle('is-active')"><use href="#star"/></svg>
                 <svg class="icon-svg icon-toggle" width="28" height="28" onclick="this.classList.toggle('is-active')"><use href="#bookmark_check"/></svg>
             </div>
+
+            <h2>Accessibility</h2>
+            <p>Icons next to text are decoration: add <code>aria-hidden="true"</code> to the <code>&lt;svg&gt;</code> so screen readers skip them. An icon that is the only content of a button or link does not name it: put the name on the control (<code>aria-label="Close"</code>) and still hide the icon. An icon that carries meaning on its own (a status icon without text) needs <code>role="img"</code> and an <code>aria-label</code>. Icons inherit <code>currentColor</code>, so they follow the text colour and its contrast.</p>
         </main>
     </div>
 </div>

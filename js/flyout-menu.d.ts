@@ -7,6 +7,7 @@ interface FlyoutMenuOptions {
     linkSelector?: string;
     direction?: 'right' | 'left';
     title?: string;
+    closeLabel?: string;
     footerText?: string;
     enableHeader?: boolean;
     enableFooter?: boolean;

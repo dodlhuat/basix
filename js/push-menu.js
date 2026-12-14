@@ -1,7 +1,12 @@
 import { ListenerGroup } from './listeners.js';
 import { escapeAttr } from './utils.js';
+import { pushDismiss } from './a11y.js';
 class PushMenu {
     static iconBasePath = 'svg-icons/';
+    static backLabel = 'Back';
+    static menuLabel = 'Menu';
+    static openers = new WeakMap();
+    static releaseDismiss = null;
     static elements = {
         navigation: null,
         content: null,
@@ -20,11 +25,15 @@ class PushMenu {
             return;
         }
         this.iconBasePath = options.iconBasePath ?? 'svg-icons/';
+        this.backLabel = options.backLabel ?? 'Back';
+        this.menuLabel = options.menuLabel ?? 'Menu';
         this.refresh();
         if (!this.elements.navigation || !this.elements.content) {
             throw new Error('PushMenu: Required elements not found (.navigation, .push-content)');
         }
         this.buildPanels();
+        this.nameToggle();
+        this.syncOpenState(this.isOpen());
         const sig = { signal: this.listeners.signal };
         this.elements.navigation.addEventListener('change', () => this.handleNavigationChange(), sig);
         this.elements.backdrop?.addEventListener('click', () => this.handleBackdropClick(), sig);
@@ -61,8 +70,9 @@ class PushMenu {
                 const header = document.createElement('div');
                 header.classList.add('push-menu-panel-header');
                 const backBtn = document.createElement('button');
+                backBtn.type = 'button';
                 backBtn.classList.add('push-menu-back');
-                backBtn.setAttribute('aria-label', 'Back');
+                backBtn.setAttribute('aria-label', PushMenu.backLabel);
                 backBtn.innerHTML = `<svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(PushMenu.iconBasePath)}icons.svg#chevron_left"/></svg>`;
                 header.addEventListener('click', () => PushMenu.goBack());
                 const titleEl = document.createElement('span');
@@ -72,8 +82,10 @@ class PushMenu {
                 header.appendChild(titleEl);
                 subPanel.appendChild(header);
                 subPanel.appendChild(childUl);
+                subPanel.inert = true;
                 this.elements.menu?.appendChild(subPanel);
-                const trigger = document.createElement('span');
+                const trigger = document.createElement('button');
+                trigger.type = 'button';
                 trigger.classList.add('push-menu-item');
                 trigger.textContent = title;
                 const chevron = document.createElement('span');
@@ -87,6 +99,7 @@ class PushMenu {
                 else {
                     li.prepend(trigger);
                 }
+                this.openers.set(subPanel, trigger);
                 trigger.addEventListener('click', () => PushMenu.openPanel(subPanel));
                 this.extractSubPanels(subPanel, level + 1);
             }
@@ -96,8 +109,11 @@ class PushMenu {
         const currentPanel = this.panelStack[this.panelStack.length - 1];
         currentPanel.classList.remove('is-active');
         currentPanel.classList.add('is-prev');
+        currentPanel.inert = true;
         panel.classList.add('is-active');
+        panel.inert = false;
         this.panelStack.push(panel);
+        panel.querySelector('.push-menu-back')?.focus({ preventScroll: true });
     }
     static goBack() {
         if (this.panelStack.length <= 1)
@@ -105,8 +121,11 @@ class PushMenu {
         const currentPanel = this.panelStack.pop();
         const prevPanel = this.panelStack[this.panelStack.length - 1];
         currentPanel.classList.remove('is-active');
+        currentPanel.inert = true;
         prevPanel.classList.remove('is-prev');
         prevPanel.classList.add('is-active');
+        prevPanel.inert = false;
+        this.openers.get(currentPanel)?.focus({ preventScroll: true });
     }
     static resetPanels() {
         const menu = this.elements.menu;
@@ -118,6 +137,7 @@ class PushMenu {
                 panel.classList.remove('is-active', 'is-prev');
                 if (index === 0)
                     panel.classList.add('is-active');
+                panel.inert = index !== 0;
             });
             if (panels[0]) {
                 this.panelStack = [panels[0]];
@@ -146,6 +166,7 @@ class PushMenu {
         this.elements.menu.classList.toggle('pushed', !isPushed);
         this.elements.header?.classList.toggle('pushed', !isPushed);
         this.elements.backdrop?.classList.toggle('pushed', !isPushed);
+        this.syncOpenState(!isPushed);
         if (this.elements.controlIcon) {
             const iconName = isPushed ? 'menu' : 'menu_open';
             const useEl = this.elements.controlIcon.querySelector('use');
@@ -159,6 +180,32 @@ class PushMenu {
                 this.elements.controlIcon.classList.add(`icon-${iconName}`);
             }
         }
+    }
+    static syncOpenState(open) {
+        if (this.elements.menu)
+            this.elements.menu.inert = !open;
+        const toggle = this.elements.navigation;
+        if (toggle instanceof HTMLInputElement)
+            toggle.checked = open;
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        if (open) {
+            this.releaseDismiss = pushDismiss(() => {
+                if (toggle instanceof HTMLInputElement)
+                    toggle.click();
+                else
+                    this.close();
+                toggle?.focus();
+            });
+        }
+    }
+    static nameToggle() {
+        const toggle = this.elements.navigation;
+        if (!toggle || toggle.hasAttribute('aria-label') || toggle.hasAttribute('aria-labelledby'))
+            return;
+        const labels = toggle instanceof HTMLInputElement ? Array.from(toggle.labels ?? []) : [];
+        if (!labels.some((label) => label.textContent?.trim()))
+            toggle.setAttribute('aria-label', this.menuLabel);
     }
     static clickNav() {
         PushMenu.elements.navigation.click();
@@ -188,6 +235,10 @@ class PushMenu {
         this.clickNavListeners?.destroy();
         this.clickNavListeners = null;
         this.close();
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        if (this.elements.menu)
+            this.elements.menu.inert = false;
         this.elements = {
             navigation: null,
             content: null,

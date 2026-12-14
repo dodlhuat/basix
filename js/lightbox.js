@@ -1,6 +1,12 @@
 import { ListenerGroup } from './listeners.js';
 import { FocusTrap, pushDismiss } from './a11y.js';
 import { escapeAttr } from './utils.js';
+const DEFAULT_LABELS = {
+    dialog: 'Image lightbox',
+    close: 'Close lightbox',
+    previous: 'Previous image',
+    next: 'Next image',
+};
 class Lightbox {
     images;
     currentIndex;
@@ -8,6 +14,7 @@ class Lightbox {
     onOpen;
     onClose;
     iconBasePath;
+    labels;
     wrapper = null;
     imgEl = null;
     captionEl = null;
@@ -29,6 +36,7 @@ class Lightbox {
         this.onOpen = options.onOpen;
         this.onClose = options.onClose;
         this.iconBasePath = options.iconBasePath ?? 'svg-icons/';
+        this.labels = { ...DEFAULT_LABELS, ...options.labels };
     }
     show() {
         this.hide();
@@ -36,7 +44,7 @@ class Lightbox {
         wrapper.className = 'lightbox-wrapper';
         wrapper.setAttribute('role', 'dialog');
         wrapper.setAttribute('aria-modal', 'true');
-        wrapper.setAttribute('aria-label', 'Image lightbox');
+        wrapper.setAttribute('aria-label', this.labels.dialog);
         wrapper.setAttribute('tabindex', '-1');
         wrapper.innerHTML = this.buildTemplate();
         document.body.append(wrapper);
@@ -223,7 +231,7 @@ class Lightbox {
     buildTemplate() {
         const icon = (name) => `<svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(this.iconBasePath)}icons.svg#${name}"/></svg>`;
         return `
-            ${this.closeable ? `<button class="lightbox-close" aria-label="Close lightbox">${icon('close')}</button>` : ''}
+            ${this.closeable ? `<button class="lightbox-close" aria-label="${escapeAttr(this.labels.close)}">${icon('close')}</button>` : ''}
             <div class="lightbox" role="document">
                 <div class="lightbox-img-wrap">
                     <div class="lightbox-spinner"><div class="spinner"></div></div>
@@ -232,16 +240,16 @@ class Lightbox {
                 <p class="lightbox-caption" hidden></p>
                 <div class="lightbox-counter" hidden></div>
             </div>
-            <button class="lightbox-prev" aria-label="Previous image" hidden>
+            <button class="lightbox-prev" aria-label="${escapeAttr(this.labels.previous)}" hidden>
                 ${icon('chevron_left')}
             </button>
-            <button class="lightbox-next" aria-label="Next image" hidden>
+            <button class="lightbox-next" aria-label="${escapeAttr(this.labels.next)}" hidden>
                 ${icon('chevron_right')}
             </button>
             <div class="lightbox-background"></div>
         `;
     }
-    static bind(selector = '[data-lightbox]', iconBasePath) {
+    static bind(selector = '[data-lightbox]', iconBasePath, labels) {
         const elements = document.querySelectorAll(selector);
         const groups = new Map();
         elements.forEach((el) => {
@@ -263,6 +271,7 @@ class Lightbox {
                         images: items.map((i) => i.image),
                         startIndex: idx,
                         iconBasePath,
+                        labels,
                     }).show();
                 });
             });

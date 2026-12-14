@@ -3,6 +3,7 @@ interface EditorOptions {
     root?: string | HTMLElement;
     label?: string;
     toolbarLabel?: string;
+    clearConfirm?: string;
 }
 declare class Editor {
     private readonly root;
@@ -15,6 +16,7 @@ declare class Editor {
     private redoStack;
     private listeners;
     private toolbarFocus;
+    private readonly clearConfirm;
     constructor(options?: EditorOptions);
     private q;
     private qAll;

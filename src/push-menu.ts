@@ -1,5 +1,6 @@
 import { ListenerGroup } from './listeners.js';
 import { escapeAttr } from './utils.js';
+import { pushDismiss } from './a11y.js';
 
 /** DOM element references managed by the PushMenu static class. */
 interface PushMenuElements {
@@ -15,11 +16,20 @@ interface PushMenuElements {
 interface PushMenuOptions {
     /** Base path to the SVG icon sprite. Default: 'svg-icons/' */
     iconBasePath?: string;
+    /** Accessible name of the back button in a submenu header. Default `'Back'`. */
+    backLabel?: string;
+    /** Accessible name of the menu toggle, used when its markup provides none. Default `'Menu'`. */
+    menuLabel?: string;
 }
 
 /** Static class that manages a push-style side navigation panel. */
 class PushMenu {
     private static iconBasePath = 'svg-icons/';
+    private static backLabel = 'Back';
+    private static menuLabel = 'Menu';
+    // Submenu panel → the button that opened it, so going back returns focus there.
+    private static openers = new WeakMap<HTMLElement, HTMLElement>();
+    private static releaseDismiss: (() => void) | null = null;
 
     private static elements: PushMenuElements = {
         navigation: null,
@@ -42,6 +52,8 @@ class PushMenu {
         }
 
         this.iconBasePath = options.iconBasePath ?? 'svg-icons/';
+        this.backLabel = options.backLabel ?? 'Back';
+        this.menuLabel = options.menuLabel ?? 'Menu';
 
         this.refresh();
 
@@ -50,6 +62,8 @@ class PushMenu {
         }
 
         this.buildPanels();
+        this.nameToggle();
+        this.syncOpenState(this.isOpen());
 
         const sig = { signal: this.listeners.signal };
         this.elements.navigation.addEventListener('change', () => this.handleNavigationChange(), sig);
@@ -97,8 +111,9 @@ class PushMenu {
                 header.classList.add('push-menu-panel-header');
 
                 const backBtn = document.createElement('button');
+                backBtn.type = 'button';
                 backBtn.classList.add('push-menu-back');
-                backBtn.setAttribute('aria-label', 'Back');
+                backBtn.setAttribute('aria-label', PushMenu.backLabel);
                 backBtn.innerHTML = `<svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(PushMenu.iconBasePath)}icons.svg#chevron_left"/></svg>`;
                 header.addEventListener('click', () => PushMenu.goBack());
 
@@ -112,9 +127,12 @@ class PushMenu {
 
                 subPanel.appendChild(childUl);
 
+                subPanel.inert = true;
                 this.elements.menu?.appendChild(subPanel);
 
-                const trigger = document.createElement('span');
+                // A submenu is reached through a real button: keyboard users can focus and open it.
+                const trigger = document.createElement('button');
+                trigger.type = 'button';
                 trigger.classList.add('push-menu-item');
                 trigger.textContent = title;
 
@@ -130,6 +148,7 @@ class PushMenu {
                     li.prepend(trigger);
                 }
 
+                this.openers.set(subPanel, trigger);
                 trigger.addEventListener('click', () => PushMenu.openPanel(subPanel));
 
                 this.extractSubPanels(subPanel, level + 1);
@@ -142,10 +161,13 @@ class PushMenu {
 
         currentPanel.classList.remove('is-active');
         currentPanel.classList.add('is-prev');
+        currentPanel.inert = true;
 
         panel.classList.add('is-active');
+        panel.inert = false;
 
         this.panelStack.push(panel);
+        panel.querySelector<HTMLElement>('.push-menu-back')?.focus({ preventScroll: true });
     }
 
     public static goBack(): void {
@@ -155,8 +177,11 @@ class PushMenu {
         const prevPanel = this.panelStack[this.panelStack.length - 1];
 
         currentPanel.classList.remove('is-active');
+        currentPanel.inert = true;
         prevPanel.classList.remove('is-prev');
         prevPanel.classList.add('is-active');
+        prevPanel.inert = false;
+        this.openers.get(currentPanel)?.focus({ preventScroll: true });
     }
 
     private static resetPanels(): void {
@@ -168,6 +193,7 @@ class PushMenu {
             panels.forEach((panel, index) => {
                 panel.classList.remove('is-active', 'is-prev');
                 if (index === 0) panel.classList.add('is-active');
+                panel.inert = index !== 0;
             });
 
             if (panels[0]) {
@@ -202,6 +228,7 @@ class PushMenu {
         this.elements.menu.classList.toggle('pushed', !isPushed);
         this.elements.header?.classList.toggle('pushed', !isPushed);
         this.elements.backdrop?.classList.toggle('pushed', !isPushed);
+        this.syncOpenState(!isPushed);
 
         if (this.elements.controlIcon) {
             const iconName = isPushed ? 'menu' : 'menu_open';
@@ -216,6 +243,32 @@ class PushMenu {
                 this.elements.controlIcon.classList.add(`icon-${iconName}`);
             }
         }
+    }
+
+    // The closed menu is off-canvas: inert keeps its links out of the Tab order. Escape closes the open menu.
+    private static syncOpenState(open: boolean): void {
+        if (this.elements.menu) this.elements.menu.inert = !open;
+
+        const toggle = this.elements.navigation;
+        if (toggle instanceof HTMLInputElement) toggle.checked = open;
+
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        if (open) {
+            this.releaseDismiss = pushDismiss(() => {
+                if (toggle instanceof HTMLInputElement) toggle.click();
+                else this.close();
+                toggle?.focus();
+            });
+        }
+    }
+
+    // The usual toggle is a checkbox whose label holds only an icon; give it a name if the markup did not.
+    private static nameToggle(): void {
+        const toggle = this.elements.navigation;
+        if (!toggle || toggle.hasAttribute('aria-label') || toggle.hasAttribute('aria-labelledby')) return;
+        const labels = toggle instanceof HTMLInputElement ? Array.from(toggle.labels ?? []) : [];
+        if (!labels.some((label) => label.textContent?.trim())) toggle.setAttribute('aria-label', this.menuLabel);
     }
 
     private static clickNav(): void {
@@ -253,6 +306,9 @@ class PushMenu {
         this.clickNavListeners = null;
 
         this.close();
+        this.releaseDismiss?.();
+        this.releaseDismiss = null;
+        if (this.elements.menu) this.elements.menu.inert = false;
 
         this.elements = {
             navigation: null,

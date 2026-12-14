@@ -3,6 +3,12 @@ interface LightboxImage {
     alt?: string;
     caption?: string;
 }
+interface LightboxLabels {
+    dialog: string;
+    close: string;
+    previous: string;
+    next: string;
+}
 interface LightboxOptions {
     src?: string;
     alt?: string;
@@ -13,6 +19,7 @@ interface LightboxOptions {
     onOpen?: () => void;
     onClose?: () => void;
     iconBasePath?: string;
+    labels?: Partial<LightboxLabels>;
 }
 declare class Lightbox {
     private images;
@@ -21,6 +28,7 @@ declare class Lightbox {
     private readonly onOpen?;
     private readonly onClose?;
     private readonly iconBasePath;
+    private readonly labels;
     private wrapper;
     private imgEl;
     private captionEl;
@@ -45,6 +53,6 @@ declare class Lightbox {
     private handleBackgroundClick;
     private addTouchSupport;
     private buildTemplate;
-    static bind(selector?: string, iconBasePath?: string): void;
+    static bind(selector?: string, iconBasePath?: string, labels?: Partial<LightboxLabels>): void;
 }
-export { Lightbox, type LightboxOptions, type LightboxImage };
+export { Lightbox, type LightboxOptions, type LightboxImage, type LightboxLabels };

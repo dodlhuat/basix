@@ -1,5 +1,6 @@
 @use "properties";
 @use "parameters" as *;
+@use "mixins" as *;
 
 $menu-width: 280px;
 $menu-easing: $ease-in-out;
@@ -126,18 +127,18 @@ nav.push-menu {
   width: 100%;
 }
 
-nav li {
+nav.push-menu li {
   margin: 0;
   list-style: none;
 }
 
-nav ul {
+nav.push-menu ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-nav a,
+nav.push-menu a,
 .push-menu-item {
   color: var(--accent-color-text);
   font-size: $font-size-body;
@@ -166,8 +167,35 @@ nav a,
   }
 }
 
-nav li + li a,
-nav li + li .push-menu-item {
+// Submenu triggers are buttons: reset the global button look.
+button.push-menu-item {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: inherit;
+  line-height: inherit;
+  text-align: left;
+  white-space: normal;
+
+  &:hover:not(:disabled) {
+    color: var(--on-dark);
+    background: color-mix(in srgb, var(--on-dark) 6%, transparent);
+  }
+
+  &:active:not(:disabled) {
+    transform: none;
+    background: color-mix(in srgb, var(--on-dark) 10%, transparent);
+  }
+}
+
+nav.push-menu :is(a, .push-menu-item, .push-menu-back):focus-visible {
+  outline: 2px solid var(--on-dark);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+nav.push-menu li + li a,
+nav.push-menu li + li .push-menu-item {
   border-top: 1px solid color-mix(in srgb, var(--on-dark) 5.5%, transparent);
 }
 
@@ -202,8 +230,28 @@ nav li + li .push-menu-item {
     -webkit-tap-highlight-color: transparent;
   }
 
+  // Visually hidden but focusable, so the menu opens from the keyboard (Space); the icon label shows its focus.
   input[type="checkbox"] {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    opacity: 0;
+  }
+
+  input[type="checkbox"]:focus-visible + label {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+    border-radius: $radius-xs;
+  }
+
+  label {
+    @include touch-hit-area;
   }
 }
 

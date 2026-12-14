@@ -6,11 +6,24 @@ interface TableColumn {
 interface TableRow {
     [key: string]: string | number | boolean;
 }
+interface TableLabels {
+    search: string;
+    searchLabel: string;
+    pageSize: string;
+    perPage: (size: number) => string;
+    noResults: string;
+    info: (from: number, to: number, total: number) => string;
+    pagination: string;
+    previous: string;
+    next: string;
+    page: (page: number) => string;
+}
 interface TableOptions {
     data?: TableRow[];
     columns?: TableColumn[];
     pageSize?: number;
     iconBasePath?: string;
+    labels?: Partial<TableLabels>;
 }
 declare class Table {
     private container;
@@ -18,6 +31,7 @@ declare class Table {
     private columns;
     private pageSize;
     private readonly iconBasePath;
+    private readonly labels;
     private currentPage;
     private sortColumn;
     private sortDirection;
@@ -46,4 +60,4 @@ declare class Table {
     getData(): TableRow[];
     destroy(): void;
 }
-export { Table, type TableRow, type TableColumn, type TableOptions };
+export { Table, type TableRow, type TableColumn, type TableOptions, type TableLabels };

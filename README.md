@@ -88,6 +88,23 @@ Design-system consistency (UX plan, phase 4):
 - **Breaking (visual): plain checkboxes and radios** — the global field rule (full width, border, padding, focus shadow) no longer applies to `input[type=checkbox]` and `input[type=radio]`; outside `.form-check` and the legacy patterns they keep the browser's native look instead of a stretched text-field box.
 - **Docs** — the Customizing page documents the new tokens, the touch-target mixins and the state classes. The Timeline example in this README matched no styles (it had an unused `active` class and wrong class names) and has been corrected. The dismissible-alert demo uses the documented `.alert-dismissible` / `.alert-close` markup with an accessible name.
 
+Docs, localisation and quality checks (UX plan, phase 5):
+
+**Migration:** the JavaScript APIs only gained options. Check custom CSS in three places: links inside any `<nav>` are no longer styled by the push menu (see below); `.push-menu-item` submenu triggers are now `<button>`s instead of `<span>`s; and `.table-striped` uses a translucent stripe.
+
+- **Breaking (visual): push-menu styles no longer leak** — `push-menu.scss` styled every `nav a` on the page (uppercase, padding, full width, dividers), not only the push menu's. Those rules are now scoped to `nav.push-menu`. Navigation elsewhere, such as breadcrumbs and your own navs, shows its own styles. The list reset (`nav ul`, `nav li`: no bullets, indent or spacing) stays global, now as an intentional rule in `typography.scss`.
+- **`PushMenu`** — keyboard-operable: the `.navigation` toggle is visually hidden instead of `display: none`, so it can be focused (focus ring on its icon label) and gets the name "Menu" (new `menuLabel` option) when the markup has none. Submenu triggers are `<button>`s; opening one moves focus to the back button (new `backLabel`), going back returns focus to the trigger. **Breaking (behaviour):** the closed menu and the panels that are not shown are `inert`, so their links are no longer reachable with Tab. Escape closes the menu and returns focus to the toggle. `open()` and `close()` keep the toggle's checked state in sync.
+- **`FocusTrap`** (Modal, BottomSheet, Lightbox, Popover, SidebarNav, FlyoutMenu) — moves focus itself on every Tab instead of only at the edges. Safari skips buttons with Tab by default and could leave the dialog for the browser toolbar. A radio group is one Tab stop.
+- **`Toast`** — the auto-hide timer pauses while the pointer is over the toast or focus is inside it (WCAG 2.2.1).
+- **`Stepper`** — with `clickable: true`, steps get `role="button"`, a Tab stop, a focus ring and Enter/Space (they were mouse-only).
+- **`TimeSpanPicker`** — the end field gets `aria-invalid` when the range is invalid; new `invalidRangeMessage` option.
+- **`Scroll.to()`** — jumps instead of scrolling smoothly when the OS asks for reduced motion.
+- **`.form-check` radios** — WebKit drops `:focus-visible` after arrow keys, so a focused radio also shows its ring when the pointer is not over it.
+- **Translatable texts** — new `labels` options on `Table`, `FileUploader`, `Lightbox` (also `Lightbox.bind(selector, iconBasePath, labels)` and `MasonryGallery`'s `lightboxLabels`) and `CodeViewer` (new 4th argument `{ labels }`); new `closeLabel` on `FlyoutMenu` and `SidebarNav`; `label` and `totalLabel` on `Chart`; `clearConfirm` on `Editor`; `backLabel`/`menuLabel` on `PushMenu`. Every built-in text can now be replaced; the README *Localisation* section lists them per component. The CodeViewer copy button now says "Copied!" (was "copied!") and announces it. `CodeViewer` also accepts `scss` (highlighted as CSS), `shell` and `text`.
+- **`.table-striped`** — stripes use `--fill-neutral`, so they show on cards and in dark mode.
+- **Docs** — every component page has an *Accessibility* section (keys, roles, what to add in your own markup). The sidebar uses sentence case. The start page and the Customizing page use CodeViewer for their code. Demos were fixed to use correct semantics: progress bars have `role="progressbar"` and values, the skeleton has `aria-busy`, the chat has `role="log"` and sender names, and the clickable chips and the button group are `<button>`s with `aria-pressed`. The README examples for Progress and Chat Bubbles used class names that do not exist and have been corrected.
+- **Quality checks** — `make check` runs lint, typecheck, the unit tests in three time zones and the e2e suite. A new `reflow-320` e2e project audits every page at 320px (400% zoom). `make e2e-webkit` runs the suite in WebKit (desktop Safari and iPhone). `e2e/README.md` describes the release routine.
+
 ### 1.7.0 → 1.8.0
 
 Backward-compatible. No code changes are needed; pickers without the new options look and behave as before for mouse users. The markup of the popup gained ARIA roles and focusable buttons (see below), so check custom CSS that targets `.datepicker-month` / `.datepicker-year` as `div`s.
@@ -351,6 +368,36 @@ import { Modal }   from '@dodlhuat/basix/js/modal.js';
 
 # Available Components
 
+## Localisation
+
+Every text a component shows or announces can be replaced. Components with several texts take a `labels` (or `locales`) object; missing entries keep their default.
+
+| Component | Option | Default language |
+|---|---|---|
+| `Calendar` | `locale` (`CalendarLocale`: month and day names, buttons, accessible names) | German |
+| `Carousel` | `label`, `pauseLabel`, `playLabel`, `prevLabel`, `nextLabel`, `slideLabel(i, n)` | English |
+| `Chart` | `emptyMessage`, `label`, `totalLabel` | English |
+| `CodeViewer` | 4th argument `{ labels: { copy, copied, code(language) } }` | English |
+| `ColorPicker` | `labels` (`ColorPickerLabels`) | English |
+| `ContextMenu` | `label` | English |
+| `DatePicker` | `locales` (`DatePickerLocales`: month and day names, buttons, accessible names) | English |
+| `Editor` | `label`, `toolbarLabel`, `clearConfirm` | English |
+| `FileUploader` | `labels` (`FileUploaderLabels`) | English |
+| `FlyoutMenu` | `title`, `closeLabel`, `footerText` | English |
+| `GroupPicker` | `searchPlaceholder`, `selectAllLabel`, `deselectLabel`, `emptyLabel`, `selectionPlaceholder`, `removeLabel(label)` | German |
+| `Lightbox` / `MasonryGallery` | `labels` / `lightboxLabels` (`LightboxLabels`); `Lightbox.bind(selector, iconBasePath, labels)` | English |
+| `Modal`, `Toast`, `BottomSheet` | `closeLabel` (BottomSheet also `label`, `handleLabel`) | English |
+| `PushMenu` | `PushMenu.init({ backLabel, menuLabel })` | English |
+| `Select` | `optionsLabel`, `closeLabel` | English |
+| `SidebarNav` | `closeLabel` | English |
+| `Table` | `labels` (`TableLabels`) | English |
+| `TimeSpanPicker` | `fromString`, `toLabel`, `invalidRangeMessage` | English |
+| `TreeComponent` | `label` | English |
+| `VirtualDropdown` | `placeholder`, `label`, `searchPlaceholder`, `selectedLabel(count)` | English |
+| `Theme` | write the toggle's `aria-label` in your markup | English |
+
+Calendar and GroupPicker default to German for historical reasons; pass the texts explicitly for other languages.
+
 ## Layout
 
 ### Grid System
@@ -567,6 +614,10 @@ PushMenu.destroy();       // remove listeners and reset state
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `iconBasePath` | string | `'svg-icons/'` | Base path to the SVG icon sprite, used by sub-panel back/chevron icons |
+| `backLabel` | string | `'Back'` | Accessible name of the back button in a submenu |
+| `menuLabel` | string | `'Menu'` | Accessible name of the toggle when its markup has none |
+
+Keyboard: the toggle checkbox is focusable (Space opens and closes), submenu triggers are buttons, focus moves into a submenu and back out, Escape closes the menu. The closed menu and hidden panels are `inert`.
 
 Required selectors: `.navigation` (the checkbox), `.push-menu` (the `<nav>`), `.push-content` (the pushed content wrapper), `.main-header` (the top bar that moves with the content), `.push-menu-backdrop` (closes the menu on click).
 
@@ -1038,10 +1089,12 @@ Marker colours: `success`, `warning`, `error`, `accent`.
 The Progress Bar component displays task completion.
 
 ``` html
-<div class="progress-bar">
-    <div class="progress" style="height: 24px; width: 50%"></div>
+<div class="progress" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+    <div class="progress-bar" style="width: 50%"></div>
 </div>
 ```
+
+Fill colours: `.accent`, `.success`, `.warning`, `.error` on `.progress-bar`; `.animated` for an indeterminate bar (then leave out `aria-valuenow`). Give the bar `role="progressbar"`, a name and its value; update `aria-valuenow` together with the width.
 
 ### Placeholder / Skeleton
 
@@ -1050,6 +1103,8 @@ The Placeholder component creates skeleton loading states. Use `.placeholder` wi
 ``` html
 <span class="placeholder w-6"></span>
 ```
+
+Mark the region that is loading with `aria-busy="true"` and a visually hidden "Loading…", hide the placeholder shapes with `aria-hidden="true"`, and remove `aria-busy` when the content arrives.
 
 ---
 
@@ -1610,8 +1665,13 @@ const viewer = new CodeViewer('#output', '<div class="card">Hello</div>', 'html'
 new CodeViewer('#output', 'const x = 42;', 'javascript');
 new CodeViewer('#output', '.card { padding: 1rem; }', 'css');
 
+// Optional 4th argument: translated texts
+new CodeViewer('#output', 'const x = 42;', 'js', { labels: { copy: 'Kopieren', copied: 'Kopiert!', code: (lang) => `${lang}-Code` } });
+
 viewer.destroy(); // removes event listeners and clears the container
 ```
+
+The copy button announces "Copied!" to screen readers; the code area becomes a Tab stop while it scrolls horizontally.
 
 ### Editor
 
@@ -1729,17 +1789,26 @@ The Scrollbar component creates custom-styled scrollbars. Supports pointer/touch
 The Chat Bubbles component styles messaging interfaces.
 
 ``` html
-<div class="chat-container">
-    <div class="message message-incoming">
-        Hello!
-        <span class="message-meta">10:42 AM</span>
+<div class="chat" role="log" aria-label="Chat with Anna">
+    <div class="chat-message incoming">
+        <div class="chat-avatar" aria-hidden="true">A</div>
+        <div class="chat-bubble">
+            <span class="visually-hidden">Anna:</span>
+            <p>Hello!</p>
+            <time class="chat-time">10:42</time>
+        </div>
     </div>
-    <div class="message message-outgoing">
-        Hi there!
-        <span class="message-meta">10:43 AM</span>
+    <div class="chat-message outgoing">
+        <div class="chat-bubble">
+            <span class="visually-hidden">You:</span>
+            <p>Hi there!</p>
+            <time class="chat-time">10:43</time>
+        </div>
     </div>
 </div>
 ```
+
+Who wrote a message is shown only by its side, so name the sender in visually hidden text. `role="log"` reads new messages as they arrive.
 
 ### Carousel
 

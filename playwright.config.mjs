@@ -22,5 +22,14 @@ export default defineConfig({
         { name: 'desktop-light', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, colorScheme: 'light' } },
         { name: 'desktop-dark', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, colorScheme: 'dark' } },
         { name: 'mobile', use: { ...devices['Pixel 7'], colorScheme: 'light' } },
+        // 400% zoom on a 1280px screen: content must reflow without horizontal scrolling (WCAG 1.4.10).
+        { name: 'reflow-320', testMatch: 'pages.spec.mjs', use: { ...devices['Desktop Chrome'], viewport: { width: 320, height: 640 } } },
+        // Safari's engine, opt-in (needs `npx playwright install webkit`): E2E_WEBKIT=1 or `make e2e-webkit`.
+        ...(process.env.E2E_WEBKIT
+            ? [
+                  { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 }, colorScheme: 'light' } },
+                  { name: 'mobile-safari', use: { ...devices['iPhone 15'], colorScheme: 'light' } },
+              ]
+            : []),
     ],
 });

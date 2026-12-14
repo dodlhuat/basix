@@ -13,6 +13,7 @@ declare class Stepper {
     private readonly iconBasePath;
     private listeners;
     private injectedConnectors;
+    private buttonSteps;
     constructor(elementOrSelector: string | HTMLElement, options?: StepperOptions);
     private injectConnectors;
     private checkSvg;

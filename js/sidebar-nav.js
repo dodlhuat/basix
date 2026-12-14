@@ -21,6 +21,7 @@ class SidebarNav {
             swipeEdge: options.swipeEdge ?? 20,
             iconBasePath: options.iconBasePath ?? 'svg-icons/',
             activeSelector: options.activeSelector ?? '.is-active',
+            closeLabel: options.closeLabel ?? 'Close navigation',
         };
         this.nav = container?.querySelector('.sidebar-nav') ?? null;
         this.backdrop = container?.querySelector('.sidebar-backdrop') ?? null;
@@ -54,7 +55,7 @@ class SidebarNav {
         }, { ...sig, passive: true });
         this.closeBtn = document.createElement('button');
         this.closeBtn.className = 'sidebar-close';
-        this.closeBtn.setAttribute('aria-label', 'Close navigation');
+        this.closeBtn.setAttribute('aria-label', this.opts.closeLabel);
         this.closeBtn.innerHTML = `<svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(this.opts.iconBasePath)}icons.svg#close"/></svg>`;
         this.closeBtn.setAttribute('type', 'button');
         this.closeBtn.addEventListener('click', () => this.close(), sig);

@@ -1,5 +1,5 @@
 import { escapeAttr, escapeHtml } from './utils.js';
-import { Lightbox } from './lightbox.js';
+import { Lightbox, type LightboxLabels } from './lightbox.js';
 import { ListenerGroup } from './listeners.js';
 
 /** A single image record for MasonryGallery. */
@@ -17,6 +17,8 @@ interface MasonryGalleryOptions {
     loaderSelector?: string;
     reload?: number;
     enableLightbox?: boolean;
+    /** Built-in texts of the Lightbox, for translation. */
+    lightboxLabels?: Partial<LightboxLabels>;
 }
 
 /** Infinite-scroll masonry gallery that distributes images across dynamically sized columns. */
@@ -47,6 +49,7 @@ class MasonryGallery {
             reload: options.reload ?? 2,
             fetchFunction: options.fetchFunction,
             enableLightbox: options.enableLightbox ?? true,
+            lightboxLabels: options.lightboxLabels ?? {},
         };
 
         this.init();
@@ -215,6 +218,7 @@ class MasonryGallery {
                             caption: img.desc,
                         })),
                         startIndex: index,
+                        labels: this.options.lightboxLabels,
                     }).show();
                 };
                 // The card opens a dialog, so it is a keyboard button; the Lightbox returns focus to it on close.

@@ -105,6 +105,12 @@ $knob-size: calc(#{$switch-height} - #{$switch-inset * 2});
   input[type="radio"] {
     border-radius: 50%;
 
+    // WebKit drops :focus-visible when arrow keys move to the next radio; show the ring for any focus
+    // that the pointer did not just cause.
+    @at-root .form-check:not(:hover) > input[type="radio"]:focus {
+      @include focus-ring;
+    }
+
     &::before {
       width: 0.5rem;
       height: 0.5rem;

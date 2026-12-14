@@ -24,6 +24,7 @@ class FlyoutMenu {
             linkSelector: '.flyout-links > li > a',
             direction: 'right',
             title: 'Menu',
+            closeLabel: 'Close menu',
             footerText: '&copy; 2025 Brand Inc.',
             enableHeader: true,
             enableFooter: true,
@@ -121,7 +122,7 @@ class FlyoutMenu {
         header.className = 'flyout-header';
         header.innerHTML = `
             <span class="flyout-title">${escapeHtml(this.options.title)}</span>
-            <button type="button" class="close-menu" aria-label="Close menu">
+            <button type="button" class="close-menu" aria-label="${escapeHtml(this.options.closeLabel)}">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18"></line>

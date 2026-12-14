@@ -13,6 +13,30 @@ interface TableRow {
     [key: string]: string | number | boolean;
 }
 
+/** Built-in texts, for translation. */
+interface TableLabels {
+    /** Placeholder of the search field. Default `'Search...'`. */
+    search: string;
+    /** Accessible name of the search field. Default `'Search table'`. */
+    searchLabel: string;
+    /** Label of the page-size select. Default `'Page Size'`. */
+    pageSize: string;
+    /** Text of a page-size option. Default `(size) => \`${size} per page\``. */
+    perPage: (size: number) => string;
+    /** Shown when no row matches. Default `'No results found'`. */
+    noResults: string;
+    /** Result summary under the table. Default `(from, to, total) => \`Showing ${from} to ${to} of ${total} entries\``. */
+    info: (from: number, to: number, total: number) => string;
+    /** Accessible name of the pagination landmark. Default `'Pagination'`. */
+    pagination: string;
+    /** Default `'Previous'`. */
+    previous: string;
+    /** Default `'Next'`. */
+    next: string;
+    /** Accessible name of a page button. Default `(page) => \`Page ${page}\``. */
+    page: (page: number) => string;
+}
+
 /** Configuration options for a Table instance. */
 interface TableOptions {
     data?: TableRow[];
@@ -20,9 +44,24 @@ interface TableOptions {
     pageSize?: number;
     /** Folder that holds `icons.svg`, relative to the page; passed to the page-size Select. Default `'svg-icons/'`. */
     iconBasePath?: string;
+    /** Built-in texts, for translation; missing entries keep their English default. */
+    labels?: Partial<TableLabels>;
 }
 
 type SortDirection = 'asc' | 'desc';
+
+const DEFAULT_LABELS: TableLabels = {
+    search: 'Search...',
+    searchLabel: 'Search table',
+    pageSize: 'Page Size',
+    perPage: (size) => `${size} per page`,
+    noResults: 'No results found',
+    info: (from, to, total) => `Showing ${from} to ${to} of ${total} entries`,
+    pagination: 'Pagination',
+    previous: 'Previous',
+    next: 'Next',
+    page: (page) => `Page ${page}`,
+};
 
 /** Dynamic data table with sorting, filtering, and pagination. */
 class Table {
@@ -31,6 +70,7 @@ class Table {
     private columns: TableColumn[];
     private pageSize: number;
     private readonly iconBasePath: string;
+    private readonly labels: TableLabels;
     private currentPage: number;
     private sortColumn: string | null;
     private sortDirection: SortDirection;
@@ -52,6 +92,7 @@ class Table {
         this.columns = options.columns ?? [];
         this.pageSize = options.pageSize ?? 10;
         this.iconBasePath = options.iconBasePath ?? 'svg-icons/';
+        this.labels = { ...DEFAULT_LABELS, ...options.labels };
         this.currentPage = 1;
         this.sortColumn = null;
         this.sortDirection = 'asc';
@@ -109,8 +150,8 @@ class Table {
 
         const searchInput = document.createElement('input');
         searchInput.type = 'search';
-        searchInput.placeholder = 'Search...';
-        searchInput.setAttribute('aria-label', 'Search table');
+        searchInput.placeholder = this.labels.search;
+        searchInput.setAttribute('aria-label', this.labels.searchLabel);
         searchInput.className = 'search-input';
         searchInput.addEventListener(
             'input',
@@ -125,7 +166,7 @@ class Table {
         selectGroup.className = 'select-group';
 
         const label = document.createElement('label');
-        label.textContent = 'Page Size';
+        label.textContent = this.labels.pageSize;
         selectGroup.appendChild(label);
 
         const pageSizeSelect = document.createElement('select');
@@ -134,7 +175,7 @@ class Table {
         [5, 10, 20, 50].forEach((size) => {
             const option = document.createElement('option');
             option.value = String(size);
-            option.textContent = `${size} per page`;
+            option.textContent = this.labels.perPage(size);
             option.selected = size === this.pageSize;
             pageSizeSelect.appendChild(option);
         });
@@ -193,7 +234,7 @@ class Table {
 
         const paginationDiv = document.createElement('nav');
         paginationDiv.className = 'pagination';
-        paginationDiv.setAttribute('aria-label', 'Pagination');
+        paginationDiv.setAttribute('aria-label', this.labels.pagination);
         this.container.appendChild(paginationDiv);
 
         this.tableBody = tbody;
@@ -261,7 +302,7 @@ class Table {
             const tr = document.createElement('tr');
             const td = document.createElement('td');
             td.colSpan = this.columns.length;
-            td.textContent = 'No results found';
+            td.textContent = this.labels.noResults;
             td.style.textAlign = 'center';
             tr.appendChild(td);
             this.tableBody.appendChild(tr);
@@ -301,7 +342,7 @@ class Table {
         info.className = 'pagination-info';
         // Announces the new result count after searching, sorting or paging.
         info.setAttribute('role', 'status');
-        info.textContent = `Showing ${startIndex + 1} to ${endIndex} of ${totalItems} entries`;
+        info.textContent = this.labels.info(startIndex + 1, endIndex, totalItems);
         this.paginationContainer.appendChild(info);
 
         const buttonsDiv = document.createElement('div');
@@ -312,7 +353,7 @@ class Table {
         const prevBtn = document.createElement('button');
         prevBtn.type = 'button';
         prevBtn.className = 'page-btn';
-        prevBtn.textContent = 'Previous';
+        prevBtn.textContent = this.labels.previous;
         prevBtn.disabled = this.currentPage === 1;
         prevBtn.addEventListener('click', () => this.setPage(this.currentPage - 1), sig);
         buttonsDiv.appendChild(prevBtn);
@@ -329,7 +370,7 @@ class Table {
             btn.type = 'button';
             btn.className = `page-btn${i === this.currentPage ? ' is-active active' : ''}`;
             btn.textContent = String(i);
-            btn.setAttribute('aria-label', `Page ${i}`);
+            btn.setAttribute('aria-label', this.labels.page(i));
             if (i === this.currentPage) btn.setAttribute('aria-current', 'page');
             btn.addEventListener('click', () => this.setPage(i), sig);
             buttonsDiv.appendChild(btn);
@@ -338,7 +379,7 @@ class Table {
         const nextBtn = document.createElement('button');
         nextBtn.type = 'button';
         nextBtn.className = 'page-btn';
-        nextBtn.textContent = 'Next';
+        nextBtn.textContent = this.labels.next;
         nextBtn.disabled = this.currentPage === totalPages;
         nextBtn.addEventListener('click', () => this.setPage(this.currentPage + 1), sig);
         buttonsDiv.appendChild(nextBtn);
@@ -418,4 +459,4 @@ class Table {
     }
 }
 
-export { Table, type TableRow, type TableColumn, type TableOptions };
+export { Table, type TableRow, type TableColumn, type TableOptions, type TableLabels };

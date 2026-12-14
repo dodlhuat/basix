@@ -7,9 +7,17 @@
     <link rel="stylesheet" href="../css/style.css" type="text/css"/>
     <script type="module">
         import { DocsNav } from '../js/docs-nav.js';
+        import { CodeViewer } from '../js/code-viewer.js';
         import { Theme } from '../js/theme.js';
         new DocsNav();
         Theme.init();
+        new CodeViewer('#code-install', `npm install @dodlhuat/basix`, 'shell');
+        new CodeViewer('#code-setup', `<!-- In your HTML head -->
+<link rel="stylesheet" href="node_modules/@dodlhuat/basix/css/style.css">
+
+<!-- In your JS -->
+import { Popover } from '@dodlhuat/basix/js/popover.js';
+import { Toast }   from '@dodlhuat/basix/js/toast.js';`, 'html');
     </script>
 </head>
 <body class="primary-light-bg primary">
@@ -71,15 +79,10 @@
             </div>
 
             <h2>Installation</h2>
-            <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;font-size:0.85rem;overflow-x:auto;"><code tabindex="0">npm install @dodlhuat/basix</code></pre>
+            <div id="code-install"></div>
 
             <h2>Basic setup</h2>
-            <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;font-size:0.85rem;overflow-x:auto;"><code tabindex="0">&lt;!-- In your HTML head --&gt;
-&lt;link rel="stylesheet" href="node_modules/@dodlhuat/basix/css/style.css"&gt;
-
-&lt;!-- In your JS --&gt;
-import { Popover } from '@dodlhuat/basix/js/popover.js';
-import { Toast }   from '@dodlhuat/basix/js/toast.js';</code></pre>
+            <div id="code-setup"></div>
         </main>
     </div>
 </div>

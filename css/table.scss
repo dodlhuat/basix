@@ -113,8 +113,9 @@ tbody tr {
   }
 }
 
+// Translucent, so the stripes show on the page and on cards, in both themes.
 .table-striped tbody tr:nth-child(even) {
-  background-color: var(--primary-light);
+  background-color: var(--fill-neutral);
 }
 
 .table-compact {

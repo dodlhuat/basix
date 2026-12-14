@@ -26,6 +26,8 @@ interface ChartOptions {
     yMax?: number;
     iconBasePath?: string;
     emptyMessage?: string;
+    label?: string;
+    totalLabel?: string;
     onPointClick?: (series: ChartSeries, point: ChartDataPoint, index: number) => void;
 }
 declare class Chart {

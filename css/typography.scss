@@ -173,6 +173,18 @@ li + li {
   margin-top: 0.4em;
 }
 
+// Lists inside navigation are menus, not prose: no bullets, indent or spacing.
+nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+nav li {
+  margin: 0;
+  list-style: none;
+}
+
 dl {
   margin-bottom: $spacing-two-thirds;
 }

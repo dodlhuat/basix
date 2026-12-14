@@ -104,6 +104,17 @@ sb.destroy();`, 'js');
                     <tr><td><code>--track-gap</code></td><td><code>6px</code></td><td>Gap between track and container edge.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>The native scrollbar is hidden, so the viewport becomes a Tab stop (<code>tabindex="0"</code>, unless the markup sets one) with a focus ring: keyboard users focus it and scroll with the usual keys. The custom thumb and track are for the mouse only. Name the viewport (<code>aria-label</code>) when its content has no heading.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Scroll a little</td></tr>
+                    <tr><td><kbd>PageUp</kbd> / <kbd>PageDown</kbd>, <kbd>Space</kbd></td><td>Scroll a page</td></tr>
+                    <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Scroll to the top / bottom</td></tr>
+                </tbody>
+            </table>
         </main>
     </div>
 </div>

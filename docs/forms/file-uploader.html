@@ -102,6 +102,7 @@ document.getElementById('my-uploader').addEventListener('file-validation-error',
                     <tr><td><code>uploadUrl</code></td><td>string</td><td><code>'https://httpbin.org/post'</code></td><td>Endpoint that receives the multipart file upload.</td></tr>
                     <tr><td><code>maxFileSize</code></td><td>number</td><td>—</td><td>Maximum file size in bytes. Files over this limit are rejected.</td></tr>
                     <tr><td><code>allowedTypes</code></td><td>string[]</td><td>—</td><td>MIME types allowed. Files with other types are rejected.</td></tr>
+                    <tr><td><code>labels</code></td><td>Partial&lt;FileUploaderLabels&gt;</td><td>English</td><td>Built-in texts, for translation: <code>upload(count)</code>, <code>uploadEmpty</code>, <code>uploading</code>, <code>uploadComplete</code>, <code>waiting</code>, <code>completed</code>, <code>failed</code>, <code>networkError</code>, <code>cancelled</code>, <code>remove(fileName)</code>, <code>progress(fileName)</code>, <code>sizeUnits</code>. Missing entries keep their default.</td></tr>
                 </tbody>
             </table>
 

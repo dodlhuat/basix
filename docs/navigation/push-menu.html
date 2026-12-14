@@ -97,6 +97,7 @@ PushMenu.destroy();`, 'js');
                 <thead><tr><th>Method</th><th>Description</th></tr></thead>
                 <tbody>
                     <tr><td><code>PushMenu.init()</code></td><td>Finds required DOM elements, builds sub-panels, and binds events. Call once on DOMContentLoaded.</td></tr>
+                    <tr><td><code>PushMenu.init({ iconBasePath, backLabel, menuLabel })</code></td><td>Options: icon folder (<code>'svg-icons/'</code>), name of the submenu back button (<code>'Back'</code>), name of the toggle when its markup has none (<code>'Menu'</code>).</td></tr>
                     <tr><td><code>PushMenu.open()</code></td><td>Opens the menu programmatically.</td></tr>
                     <tr><td><code>PushMenu.close()</code></td><td>Closes the menu programmatically.</td></tr>
                     <tr><td><code>PushMenu.isOpen()</code></td><td>Returns <code>true</code> if the menu is currently open.</td></tr>
@@ -114,6 +115,18 @@ PushMenu.destroy();`, 'js');
                     <tr><td><code>.push-content</code></td><td>The main content wrapper that gets pushed.</td></tr>
                     <tr><td><code>.main-header</code></td><td>The top bar that moves with the content.</td></tr>
                     <tr><td><code>.push-menu-backdrop</code></td><td>Overlay that closes the menu on click.</td></tr>
+                </tbody>
+            </table>
+
+            <h2>Accessibility</h2>
+            <p>The menu toggle is the <code>.navigation</code> checkbox: it stays focusable (visually hidden, with the focus ring on its icon label) and is named "Menu" (<code>menuLabel</code>) unless the markup names it. While the menu is closed it is <code>inert</code>, so its links are not in the Tab order. A submenu is opened by a real button; focus moves to the submenu's back button (named by <code>backLabel</code>), and going back returns focus to the button that opened it. Panels that are not shown are <code>inert</code>.</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Space</kbd></td><td>Open / close the menu (on the toggle)</td></tr>
+                    <tr><td><kbd>Tab</kbd></td><td>Move through the links of the visible panel</td></tr>
+                    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Open a submenu, or go back (on the back button)</td></tr>
+                    <tr><td><kbd>Escape</kbd></td><td>Close the menu and return focus to the toggle</td></tr>
                 </tbody>
             </table>
         </main>

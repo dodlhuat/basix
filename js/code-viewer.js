@@ -1,12 +1,19 @@
 import { ListenerGroup } from './listeners.js';
 import { escapeHtml } from './utils.js';
+import { announce } from './a11y.js';
+const DEFAULT_LABELS = {
+    copy: 'Copy',
+    copied: 'Copied!',
+    code: (language) => `${language} code`,
+};
 class CodeViewer {
     container;
     code;
     language;
+    labels;
     listeners = new ListenerGroup();
     resizeObserver = null;
-    constructor(elementOrSelector, code, language = 'javascript') {
+    constructor(elementOrSelector, code, language = 'javascript', options = {}) {
         const element = typeof elementOrSelector === 'string' ? document.querySelector(elementOrSelector) : elementOrSelector;
         if (!element) {
             throw new Error(`CodeViewer: Element not found for selector "${elementOrSelector}"`);
@@ -14,6 +21,7 @@ class CodeViewer {
         this.container = element;
         this.code = code;
         this.language = language.toLowerCase();
+        this.labels = { ...DEFAULT_LABELS, ...options.labels };
         this.render();
     }
     destroy() {
@@ -29,6 +37,7 @@ class CodeViewer {
             case 'html':
                 return this.highlightHTML(code);
             case 'css':
+            case 'scss':
                 return this.highlightCSS(code);
             default:
                 return this.escape(code);
@@ -120,10 +129,11 @@ class CodeViewer {
             const btn = this.container.querySelector('.copy-button');
             if (!btn)
                 return;
-            btn.textContent = 'copied!';
+            btn.textContent = this.labels.copied;
             btn.classList.add('copied');
+            announce(this.labels.copied);
             setTimeout(() => {
-                btn.textContent = 'Copy';
+                btn.textContent = this.labels.copy;
                 btn.classList.remove('copied');
             }, 2000);
         }
@@ -137,9 +147,9 @@ class CodeViewer {
                     <div class="code-display">
                         <div class="code-header">
                             <span class="code-language">${escapeHtml(this.language)}</span>
-                            <button type="button" class="copy-button">Copy</button>
+                            <button type="button" class="copy-button">${escapeHtml(this.labels.copy)}</button>
                         </div>
-                        <div class="code-content" role="group" aria-label="${escapeHtml(this.language)} code">
+                        <div class="code-content" role="group" aria-label="${escapeHtml(this.labels.code(this.language))}">
                             <pre>${highlighted}</pre>
                         </div>
                     </div>

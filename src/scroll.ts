@@ -11,8 +11,11 @@ class Scroll {
         const fixedHeader = document.querySelector<HTMLElement>('.main-header');
         const offset = fixedHeader ? fixedHeader.offsetHeight : 0;
 
+        // Smooth scrolling is motion: it is skipped when the OS asks for reduced motion.
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
         const settings: Required<ScrollOptions> = {
-            behavior: 'smooth',
+            behavior: reduceMotion ? 'auto' : 'smooth',
             offset,
             block: 'start',
             ...options,

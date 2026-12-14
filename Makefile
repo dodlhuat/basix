@@ -28,6 +28,13 @@ e2e-baseline: build
 	UPDATE_BASELINE=1 npx playwright test pages.spec.mjs
 	node e2e/summarize.mjs --update-baseline
 
+# Safari's engine (needs `npx playwright install webkit` once).
+e2e-webkit: build
+	E2E_WEBKIT=1 npx playwright test --project=webkit --project=mobile-safari
+
+# Everything that must pass before a release.
+check: lint typecheck test e2e
+
 build: css
 	npx tsc
 
@@ -45,4 +52,4 @@ deploy: ## rsync the whole repo (minus node_modules/.git) to world4you:web/basix
 		--exclude='/.claude/' \
 		$(CURDIR)/ $(DEPLOY_HOST):$(DEPLOY_DIR)
 
-.PHONY: css lint typecheck test e2e e2e-baseline build up down deploy
+.PHONY: css lint typecheck test e2e e2e-baseline e2e-webkit check build up down deploy

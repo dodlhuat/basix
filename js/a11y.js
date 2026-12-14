@@ -94,18 +94,16 @@ class FocusTrap {
             this.focusOrContainer(null);
             return;
         }
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
+        e.preventDefault();
+        const stops = tabStops(focusable);
         const active = document.activeElement;
-        const inside = active instanceof Node && this.container.contains(active);
-        if (e.shiftKey && (!inside || active === first || active === this.container)) {
-            e.preventDefault();
-            last.focus();
-        }
-        else if (!e.shiftKey && (!inside || active === last)) {
-            e.preventDefault();
-            first.focus();
-        }
+        const index = active && this.container.contains(active) ? stops.indexOf(tabStopOf(active, stops)) : -1;
+        let next;
+        if (index === -1)
+            next = e.shiftKey ? stops[stops.length - 1] : stops[0];
+        else
+            next = stops[(index + (e.shiftKey ? stops.length - 1 : 1)) % stops.length];
+        next.focus();
     };
     handleFocusIn = (e) => {
         if (!this.isTopmost())
@@ -202,6 +200,25 @@ function isVisible(el) {
     if (el.closest('[hidden], [inert]'))
         return false;
     return typeof el.checkVisibility === 'function' ? el.checkVisibility({ visibilityProperty: true }) : true;
+}
+function isRadio(el) {
+    return el.tagName === 'INPUT' && el.type === 'radio' && !!el.name;
+}
+function sameRadioGroup(a, b) {
+    return a.name === b.name && a.form === b.form;
+}
+function tabStops(focusable) {
+    return focusable.filter((el) => {
+        if (!isRadio(el))
+            return true;
+        const group = focusable.filter((other) => isRadio(other) && sameRadioGroup(other, el));
+        return (group.find((radio) => radio.checked) ?? group[0]) === el;
+    });
+}
+function tabStopOf(el, stops) {
+    if (stops.includes(el) || !isRadio(el))
+        return el;
+    return stops.find((stop) => isRadio(stop) && sameRadioGroup(stop, el)) ?? el;
 }
 function getFocusable(container) {
     return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter((el) => el.tabIndex >= 0 && el.getAttribute('aria-hidden') !== 'true' && isVisible(el));

@@ -1,12 +1,23 @@
 # e2e audit
 
-Real-browser tests for the docs pages, run with Playwright (Chromium) in three projects: `desktop-light`, `desktop-dark` (1280×800) and `mobile` (Pixel 7 emulation, 412px, touch).
+Real-browser tests for the docs pages, run with Playwright (Chromium) in four projects: `desktop-light`, `desktop-dark` (1280×800), `mobile` (Pixel 7 emulation, 412px, touch) and `reflow-320` (320px wide, the page audit only: 400% zoom must not need horizontal scrolling, WCAG 1.4.10). Two WebKit projects, `webkit` (desktop Safari) and `mobile-safari` (iPhone), are opt-in.
 
 ```sh
 make e2e            # build, run everything, write e2e/.results/SUMMARY.md
 make e2e-baseline   # accept the current page findings as the new baseline
+make e2e-webkit     # the same tests in Safari's engine (once: npx playwright install webkit)
+make check          # lint, typecheck, unit tests in three time zones, e2e: run before every release
 npx playwright show-report e2e/.report
 ```
+
+Safari skips buttons and links with Tab unless "Press Tab to highlight each item" is on, and WebKit in Playwright behaves the same. Tests that walk through buttons with Tab are skipped on WebKit; components must not rely on the browser's Tab order (the `FocusTrap` moves focus itself for that reason).
+
+## Release routine
+
+1. `make check` (and `make e2e-webkit` when overlays, focus handling or form controls changed).
+2. Remove `known()` markers whose tests now pass, then `make e2e-baseline` and review the `e2e/baseline.json` diff: numbers may only go down, unless the reason is written down.
+3. Update the README *Unreleased* notes (breaking changes marked, with a **Migration:** line) and the docs page of every touched component.
+4. Go through the manual checklist below for the touched components.
 
 `e2e/server.mjs` serves the repo on port 4173 (override with `E2E_PORT`); Playwright starts it.
 

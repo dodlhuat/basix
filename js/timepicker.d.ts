@@ -8,6 +8,7 @@ interface TimeSpanPickerOptions {
     defaultEnd?: string;
     fromString?: string;
     toLabel?: string;
+    invalidRangeMessage?: string;
 }
 declare class TimeSpanPicker {
     private container;
@@ -17,6 +18,7 @@ declare class TimeSpanPicker {
     private readonly uid;
     private fromString;
     private toLabel;
+    private readonly invalidRangeMessage;
     private pickerEl;
     private durationEl;
     private barEl;

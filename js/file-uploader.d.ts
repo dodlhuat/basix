@@ -7,10 +7,25 @@ interface FileValidationErrorDetail {
     file: File;
     reason: 'size' | 'type';
 }
+interface FileUploaderLabels {
+    upload: (count: number) => string;
+    uploadEmpty: string;
+    uploading: string;
+    uploadComplete: string;
+    waiting: string;
+    completed: string;
+    failed: string;
+    networkError: string;
+    cancelled: string;
+    remove: (fileName: string) => string;
+    progress: (fileName: string) => string;
+    sizeUnits: [string, string, string, string, string];
+}
 interface FileUploaderConfig {
     uploadUrl?: string;
     maxFileSize?: number;
     allowedTypes?: string[];
+    labels?: Partial<FileUploaderLabels>;
 }
 declare class FileUploader {
     private container;
@@ -22,6 +37,7 @@ declare class FileUploader {
     private uploadUrl;
     private maxFileSize?;
     private allowedTypes?;
+    private readonly labels;
     private xhrAborts;
     private listeners;
     private addedDropZoneRole;
@@ -39,4 +55,4 @@ declare class FileUploader {
     destroy(): void;
 }
 export { FileUploader };
-export type { FileUploaderConfig, UploadCompletedDetail, FileValidationErrorDetail };
+export type { FileUploaderConfig, FileUploaderLabels, UploadCompletedDetail, FileValidationErrorDetail };

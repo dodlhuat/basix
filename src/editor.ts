@@ -15,6 +15,8 @@ interface EditorOptions {
     label?: string;
     /** Accessible name of the toolbar, used when it has none. Default `'Formatting'`. */
     toolbarLabel?: string;
+    /** Confirmation asked before the clear action empties the editor. Default `'Clear all content?'`. */
+    clearConfirm?: string;
 }
 
 /** Rich-text editor built on contenteditable with undo/redo and code/preview panels. */
@@ -29,8 +31,10 @@ class Editor {
     private redoStack: string[] = [];
     private listeners = new ListenerGroup();
     private toolbarFocus: RovingFocus | null = null;
+    private readonly clearConfirm: string;
 
     public constructor(options: EditorOptions = {}) {
+        this.clearConfirm = options.clearConfirm ?? 'Clear all content?';
         if (options.root instanceof HTMLElement) {
             this.root = options.root;
         } else if (typeof options.root === 'string') {
@@ -190,7 +194,7 @@ class Editor {
         this.q('[data-editor-action="clear"]')?.addEventListener(
             'click',
             () => {
-                if (confirm('Clear all content?')) {
+                if (confirm(this.clearConfirm)) {
                     this.editable.innerHTML = '';
                     this.onContentChange();
                 }

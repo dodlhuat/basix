@@ -9,6 +9,7 @@ class Stepper {
     iconBasePath;
     listeners = new ListenerGroup();
     injectedConnectors = false;
+    buttonSteps = [];
     constructor(elementOrSelector, options = {}) {
         const element = typeof elementOrSelector === 'string' ? document.querySelector(elementOrSelector) : elementOrSelector;
         if (!element)
@@ -26,8 +27,20 @@ class Stepper {
         this.connectors = this.injectConnectors();
         if (options.clickable) {
             this.container.classList.add('stepper-clickable');
+            const sig = { signal: this.listeners.signal };
             this.steps.forEach((step, i) => {
-                step.addEventListener('click', () => this.goTo(i), { signal: this.listeners.signal });
+                if (step.tagName !== 'BUTTON' && !step.hasAttribute('role') && !step.hasAttribute('tabindex')) {
+                    step.setAttribute('role', 'button');
+                    step.tabIndex = 0;
+                    this.buttonSteps.push(step);
+                }
+                step.addEventListener('click', () => this.goTo(i), sig);
+                step.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ')
+                        return;
+                    e.preventDefault();
+                    this.goTo(i);
+                }, sig);
             });
         }
         this.render();
@@ -122,6 +135,11 @@ class Stepper {
             this.connectors = [];
         }
         this.steps.forEach((step) => step.removeAttribute('aria-current'));
+        this.buttonSteps.forEach((step) => {
+            step.removeAttribute('role');
+            step.removeAttribute('tabindex');
+        });
+        this.buttonSteps = [];
     }
 }
 export { Stepper };

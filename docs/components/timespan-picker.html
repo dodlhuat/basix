@@ -79,9 +79,13 @@ const picker = new TimeSpanPicker('my-timespan', {
                     <tr><td><code>defaultEnd</code></td><td>string</td><td>—</td><td>Pre-filled end time in <code>HH:MM</code> format.</td></tr>
                     <tr><td><code>fromString</code></td><td>string</td><td><code>'From'</code></td><td>Label text (plain text) for the start time input. Override to localise.</td></tr>
                     <tr><td><code>toLabel</code></td><td>string</td><td><code>'To'</code></td><td>Label text (plain text) for the end time input. Override to localise.</td></tr>
+                    <tr><td><code>invalidRangeMessage</code></td><td>string</td><td><code>'End time must be after start time'</code></td><td>Validation message of the end field when the range is invalid.</td></tr>
                     <tr><td><code>onChange</code></td><td>function</td><td>—</td><td>Called whenever either time changes. Receives <code>(start: string, end: string)</code>.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>Both times are native <code>&lt;input type="time"&gt;</code> fields labelled by <code>fromString</code> / <code>toLabel</code>, so the browser's own keyboard and screen-reader support applies. When the end is not after the start, the end field gets <code>aria-invalid="true"</code> and a validation message (<code>invalidRangeMessage</code>, shown when the form is submitted). The bar and the duration repeat the inputs and are decoration; dragging the bar is a shortcut for the mouse and touch.</p>
         </main>
     </div>
 </div>

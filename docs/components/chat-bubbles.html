@@ -12,11 +12,13 @@
         new DocsNav();
         Theme.init();
 
-        new CodeViewer('#code-html', `<div class="chat">
+        new CodeViewer('#code-html', `<!-- role="log": new messages are read out as they arrive -->
+<div class="chat" role="log" aria-label="Chat with Anna">
   <!-- Incoming -->
   <div class="chat-message incoming">
-    <div class="chat-avatar">A</div>
+    <div class="chat-avatar" aria-hidden="true">A</div>
     <div class="chat-bubble">
+      <span class="visually-hidden">Anna:</span>
       <p>Hey, how's it going?</p>
       <time class="chat-time">09:41</time>
     </div>
@@ -25,6 +27,7 @@
   <!-- Outgoing -->
   <div class="chat-message outgoing">
     <div class="chat-bubble">
+      <span class="visually-hidden">You:</span>
       <p>All good! Just shipped the new release.</p>
       <time class="chat-time">09:42</time>
     </div>
@@ -54,36 +57,41 @@
 
             <h2>Demo</h2>
             <div class="docs-demo" style="max-width:480px;">
-                <div class="chat">
+                <div class="chat" role="log" aria-label="Chat with Anna">
                     <div class="chat-message incoming">
-                        <div class="chat-avatar">A</div>
+                        <div class="chat-avatar" aria-hidden="true">A</div>
                         <div class="chat-bubble">
+                            <span class="visually-hidden">Anna:</span>
                             <p>Hey, how's it going?</p>
                             <time class="chat-time">09:41</time>
                         </div>
                     </div>
                     <div class="chat-message outgoing">
                         <div class="chat-bubble">
+                            <span class="visually-hidden">You:</span>
                             <p>All good! Just shipped the new release 🎉</p>
                             <time class="chat-time">09:42</time>
                         </div>
                     </div>
                     <div class="chat-message incoming">
-                        <div class="chat-avatar">A</div>
+                        <div class="chat-avatar" aria-hidden="true">A</div>
                         <div class="chat-bubble">
+                            <span class="visually-hidden">Anna:</span>
                             <p>Nice! Any breaking changes I should know about?</p>
                             <time class="chat-time">09:43</time>
                         </div>
                     </div>
                     <div class="chat-message outgoing">
                         <div class="chat-bubble">
+                            <span class="visually-hidden">You:</span>
                             <p>Nope — fully backwards compatible. Changelog is up on GitHub.</p>
                             <time class="chat-time">09:44</time>
                         </div>
                     </div>
                     <div class="chat-message incoming">
-                        <div class="chat-avatar">A</div>
+                        <div class="chat-avatar" aria-hidden="true">A</div>
                         <div class="chat-bubble">
+                            <span class="visually-hidden">Anna:</span>
                             <p>Perfect. Will update tonight.</p>
                             <time class="chat-time">09:45</time>
                         </div>
@@ -107,6 +115,9 @@
                     <tr><td><code>.chat-time</code></td><td><code>&lt;time&gt;</code></td><td>Small muted timestamp rendered below the message text.</td></tr>
                 </tbody>
             </table>
+
+            <h2>Accessibility</h2>
+            <p>Who wrote a message is shown only by its side and colour, so put the sender's name in visually hidden text at the start of each bubble (<code>&lt;span class="visually-hidden"&gt;Anna:&lt;/span&gt;</code>), as the demo does. Give the container <code>role="log"</code> and a name: screen readers then read new messages as they are added, without moving focus. The avatar repeats the name, so it is <code>aria-hidden</code>. Use <code>&lt;time&gt;</code> for the timestamp, with a <code>datetime</code> attribute when the visible text is short.</p>
         </main>
     </div>
 </div>
