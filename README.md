@@ -73,6 +73,21 @@ Keyboard and semantics for widgets (UX plan, phase 3):
 - **`Chart`** — legend toggles are named by their visible text (series name, plus the percentage for pie/donut) instead of "Toggle …"; `aria-pressed` already reports whether the series is shown. Swatches are hidden from assistive technology, and focus stays on the legend item after the chart re-renders.
 - **`Calendar`** — month-view day cells are named by their content (full date, then events) instead of an `aria-label` that hid the events; multi-day span bars moved into their own `role="row"`/`gridcell` (both `display: contents`) since a row may only hold cells; event pills are at least 24px tall; the week view is a named `role="group"` instead of a `grid` without rows, and its events are named by their visible text plus the end time. **Breaking (markup):** `.cal__week-row` now contains `.cal__week-days` (the day cells) and `.cal__span-row > .cal__span-cell` (the bars); `.cal__week-row > .cal__span-bar` selectors need to become `.cal__week-row .cal__span-bar`.
 
+Design-system consistency (UX plan, phase 4):
+
+**Migration:** no API changes. Custom CSS may need a look in four places: neutral controls now use translucent fills (`--fill-neutral`) instead of `--secondary-background`; component state classes are now `is-*` (the old names are still set and still styled, see below); on touch screens controls are taller (44px); and bare checkboxes and radios are no longer styled as text fields.
+
+- **New tokens** — surfaces `--surface-1/2/3` (page, card, inset), `--fill-neutral` / `--fill-neutral-strong`, `--scrim` for overlay backdrops, and `--on-dark` / `--shade` for controls over images and on always-dark surfaces. A type scale (`$font-size-2xs` … `$font-size-5xl`, also as `--font-size-*`), motion steps (`$duration-instant` … `$duration-slower`, `$ease-standard`, `-spring`, `-out-soft`, `-in-out`, `-sheet`, also as `--duration-*` / `--ease-*`) and `$touch-target` (44px). All are `!default` and listed on the Customizing page.
+- **Breaking (visual): neutral fills** — the default `.badge`, chip, `.alert-default`, progress track, input addon, and read-only and disabled fields use the translucent `--fill-neutral` instead of `--secondary-background`, so they stay visible on cards. Light-mode `--secondary-text` is a little darker (`#62636C` → `#5B5C65`) so it keeps 4.5:1 on those fills.
+- **Unified values** — every component font size is a step of the type scale (about 25 one-off sizes such as `0.72rem` and `0.78rem` moved to the nearest step), every UI transition uses a duration and easing token, and every overlay backdrop uses `--scrim` (before: five different opacities). Changes are at most a pixel or a few milliseconds.
+- **Hard-coded colours** — the `CodeViewer` syntax theme is exposed as `--code-*` custom properties on `.code-display`, and its token classes (`.keyword`, `.tag`, `.number`, …) are scoped to `.code-display`, so they no longer style elements with those class names elsewhere on the page. Lightbox, Carousel and PushMenu use `--on-dark` / `--shade`; check marks and the info modal header use `--on-accent`; chart dots use the page background.
+- **Touch targets** — on touch screens (`pointer: coarse`) buttons (all sizes), text fields (including `.input-sm`), the custom select, tabs, menu items, table paging and sort buttons, calendar header buttons, editor toolbar buttons and carousel arrows are at least 44px. Small icon buttons (close, alert close, chip remove, code copy, theme and sidebar toggles, chart legend items, GroupPicker buttons) keep their look and get an invisible 44px hit area. The range slider thumb is 24px on touch screens, and the two-handle slider is at least 24px tall everywhere (it was 17.6px, an axe `target-size` failure). New mixins `coarse-pointer` and `touch-hit-area` are available for your own controls.
+- **State classes** — components now set `is-open`, `is-visible`, `is-active`, `is-selected`, `is-expanded`, `is-current` and `is-completed` (Dropdown, Select, VirtualDropdown, DatePicker, Tooltip, Toast, Tabs, Stepper, Editor, Tree, FlyoutMenu, Carousel indicators, Table paging). **Deprecated:** the old bare classes (`open`, `visible`, `active`, `selected`, `expanded`, `current`, `completed`, the Toast's `show` and the Carousel's `current-slide`) are still set and still styled, so existing CSS, scripts and markup keep working. They will be removed in the next major version; use `is-*` in new code. New helpers `setState(el, state, on)` and `hasState(el, state)` in `utils.js`.
+- **`Chart`** — the chart no longer redraws itself right after it is created (the first ResizeObserver callback triggered a redraw), only when its width changes. Keyboard focus on a legend item survives every redraw.
+- **New: `.form-check`** — one markup pattern for checkbox, radio and switch: `<label class="form-check"><input type="checkbox"> Text</label>` (radio: `type="radio"`, switch: `role="switch"`), plus `.form-check-group` for a row. The input is the visible control (real focus ring, `indeterminate` support) and the label is the target. **Deprecated:** `.styled-checkbox`, `.radio-button-container` and `.switch` keep working until the next major version; see *Checkbox, Radio and Switch* for the migration.
+- **Breaking (visual): plain checkboxes and radios** — the global field rule (full width, border, padding, focus shadow) no longer applies to `input[type=checkbox]` and `input[type=radio]`; outside `.form-check` and the legacy patterns they keep the browser's native look instead of a stretched text-field box.
+- **Docs** — the Customizing page documents the new tokens, the touch-target mixins and the state classes. The Timeline example in this README matched no styles (it had an unused `active` class and wrong class names) and has been corrected. The dismissible-alert demo uses the documented `.alert-dismissible` / `.alert-close` markup with an accessible name.
+
 ### 1.7.0 → 1.8.0
 
 Backward-compatible. No code changes are needed; pickers without the new options look and behave as before for mouse users. The markup of the popup gained ARIA roles and focusable buttons (see below), so check custom CSS that targets `.datepicker-month` / `.datepicker-year` as `div`s.
@@ -440,36 +455,28 @@ The Form styles provide consistent styling for inputs, textareas, and native ele
 <textarea id="my-textarea"></textarea>
 ```
 
-### Checkbox
+### Checkbox, Radio and Switch
 
-The Checkbox component provides custom-styled checkboxes.
-
-``` html
-<input class="styled-checkbox" id="checkbox-1" type="checkbox" value="1" />
-<label for="checkbox-1">Checkbox</label>
-```
-
-### Radio Buttons
-
-The Radio Button component provides custom-styled radio inputs.
+One pattern for all three: the input goes inside its `<label class="form-check">`. The input itself is the visible control, so the focus ring, hover, checked, `indeterminate` and disabled states come from the real element, and the whole label is the click and touch target (at least 44px tall on touch screens). `.form-check-group` puts several side by side.
 
 ``` html
-<label class="radio-button-container">One
-    <input type="radio" checked="checked" name="radio" />
-    <span class="checkmark"></span>
-</label>
+<!-- Checkbox (set el.indeterminate = true for the mixed state) -->
+<label class="form-check"><input type="checkbox" name="remember" /> Remember me</label>
+
+<!-- Radio: group them in a fieldset with a legend -->
+<fieldset>
+    <legend>Size</legend>
+    <div class="form-check-group">
+        <label class="form-check"><input type="radio" name="size" value="s" checked /> Small</label>
+        <label class="form-check"><input type="radio" name="size" value="m" /> Medium</label>
+    </div>
+</fieldset>
+
+<!-- Switch: a checkbox with role="switch", announced as on/off -->
+<label class="form-check"><input type="checkbox" role="switch" /> Notifications</label>
 ```
 
-### Switch
-
-The Switch component creates styled toggle switches based on checkboxes.
-
-``` html
-<div class="switch">
-    <input type="checkbox" id="switch" />
-    <label for="switch">Toggle</label>
-</div>
-```
+**Deprecated markup** (still styled, to be removed in the next major version): `<input class="styled-checkbox" id> <label for>`, `<label class="radio-button-container">Text <input type="radio"> <span class="checkmark"></span></label>` and `<div class="switch"><input id> <label for></div>`. To migrate, put the input inside a `label.form-check`, drop the `id`/`for` pair, the `span.checkmark` and the `.switch` wrapper, and add `role="switch"` to switches.
 
 ### Range Slider
 
@@ -911,7 +918,7 @@ The Stepper component guides users through a multi-step process. Supports horizo
 
 ``` html
 <div class="stepper" id="my-stepper">
-    <div class="stepper-step completed">
+    <div class="stepper-step is-completed">
         <div class="stepper-indicator">
             <svg class="icon-svg"><use href="svg-icons/icons.svg#check"/></svg>
         </div>
@@ -920,8 +927,8 @@ The Stepper component guides users through a multi-step process. Supports horizo
             <span class="stepper-desc">Your details</span>
         </div>
     </div>
-    <div class="stepper-connector completed"></div>
-    <div class="stepper-step active">
+    <div class="stepper-connector is-completed"></div>
+    <div class="stepper-step is-active">
         <div class="stepper-indicator">2</div>
         <div class="stepper-label">
             <span class="stepper-title">Profile</span>
@@ -1012,16 +1019,19 @@ The Tabs component creates accessible tabbed interfaces following the WAI-ARIA t
 The Timeline component displays chronological events. CSS only.
 
 ``` html
-<div class="timeline">
-    <div class="timeline-item active">
+<ul class="timeline">
+    <li class="timeline-item">
+        <div class="timeline-marker success"></div>
         <div class="timeline-content">
-            <span class="timeline-date">October 12, 2023</span>
+            <time class="timeline-time">Oct 2023</time>
             <h3 class="timeline-title">Event Title</h3>
-            <p class="timeline-body">Event description.</p>
+            <p>Event description.</p>
         </div>
-    </div>
-</div>
+    </li>
+</ul>
 ```
+
+Marker colours: `success`, `warning`, `error`, `accent`.
 
 ### Progress Bar
 
@@ -1624,11 +1634,11 @@ The Editor component provides a contenteditable rich-text editing area with undo
         <!-- Full mode: add side panel with code + preview -->
         <div data-editor="side-panel" class="editor-side">
             <div class="side-tabs">
-                <button class="side-tab active" data-tab="code-panel">HTML</button>
+                <button class="side-tab is-active" data-tab="code-panel">HTML</button>
                 <button class="side-tab" data-tab="preview-panel">Preview</button>
             </div>
             <div class="side-panels">
-                <div class="side-panel active" data-editor="code-panel">
+                <div class="side-panel is-active" data-editor="code-panel">
                     <textarea data-editor="code"></textarea>
                 </div>
                 <div class="side-panel" data-editor="preview-panel">

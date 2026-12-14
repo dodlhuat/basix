@@ -24,8 +24,8 @@ $arrow: 6px;
   &[data-placement="top"][data-align="end"]      { transform-origin: bottom right; }
 
   transition:
-    opacity 0.18s ease,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity $duration-fast ease,
+    transform $duration-base $ease-out-soft;
 
   &.is-open {
     opacity: 1;
@@ -125,7 +125,7 @@ $arrow: 6px;
   padding: calc($spacing * 0.65) $spacing;
   border-bottom: 1px solid var(--divider);
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: $font-size-base;
   color: var(--primary-text);
   display: flex;
   align-items: center;
@@ -137,7 +137,7 @@ $arrow: 6px;
 .popover-body {
   padding: calc($spacing * 0.75) $spacing;
   color: var(--primary-text);
-  font-size: 0.875rem;
+  font-size: $font-size-base;
   line-height: 1.5;
 }
 
@@ -158,10 +158,10 @@ $arrow: 6px;
     align-items: center;
     gap: calc($spacing * 0.6);
     padding: calc($spacing * 0.45) $spacing;
-    font-size: 0.875rem;
+    font-size: $font-size-base;
     color: var(--primary-text);
     cursor: pointer;
-    transition: background 0.12s ease, color 0.12s ease;
+    transition: background $duration-instant ease, color $duration-instant ease;
     user-select: none;
 
     &:hover,
@@ -192,7 +192,7 @@ $arrow: 6px;
 
   .popover-menu-label {
     padding: calc($spacing * 0.3) $spacing calc($spacing * 0.2);
-    font-size: 0.7rem;
+    font-size: $font-size-xs;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;

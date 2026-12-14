@@ -1,6 +1,6 @@
 import { computePosition } from './position.js';
 import { ListenerGroup } from './listeners.js';
-import { sanitizeHtml } from './utils.js';
+import { sanitizeHtml, setState } from './utils.js';
 import { pushDismiss } from './a11y.js';
 
 // Grace period for moving the pointer from the trigger onto the tooltip (WCAG 1.4.13).
@@ -92,7 +92,7 @@ class Tooltip {
             const tooltip = this.tooltipElement;
             requestAnimationFrame(() => {
                 if (!tooltip || this.tooltipElement !== tooltip) return;
-                tooltip.classList.add('visible');
+                setState(tooltip, 'visible', true);
                 this.isVisible = true;
                 Tooltip.activeTooltip = this;
             });
@@ -112,7 +112,7 @@ class Tooltip {
         const tooltip = this.tooltipElement;
         if (!tooltip) return;
 
-        tooltip.classList.remove('visible');
+        setState(tooltip, 'visible', false);
         this.isVisible = false;
         this.tooltipElement = null;
         this.restoreDescribedBy();

@@ -13,7 +13,7 @@
   opacity: 0;
   transform: scale(0.94);
   transform-origin: top left;
-  transition: opacity 0.14s ease, transform 0.14s ease;
+  transition: opacity $duration-fast ease, transform $duration-fast ease;
   pointer-events: none;
 
   &.is-visible {
@@ -33,12 +33,12 @@
   align-items: center;
   gap: calc($spacing * 0.55);
   padding: calc($spacing * 0.45) calc($spacing * 0.75);
-  font-size: 0.875rem;
+  font-size: $font-size-base;
   color: var(--primary-text);
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
-  transition: background 0.1s ease, color 0.1s ease;
+  transition: background $duration-instant ease, color $duration-instant ease;
   position: relative;
 
   .context-menu-icon {
@@ -49,7 +49,7 @@
     align-items: center;
     justify-content: center;
     color: var(--secondary-text);
-    transition: color 0.1s ease;
+    transition: color $duration-instant ease;
 
     svg {
       width: 1rem;
@@ -64,7 +64,7 @@
 
   .context-menu-shortcut {
     padding-left: calc($spacing * 1.5);
-    font-size: 0.75rem;
+    font-size: $font-size-sm;
     color: var(--secondary-text);
     opacity: 0.6;
     letter-spacing: 0.02em;
@@ -164,7 +164,7 @@
 
 .context-menu-group-label {
   padding: calc($spacing * 0.3) calc($spacing * 0.75);
-  font-size: 0.6875rem;
+  font-size: $font-size-xs;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.07em;

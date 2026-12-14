@@ -90,7 +90,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: $font-size-sm;
   font-weight: 700;
   overflow: hidden;
 
@@ -115,7 +115,7 @@
 
   p {
     margin: 0;
-    font-size: 0.9rem;
+    font-size: $font-size-body;
     // typography.scss sets `color` directly on the p element globally, which
     // beats an inherited color from .chat-bubble regardless of the parent
     // selector's specificity — explicit inherit is required, not optional,
@@ -127,7 +127,7 @@
 
 .chat-time {
   display: block;
-  font-size: 0.68rem;
+  font-size: $font-size-xs;
   letter-spacing: 0.01em;
   text-align: right;
   margin-top: 4px;

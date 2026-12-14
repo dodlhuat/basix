@@ -1,4 +1,4 @@
-import { escapeAttr, escapeHtml } from './utils.js';
+import { escapeAttr, escapeHtml, setState } from './utils.js';
 import { ListenerGroup } from './listeners.js';
 import { pushDismiss } from './a11y.js';
 
@@ -218,7 +218,7 @@ class VirtualDropdown {
                 const te = e as ToggleEvent;
                 if (te.newState === 'closed' && this.isOpen) {
                     this.isOpen = false;
-                    this.container.classList.remove('open');
+                    setState(this.container, 'open', false);
                     this.trigger.setAttribute('aria-expanded', 'false');
                     this.setActive(-1);
                     this.releaseDismiss?.();
@@ -240,7 +240,7 @@ class VirtualDropdown {
     private open(activeIndex?: number): void {
         if (!this.isOpen) {
             this.isOpen = true;
-            this.container.classList.add('open');
+            setState(this.container, 'open', true);
             this.menu.showPopover();
             this.trigger.setAttribute('aria-expanded', 'true');
             this.releaseDismiss = pushDismiss(() => {
@@ -262,7 +262,7 @@ class VirtualDropdown {
         if (!this.isOpen) return;
         const hadFocus = this.menu.contains(document.activeElement);
         this.isOpen = false;
-        this.container.classList.remove('open');
+        setState(this.container, 'open', false);
         this.menu.hidePopover();
         this.trigger.setAttribute('aria-expanded', 'false');
         this.setActive(-1);
@@ -292,7 +292,8 @@ class VirtualDropdown {
             this.scrollTop = this.listWrapper.scrollTop;
             this.renderList();
         } else {
-            this.content.querySelector('.dropdown-item.active')?.classList.remove('active');
+            const active = this.content.querySelector('.dropdown-item.is-active');
+            if (active) setState(active, 'active', false);
         }
 
         for (const owner of [this.trigger, this.searchInput]) {
@@ -418,7 +419,7 @@ class VirtualDropdown {
                 const isSelected = this.selectedValues.has(opt.value);
                 const isActive = realIdx === this.activeIndex;
                 return `
-          <div class="dropdown-item${isSelected ? ' selected' : ''}${isActive ? ' active' : ''}"
+          <div class="dropdown-item${isSelected ? ' is-selected selected' : ''}${isActive ? ' is-active active' : ''}"
                id="${this.optionId(realIdx)}"
                data-value="${escapeAttr(String(opt.value))}"
                data-idx="${realIdx}"

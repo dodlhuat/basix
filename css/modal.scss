@@ -26,11 +26,11 @@
 .modal-background {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--scrim);
   opacity: 0;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  transition: opacity 0.3s ease;
+  transition: opacity $duration-slow ease;
 }
 
 .modal {
@@ -51,7 +51,7 @@
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -50%) scale(0.96);
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transition: opacity $duration-base ease, transform $duration-base ease;
 
   // Focused only as a fallback when the dialog has nothing focusable; the dialog itself is not a control.
   &:focus {
@@ -119,14 +119,14 @@
 
 .modal-info {
   button.close {
-    color: rgba(255, 255, 255, 0.85);
-    &:hover:not(:disabled) { color: var(--on-accent); background: rgba(255, 255, 255, 0.15); }
+    color: color-mix(in srgb, var(--on-accent) 85%, transparent);
+    &:hover:not(:disabled) { color: var(--on-accent); background: color-mix(in srgb, var(--on-accent) 15%, transparent); }
   }
 
   .header {
     background: var(--accent-color);
     color: var(--on-accent);
-    border-bottom-color: rgba(255, 255, 255, 0.2);
+    border-bottom-color: color-mix(in srgb, var(--on-accent) 20%, transparent);
   }
 }
 

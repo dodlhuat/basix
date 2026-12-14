@@ -10,8 +10,30 @@
   --radius-panel:  #{$radius-panel};
   --radius-xl:     #{$radius-xl};
   --radius-full:   9999px;
+  --duration-instant: #{$duration-instant};
+  --duration-fast: #{$duration-fast};
+  --duration-base: #{$duration-base};
+  --duration-slow: #{$duration-slow};
+  --duration-slower: #{$duration-slower};
+  --ease-standard: #{$ease-standard};
+  --ease-spring: #{$ease-spring};
+  --ease-out-soft: #{$ease-out-soft};
+  --ease-in-out: #{$ease-in-out};
+  --ease-sheet: #{$ease-sheet};
+  --font-size-2xs: #{$font-size-2xs};
+  --font-size-xs: #{$font-size-xs};
+  --font-size-sm: #{$font-size-sm};
+  --font-size-md: #{$font-size-md};
+  --font-size-base: #{$font-size-base};
+  --font-size-body: #{$font-size-body};
+  --font-size-lg: #{$font-size-lg};
+  --font-size-xl: #{$font-size-xl};
+  --font-size-2xl: #{$font-size-2xl};
+  --font-size-3xl: #{$font-size-3xl};
+  --font-size-4xl: #{$font-size-4xl};
+  --font-size-5xl: #{$font-size-5xl};
   --primary-text: #1E1F24;
-  --secondary-text: #62636C;
+  --secondary-text: #5B5C65;
   --divider: #D8D9E0;
   --error: #D64545;
   --error-text: #C13327;
@@ -39,9 +61,25 @@
   --primary-dark: #1A1B1F;
   --primary-light: #F0F1F3;
   --hover: rgba(0, 0, 0, 0.04);
+
+  // Surfaces: 1 = page, 2 = cards and panels, 3 = inset areas inside a card.
+  --surface-1: var(--background);
+  --surface-2: var(--secondary-background);
+  --surface-3: #DCDDE3;
+  // Translucent fills for neutral controls (default badge, chip, track, addon): visible on any surface.
+  --fill-neutral: color-mix(in oklab, var(--primary-text) 7%, transparent);
+  --fill-neutral-strong: color-mix(in oklab, var(--primary-text) 13%, transparent);
+  // Backdrop behind modals, sheets and lightboxes.
+  --scrim: rgba(0, 0, 0, 0.5);
+
+  // Same in both themes: colours on images and always-dark surfaces (lightbox, carousel, push menu).
+  // Components mix them with transparency, e.g. color-mix(in srgb, var(--on-dark) 60%, transparent).
+  --on-dark: #FFFFFF;
+  --shade: #000000;
 }
 
-[data-theme="dark"] {
+// The dark palette, used for an explicit data-theme="dark" and for the system preference.
+@mixin dark-palette {
   --primary-text: #EEEEF0;
   --secondary-text: #B2B3BD;
   --divider: #393A40;
@@ -68,38 +106,23 @@
   --primary-dark: #0C0C0E;
   --primary-light: #1E1F23;
   --hover: rgba(255, 255, 255, 0.05);
+  // Derived tokens are declared again so they follow this palette on nested [data-theme] elements too.
+  --surface-1: var(--background);
+  --surface-2: var(--secondary-background);
+  --surface-3: #222226;
+  --fill-neutral: color-mix(in oklab, var(--primary-text) 7%, transparent);
+  --fill-neutral-strong: color-mix(in oklab, var(--primary-text) 13%, transparent);
+  --scrim: rgba(0, 0, 0, 0.65);
 }
 
-// Mirrors [data-theme="dark"] so the palette is correct before theme.ts
-// attaches data-theme, and for consumers who never wire up the JS toggle.
-// An explicit data-theme (either value) always wins over this.
+[data-theme="dark"] {
+  @include dark-palette;
+}
+
+// Applies the dark palette before theme.ts attaches data-theme, and for consumers who never wire up the
+// JS toggle. An explicit data-theme (either value) always wins over this.
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --primary-text: #EEEEF0;
-    --secondary-text: #B2B3BD;
-    --divider: #393A40;
-    --error: #FF6B6B;
-    --error-text: var(--error);
-    --error-tint: color-mix(in srgb, #FF6B6B 12%, transparent);
-    --warning: #F7B500;
-    --warning-text: var(--warning);
-    --warning-tint: color-mix(in srgb, #F7B500 12%, transparent);
-    --success: #5CC689;
-    --success-text: var(--success);
-    --success-tint: color-mix(in srgb, #5CC689 12%, transparent);
-    --background: #111113;
-    --primary-bg: #111113;
-    --secondary-background: #19191B;
-    --accent-color: #1B7BB4;
-    --accent-color-lighten: color-mix(in srgb, var(--accent-color) 73%, black);
-    --accent-color-tint: color-mix(in srgb, var(--accent-color) 12%, transparent);
-    --accent-color-text: #B2B3BD;
-    --accent-text: color-mix(in oklab, var(--accent-color) 75%, white);
-    --link-color: var(--accent-text);
-    --disabled: #303136;
-    --disabled-text: #6A6B73;
-    --primary-dark: #0C0C0E;
-    --primary-light: #1E1F23;
-    --hover: rgba(255, 255, 255, 0.05);
+    @include dark-palette;
   }
 }

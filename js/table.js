@@ -247,7 +247,7 @@ class Table {
         for (let i = startPage; i <= endPage; i++) {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `page-btn ${i === this.currentPage ? 'active' : ''}`;
+            btn.className = `page-btn${i === this.currentPage ? ' is-active active' : ''}`;
             btn.textContent = String(i);
             btn.setAttribute('aria-label', `Page ${i}`);
             if (i === this.currentPage)

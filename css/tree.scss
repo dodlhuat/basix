@@ -35,7 +35,7 @@ ul.tree {
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: $radius-lg;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background $duration-base ease, border-color $duration-base ease;
   -webkit-tap-highlight-color: transparent;
 
   &::before {
@@ -44,14 +44,14 @@ ul.tree {
     inset: 0;
     background: var(--secondary-background);
     opacity: 0;
-    transition: opacity 0.2s ease;
+    transition: opacity $duration-base ease;
   }
 
-  &:hover:not(.selected)::before {
+  &:hover:not(:is(.is-selected, .selected))::before {
     opacity: 1;
   }
 
-  &.selected {
+  &:is(.is-selected, .selected) {
     background: var(--accent-color);
     border-color: var(--accent-color);
 
@@ -64,7 +64,7 @@ ul.tree {
     }
   }
 
-  &.expanded > .tree-icon svg.chevron {
+  &:is(.is-expanded, .expanded) > .tree-icon svg.chevron {
     transform: rotate(90deg);
   }
 
@@ -91,7 +91,7 @@ ul.tree {
     stroke: var(--primary-text);
     stroke-width: 2;
     fill: none;
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform $duration-slow $ease-out-soft;
   }
 }
 
@@ -100,7 +100,7 @@ ul.tree {
   z-index: 1;
   flex: 1;
   font-family: "JetBrains Mono", ui-monospace, "Cascadia Code", "Fira Code", monospace;
-  font-size: 0.9375rem;
+  font-size: $font-size-body;
   font-weight: 500;
   letter-spacing: -0.3px;
   color: var(--primary-text);
@@ -114,9 +114,9 @@ ul.tree {
   height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  transition: height $duration-slow $ease-out-soft, opacity $duration-base ease;
 
-  &.expanded {
+  &:is(.is-expanded, .expanded) {
     opacity: 1;
     margin-top: calc($spacing * 0.25);
     margin-bottom: calc($spacing * 0.25);

@@ -1,4 +1,4 @@
-import { isSafeUrl, sanitizeHtml } from './utils.js';
+import { isSafeUrl, sanitizeHtml, setState } from './utils.js';
 import { ListenerGroup } from './listeners.js';
 import { RovingFocus } from './a11y.js';
 const TOGGLE_COMMANDS = new Set(['bold', 'italic', 'underline', 'strikeThrough']);
@@ -192,10 +192,12 @@ class Editor {
         this.qAll('.side-tab[data-tab]').forEach((tab) => {
             tab.addEventListener('click', () => {
                 const target = tab.dataset.tab;
-                this.qAll('.side-tab').forEach((t) => t.classList.remove('active'));
-                this.qAll('.side-panel').forEach((p) => p.classList.remove('active'));
-                tab.classList.add('active');
-                this.q(`[data-editor="${target}"]`)?.classList.add('active');
+                this.qAll('.side-tab').forEach((t) => setState(t, 'active', false));
+                this.qAll('.side-panel').forEach((p) => setState(p, 'active', false));
+                setState(tab, 'active', true);
+                const panel = this.q(`[data-editor="${target}"]`);
+                if (panel)
+                    setState(panel, 'active', true);
             }, sig);
         });
     }
@@ -492,7 +494,7 @@ ${content}
                 }
                 current = current.parentElement;
             }
-            btn.classList.toggle('active', active);
+            setState(btn, 'active', active);
             if (TOGGLE_COMMANDS.has(cmd ?? ''))
                 btn.setAttribute('aria-pressed', String(active));
         });

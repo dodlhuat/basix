@@ -29,7 +29,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.875rem;
+  font-size: $font-size-base;
 }
 
 thead {
@@ -40,7 +40,7 @@ thead {
 th {
   padding: calc($spacing * 0.75) $spacing;
   font-weight: 600;
-  font-size: 0.75rem;
+  font-size: $font-size-sm;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--secondary-text);
@@ -106,7 +106,7 @@ tr:last-child td {
 }
 
 tbody tr {
-  transition: background 160ms ease;
+  transition: background $duration-fast ease;
 
   &:hover {
     background-color: var(--hover);
@@ -151,7 +151,7 @@ tbody tr {
 }
 
 .pagination-info {
-  font-size: 0.875rem;
+  font-size: $font-size-base;
   color: var(--secondary-text);
 }
 
@@ -167,9 +167,9 @@ tbody tr {
   color: var(--primary-text);
   border-radius: $border-radius;
   cursor: pointer;
-  font-size: 0.875rem;
-  transition: background 160ms ease,
-              border-color 160ms ease;
+  font-size: $font-size-base;
+  transition: background $duration-fast ease,
+              border-color $duration-fast ease;
 
   &:hover:not(:disabled) {
     background: var(--hover);
@@ -276,7 +276,7 @@ tbody tr {
   td::before {
     content: attr(data-label);
     font-weight: 600;
-    font-size: 0.75rem;
+    font-size: $font-size-sm;
     text-transform: uppercase;
     letter-spacing: 0.03em;
     color: var(--secondary-text);
@@ -286,5 +286,18 @@ tbody tr {
 
   .table-wrapper {
     border: none;
+  }
+}
+
+// Touch screens: minimum target size (see $touch-target).
+@include coarse-pointer {
+  .page-btn {
+    min-width: $touch-target;
+    min-height: $touch-target;
+  }
+}
+@include coarse-pointer {
+  button.table-sort {
+    min-height: $touch-target;
   }
 }

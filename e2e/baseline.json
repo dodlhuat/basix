@@ -195,15 +195,13 @@
       "axeCounts": {},
       "focus": {
         "noIndicator": 0,
-        "hidden": 3
+        "hidden": 4
       }
     },
     "docs/forms/range-slider.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "target-size": 2
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -613,15 +611,13 @@
       "axeCounts": {},
       "focus": {
         "noIndicator": 0,
-        "hidden": 3
+        "hidden": 4
       }
     },
     "docs/forms/range-slider.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "target-size": 2
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0
@@ -1031,15 +1027,13 @@
       "axeCounts": {},
       "focus": {
         "noIndicator": 0,
-        "hidden": 3
+        "hidden": 4
       }
     },
     "docs/forms/range-slider.html": {
       "problems": [],
       "overflowPx": 0,
-      "axeCounts": {
-        "target-size": 2
-      },
+      "axeCounts": {},
       "focus": {
         "noIndicator": 0,
         "hidden": 0

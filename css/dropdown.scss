@@ -6,14 +6,14 @@
   position: relative;
   display: inline-block;
 
-  &.active {
+  &:is(.is-active, .active) {
     > .dropdown-menu {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
       transform: translateY(0);
       // Visible from the first frame, so focus can move into the menu right away.
-      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+      transition: opacity $duration-base ease, transform $duration-base ease, visibility 0s;
     }
   }
 
@@ -26,7 +26,7 @@
       transform: translateY(8px);
     }
 
-    &.active > .dropdown-menu {
+    &:is(.is-active, .active) > .dropdown-menu {
       transform: translateY(0);
     }
   }
@@ -44,14 +44,14 @@
     visibility: hidden;
     pointer-events: none;
     transform: translateY(-8px);
-    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    transition: opacity $duration-base ease, transform $duration-base ease, visibility $duration-base ease;
     z-index: $z-dropdown;
 
     li {
       position: relative;
       list-style: none;
 
-      &.open {
+      &:is(.is-open, .open) {
         > .dropdown-item {
           background-color: var(--secondary-background);
           color: var(--accent-text);
@@ -66,7 +66,7 @@
           visibility: visible;
           pointer-events: auto;
           transform: translateX(0);
-          transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+          transition: opacity $duration-base ease, transform $duration-base ease, visibility 0s;
         }
       }
     }
@@ -84,7 +84,7 @@
       visibility: hidden;
       pointer-events: none;
       transform: translateX(-8px);
-      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+      transition: opacity $duration-base ease, transform $duration-base ease, visibility $duration-base ease;
     }
   }
 
@@ -95,9 +95,9 @@
     padding: 0.6rem $spacing;
     color: var(--primary-text);
     text-decoration: none;
-    font-size: 0.875rem;
+    font-size: $font-size-base;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: background-color $duration-fast ease, color $duration-fast ease;
     user-select: none;
 
     &:hover,
@@ -124,7 +124,7 @@
       border-bottom: 1.5px solid currentColor;
       transform: rotate(-45deg);
       margin-left: calc($spacing / 2);
-      transition: transform 0.2s ease;
+      transition: transform $duration-base ease;
     }
   }
 
@@ -150,7 +150,7 @@
         pointer-events: none;
         padding-top: 0;
         padding-bottom: 0;
-        transition: max-height 0.25s ease, padding 0.25s ease;
+        transition: max-height $duration-base ease, padding $duration-base ease;
       }
 
       li.open > ul {
@@ -168,5 +168,12 @@
     .dropdown-menu li.open > .dropdown-item.has-children::after {
       transform: rotate(-135deg);
     }
+  }
+}
+
+// Touch screens: minimum target size (see $touch-target).
+@include coarse-pointer {
+  .dropdown-menu .dropdown-item {
+    min-height: $touch-target;
   }
 }

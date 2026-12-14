@@ -1,3 +1,4 @@
+import { setState, hasState } from './utils.js';
 import { bestPlacement } from './position.js';
 import { ListenerGroup } from './listeners.js';
 import { pushDismiss } from './a11y.js';
@@ -102,7 +103,7 @@ class Dropdown {
         this.container.classList.toggle('drop-up', placement === 'top');
     }
     toggle() {
-        if (this.container.classList.contains('active')) {
+        if (hasState(this.container, 'active')) {
             this.close();
         }
         else {
@@ -111,7 +112,7 @@ class Dropdown {
     }
     close() {
         const hadFocus = this.menu.contains(document.activeElement);
-        this.container.classList.remove('active');
+        setState(this.container, 'active', false);
         this.trigger.setAttribute('aria-expanded', 'false');
         this.closeAllSubmenus();
         this.releaseDismiss?.();
@@ -123,7 +124,7 @@ class Dropdown {
         if (this.isOpen())
             return;
         this.updatePosition();
-        this.container.classList.add('active');
+        setState(this.container, 'active', true);
         this.trigger.setAttribute('aria-expanded', 'true');
         this.releaseDismiss = pushDismiss(() => {
             this.close();
@@ -131,37 +132,37 @@ class Dropdown {
         });
     }
     toggleSubmenu(li) {
-        const isOpening = !li.classList.contains('open');
+        const isOpening = !hasState(li, 'open');
         const item = li.querySelector(':scope > .dropdown-item');
         if (isOpening && !this.options.allowMultipleOpen) {
             const parent = li.parentElement;
             if (parent) {
                 const siblings = Array.from(parent.children);
                 siblings.forEach((sibling) => {
-                    if (sibling !== li && sibling.classList.contains('open')) {
-                        sibling.classList.remove('open');
+                    if (sibling !== li && hasState(sibling, 'open')) {
+                        setState(sibling, 'open', false);
                         sibling.querySelector(':scope > .dropdown-item')?.setAttribute('aria-expanded', 'false');
-                        const deepOpenItems = sibling.querySelectorAll('.open');
+                        const deepOpenItems = sibling.querySelectorAll('.is-open');
                         deepOpenItems.forEach((el) => {
-                            el.classList.remove('open');
+                            setState(el, 'open', false);
                             el.querySelector(':scope > .dropdown-item')?.setAttribute('aria-expanded', 'false');
                         });
                     }
                 });
             }
         }
-        li.classList.toggle('open');
+        setState(li, 'open', isOpening);
         item?.setAttribute('aria-expanded', String(isOpening));
     }
     closeAllSubmenus() {
-        const openItems = this.menu.querySelectorAll('li.open');
+        const openItems = this.menu.querySelectorAll('li.is-open');
         openItems.forEach((item) => {
-            item.classList.remove('open');
+            setState(item, 'open', false);
             item.querySelector(':scope > .dropdown-item')?.setAttribute('aria-expanded', 'false');
         });
     }
     isOpen() {
-        return this.container.classList.contains('active');
+        return hasState(this.container, 'active');
     }
     itemsOf(list) {
         return Array.from(list.children)
@@ -174,7 +175,7 @@ class Dropdown {
     }
     openSubmenu(item) {
         const li = item.parentElement;
-        if (!li.classList.contains('open'))
+        if (!hasState(li, 'open'))
             this.toggleSubmenu(li);
         const submenu = li.querySelector(':scope > ul');
         if (submenu)

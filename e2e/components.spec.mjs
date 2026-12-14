@@ -437,6 +437,44 @@ test.describe('Tree', () => {
 
 // ── Table ────────────────────────────────────────────────────────────────
 
+test.describe('Form check', () => {
+    test('checkbox, radio and switch: the label is the target, Space toggles, focus is visible on the input', async ({ page }) => {
+        await page.goto('/docs/forms/inputs.html');
+        const demo = page.locator('#demo-form-check');
+
+        const checkbox = demo.getByRole('checkbox', { name: 'Unchecked' });
+        await demo.locator('label.form-check', { hasText: 'Unchecked' }).click({ position: { x: 60, y: 10 } });
+        await expect(checkbox).toBeChecked();
+        await checkbox.focus();
+        await page.keyboard.press('Space');
+        await expect(checkbox).not.toBeChecked();
+
+        const indeterminate = demo.getByRole('checkbox', { name: 'Indeterminate' });
+        expect(await indeterminate.evaluate((el) => el.indeterminate)).toBe(true);
+
+        const medium = demo.getByRole('radio', { name: 'Medium' });
+        await demo.getByRole('radio', { name: 'Small' }).focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(medium).toBeChecked();
+        await expect(medium).toBeFocused();
+        const outline = await medium.evaluate((el) => getComputedStyle(el).outlineStyle);
+        expect(outline).toBe('solid');
+
+        const sw = demo.getByRole('switch', { name: 'Dark mode' });
+        await expect(sw).not.toBeChecked();
+        await demo.locator('label.form-check', { hasText: 'Dark mode' }).click();
+        await expect(sw).toBeChecked();
+        await expect(demo.getByRole('switch', { name: 'Disabled' })).toBeDisabled();
+    });
+
+    test('rows reach the touch target height on touch screens', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'mobile', 'touch screens only');
+        await page.goto('/docs/forms/inputs.html');
+        const heights = await page.locator('#demo-form-check label.form-check').evaluateAll((labels) => labels.map((l) => l.getBoundingClientRect().height));
+        for (const h of heights) expect(h).toBeGreaterThanOrEqual(44);
+    });
+});
+
 test.describe('Select', () => {
     test('is a select-only combobox operable with the keyboard', async ({ page }) => {
         await page.goto('/docs/forms/inputs.html');

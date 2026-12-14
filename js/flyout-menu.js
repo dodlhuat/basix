@@ -1,5 +1,5 @@
 import { ListenerGroup } from './listeners.js';
-import { escapeHtml, sanitizeHtml } from './utils.js';
+import { escapeHtml, sanitizeHtml, setState, hasState } from './utils.js';
 import { FocusTrap, pushDismiss } from './a11y.js';
 let submenuCount = 0;
 class FlyoutMenu {
@@ -196,13 +196,14 @@ class FlyoutMenu {
                 if (siblingSubmenu?.classList.contains('is-open')) {
                     siblingSubmenu.classList.remove('is-open');
                     siblingSubmenu.inert = true;
-                    siblingToggle?.classList.remove('active');
+                    if (siblingToggle)
+                        setState(siblingToggle, 'active', false);
                     siblingToggle?.setAttribute('aria-expanded', 'false');
                 }
             }
         });
-        const expanded = !toggle.classList.contains('active');
-        toggle.classList.toggle('active', expanded);
+        const expanded = !hasState(toggle, 'active');
+        setState(toggle, 'active', expanded);
         toggle.setAttribute('aria-expanded', String(expanded));
         if (submenu) {
             submenu.classList.toggle('is-open', expanded);

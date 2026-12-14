@@ -1,3 +1,4 @@
+import { setState, hasState } from './utils.js';
 import { computePosition } from './position.js';
 import { ListenerGroup } from './listeners.js';
 
@@ -217,7 +218,7 @@ class DatePicker {
     }
 
     private isOpen(): boolean {
-        return this.calendar.classList.contains('visible');
+        return hasState(this.calendar, 'visible');
     }
 
     private show(moveFocus = false): void {
@@ -248,7 +249,7 @@ class DatePicker {
 
         if (isMobile) {
             this.calendar.classList.add('mobile');
-            this.backdrop.classList.add('visible');
+            setState(this.backdrop, 'visible', true);
             this.lockedOverflow ??= document.body.style.overflow;
             document.body.style.overflow = 'hidden';
 
@@ -256,7 +257,7 @@ class DatePicker {
             this.calendar.style.left = '';
         } else {
             this.calendar.classList.remove('mobile');
-            this.backdrop.classList.remove('visible');
+            setState(this.backdrop, 'visible', false);
 
             if (this.input) {
                 this.calendar.style.top = '0px';
@@ -291,7 +292,7 @@ class DatePicker {
             }, 0);
         }
 
-        this.calendar.classList.add('visible');
+        setState(this.calendar, 'visible', true);
 
         if (moveFocus) this.focusDefault();
     }
@@ -300,8 +301,8 @@ class DatePicker {
         const wasOpen = this.isOpen();
         const hadFocus = this.calendar.contains(document.activeElement);
 
-        this.calendar.classList.remove('visible');
-        this.backdrop.classList.remove('visible');
+        setState(this.calendar, 'visible', false);
+        setState(this.backdrop, 'visible', false);
 
         if (this.lockedOverflow !== null) {
             document.body.style.overflow = this.lockedOverflow;
@@ -458,7 +459,7 @@ class DatePicker {
             return;
         }
         const items = [...this.calendar.querySelectorAll<HTMLButtonElement>('.datepicker-month, .datepicker-year')];
-        (items.find((el) => el.classList.contains('selected') && !el.disabled) ?? items.find((el) => !el.disabled))?.focus();
+        (items.find((el) => hasState(el, 'selected') && !el.disabled) ?? items.find((el) => !el.disabled))?.focus();
     }
 
     private createLegend(items: DatePickerLegendItem[]): HTMLUListElement {
@@ -694,11 +695,11 @@ class DatePicker {
             el.setAttribute('aria-label', `${month} ${this.viewYear}`);
 
             if (index === this.viewMonth) {
-                el.classList.add('selected');
+                setState(el, 'selected', true);
                 el.setAttribute('aria-current', 'true');
             }
             if (index === now.getMonth() && this.viewYear === now.getFullYear()) {
-                el.classList.add('current');
+                setState(el, 'current', true);
             }
 
             const disabled = this.isMonthFullyDisabled(this.viewYear, index);
@@ -728,11 +729,11 @@ class DatePicker {
             el.textContent = String(year);
 
             if (year === this.viewYear) {
-                el.classList.add('selected');
+                setState(el, 'selected', true);
                 el.setAttribute('aria-current', 'true');
             }
             if (year === new Date().getFullYear()) {
-                el.classList.add('current');
+                setState(el, 'current', true);
             }
 
             const disabled = this.isYearFullyDisabled(year);
@@ -824,7 +825,7 @@ class DatePicker {
                 const selectedDay = this.selectedDate ? new Date(this.selectedDate) : null;
                 if (selectedDay) selectedDay.setHours(0, 0, 0, 0);
                 if (selectedDay && date.getTime() === selectedDay.getTime()) {
-                    day.classList.add('selected');
+                    setState(day, 'selected', true);
                     selected = true;
                 }
             } else {
@@ -845,7 +846,7 @@ class DatePicker {
                     selected = true;
                 }
                 if (start && !end && t === start) {
-                    day.classList.add('selected');
+                    setState(day, 'selected', true);
                 }
             }
             day.setAttribute('aria-selected', String(selected));
@@ -1036,7 +1037,7 @@ class DatePicker {
     private createClockSegment(mode: 'hours' | 'minutes', value: number, max: number): HTMLSpanElement {
         const segment = document.createElement('span');
         segment.className = 'datepicker-clock-display-segment';
-        segment.classList.toggle('active', this.clockMode === mode);
+        setState(segment, 'active', this.clockMode === mode);
         segment.textContent = String(value).padStart(2, '0');
         segment.dataset.segment = mode;
         segment.tabIndex = 0;
@@ -1156,7 +1157,7 @@ class DatePicker {
         const number = document.createElement('div');
         number.className = 'datepicker-clock-number';
         number.classList.toggle('inner', inner);
-        number.classList.toggle('selected', selected);
+        setState(number, 'selected', selected);
         number.style.left = `${position.x}%`;
         number.style.top = `${position.y}%`;
         number.textContent = String(value).padStart(2, '0');

@@ -104,7 +104,7 @@
                 <thead><tr><th>Token</th><th>Purpose</th><th>Light</th><th>Dark</th></tr></thead>
                 <tbody>
                     <tr><td><code>--primary-text</code></td><td>Primary body &amp; heading text</td><td><code>#1E1F24</code></td><td><code>#EEEEF0</code></td></tr>
-                    <tr><td><code>--secondary-text</code></td><td>Muted / secondary text</td><td><code>#62636C</code></td><td><code>#B2B3BD</code></td></tr>
+                    <tr><td><code>--secondary-text</code></td><td>Muted / secondary text</td><td><code>#5B5C65</code></td><td><code>#B2B3BD</code></td></tr>
                     <tr><td><code>--divider</code></td><td>Borders, dividers, hairlines</td><td><code>#D8D9E0</code></td><td><code>#393A40</code></td></tr>
                     <tr><td><code>--background</code> / <code>--primary-bg</code></td><td>Page background (two names, same value)</td><td><code>#F9F9FB</code></td><td><code>#111113</code></td></tr>
                     <tr><td><code>--secondary-background</code></td><td>Card / panel background</td><td><code>#E7E8EC</code></td><td><code>#19191B</code></td></tr>
@@ -129,6 +129,13 @@
                     <tr><td><code>--primary-dark</code></td><td>Fixed dark surface (chart tooltip, push-menu panel) — same role in both themes</td><td><code>#1A1B1F</code></td><td><code>#0C0C0E</code></td></tr>
                     <tr><td><code>--primary-light</code></td><td>Text/surface colour paired with <code>--primary-dark</code></td><td><code>#F0F1F3</code></td><td><code>#1E1F23</code></td></tr>
                     <tr><td><code>--hover</code></td><td>Hover-state overlay</td><td><code>rgba(0,0,0,.04)</code></td><td><code>rgba(255,255,255,.05)</code></td></tr>
+                    <tr><td><code>--surface-1</code></td><td>Page surface</td><td><code>var(--background)</code></td><td><code>var(--background)</code></td></tr>
+                    <tr><td><code>--surface-2</code></td><td>Cards and panels</td><td><code>var(--secondary-background)</code></td><td><code>var(--secondary-background)</code></td></tr>
+                    <tr><td><code>--surface-3</code></td><td>Inset areas inside a card</td><td><code>#DCDDE3</code></td><td><code>#222226</code></td></tr>
+                    <tr><td><code>--fill-neutral</code></td><td>Translucent fill of neutral controls (default badge and chip, progress track, input addon, read-only and disabled fields). Visible on every surface, including cards</td><td><code>primary text 7%</code></td><td><code>primary text 7%</code></td></tr>
+                    <tr><td><code>--fill-neutral-strong</code></td><td>Hover state of <code>--fill-neutral</code></td><td><code>primary text 13%</code></td><td><code>primary text 13%</code></td></tr>
+                    <tr><td><code>--scrim</code></td><td>Backdrop behind modals, sheets, drawers and the date picker</td><td><code>rgba(0,0,0,.5)</code></td><td><code>rgba(0,0,0,.65)</code></td></tr>
+                    <tr><td><code>--on-dark</code> / <code>--shade</code></td><td>White and black for controls drawn over images or on always-dark surfaces (lightbox, carousel, push menu); components mix them with transparency</td><td><code>#FFFFFF</code> / <code>#000000</code></td><td><em>not redefined</em></td></tr>
                 </tbody>
             </table>
 
@@ -148,6 +155,60 @@
                     <tr><td><code>--radius-full</code></td><td><code>9999px</code></td></tr>
                 </tbody>
             </table>
+
+            <h3>Type scale</h3>
+            <p>Every component font size is one of these steps (<code>$font-size-*</code> in SCSS, <code>--font-size-*</code> as custom properties).</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Step</th><th>Value</th><th>Used for</th></tr></thead>
+                <tbody>
+                    <tr><td><code>2xs</code></td><td><code>0.625rem</code> (10px)</td><td>Indicators, tiny labels</td></tr>
+                    <tr><td><code>xs</code></td><td><code>0.6875rem</code> (11px)</td><td>Badges, pills, overlines</td></tr>
+                    <tr><td><code>sm</code></td><td><code>0.75rem</code> (12px)</td><td>Captions, helper text</td></tr>
+                    <tr><td><code>md</code></td><td><code>0.8125rem</code> (13px)</td><td>Secondary text, chips, small buttons</td></tr>
+                    <tr><td><code>base</code></td><td><code>0.875rem</code> (14px)</td><td>UI text: menus, tables, buttons</td></tr>
+                    <tr><td><code>body</code></td><td><code>0.9375rem</code> (15px)</td><td>List items, alerts, larger controls</td></tr>
+                    <tr><td><code>lg</code></td><td><code>1rem</code> (16px)</td><td>Body copy, mobile inputs</td></tr>
+                    <tr><td><code>xl</code></td><td><code>1.125rem</code> (18px)</td><td><code>h4</code></td></tr>
+                    <tr><td><code>2xl</code></td><td><code>1.25rem</code> (20px)</td><td>Panel titles</td></tr>
+                    <tr><td><code>3xl</code></td><td><code>1.375rem</code> (22px)</td><td><code>h3</code></td></tr>
+                    <tr><td><code>4xl</code></td><td><code>1.625rem</code> (26px)</td><td><code>h2</code></td></tr>
+                    <tr><td><code>5xl</code></td><td><code>2rem</code> (32px)</td><td><code>h1</code>, display</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Motion</h3>
+            <p>Durations and easings, as <code>$duration-*</code> / <code>$ease-*</code> and <code>--duration-*</code> / <code>--ease-*</code>. Hover and press feedback uses <code>instant</code> or <code>fast</code>; opening, closing and moving things uses <code>base</code>, <code>slow</code> or <code>slower</code>. With <em>reduce motion</em> turned on in the OS, every transition and animation ends instantly (loading indicators excepted).</p>
+            <table class="docs-props-table">
+                <thead><tr><th>Token</th><th>Value</th></tr></thead>
+                <tbody>
+                    <tr><td><code>--duration-instant</code></td><td><code>0.1s</code></td></tr>
+                    <tr><td><code>--duration-fast</code></td><td><code>0.15s</code></td></tr>
+                    <tr><td><code>--duration-base</code></td><td><code>0.22s</code></td></tr>
+                    <tr><td><code>--duration-slow</code></td><td><code>0.3s</code></td></tr>
+                    <tr><td><code>--duration-slower</code></td><td><code>0.4s</code></td></tr>
+                    <tr><td><code>--ease-standard</code></td><td><code>cubic-bezier(0.2, 0, 0, 1)</code></td></tr>
+                    <tr><td><code>--ease-out-soft</code></td><td><code>cubic-bezier(0.16, 1, 0.3, 1)</code></td></tr>
+                    <tr><td><code>--ease-in-out</code></td><td><code>cubic-bezier(0.4, 0, 0.2, 1)</code></td></tr>
+                    <tr><td><code>--ease-spring</code></td><td><code>cubic-bezier(0.34, 1.56, 0.64, 1)</code> (overshoots)</td></tr>
+                    <tr><td><code>--ease-sheet</code></td><td><code>cubic-bezier(0.32, 0.72, 0, 1)</code> (drawers, sheets)</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Touch targets</h3>
+            <p>On touch screens (<code>pointer: coarse</code>) buttons, fields, tabs, menu items and paging buttons are at least <code>$touch-target</code> (44px) tall. Small icon buttons (close, copy, theme toggle, legend items) keep their look and get an invisible 44px hit area instead. Use the mixins for your own controls:</p>
+            <pre style="background:var(--secondary-background);border:1px solid var(--divider);border-radius:0.4rem;padding:1rem;font-size:0.85rem;overflow-x:auto;"><code>@use "@dodlhuat/basix/css/mixins" as *;
+
+// Invisible 44px ::before on touch screens
+.my-icon-button {
+  @include touch-hit-area;
+}
+
+@include coarse-pointer {
+  .my-row { min-height: $touch-target; }
+}</code></pre>
+
+            <h3>State classes</h3>
+            <p>Components mark state with <code>is-*</code> classes: <code>is-open</code>, <code>is-visible</code>, <code>is-active</code>, <code>is-selected</code>, <code>is-expanded</code>, <code>is-current</code>, <code>is-completed</code>. Until the next major version they also set the old bare class (<code>open</code>, <code>active</code>, <code>selected</code>, <code>expanded</code>, <code>current</code>, <code>completed</code>, <code>show</code> on the toast, <code>current-slide</code> on carousel indicators), and the CSS accepts both — so markup or styles written against the old names keep working. Use <code>is-*</code> in new code.</p>
             <p style="font-size:0.9rem;color:var(--secondary-text);">These custom properties make the values available to <em>your</em> CSS and reflect what Basix uses — they don't make the components themselves re-read the property at runtime. The components still compile their radius from the SCSS variables at build time. Change <code>--radius-md</code> from <code>:root</code> and your own elements pick it up instantly; changing what Basix's own buttons/cards use requires the SCSS route below.</p>
 
             <h2>Overriding semantic tokens</h2>
@@ -234,8 +295,10 @@
                     <tr><td><code>$bp-sm / $bp-md / $bp-lg</code></td><td><code>480px / 768px / 1024px</code></td><td>Responsive breakpoints</td></tr>
                     <tr><td><code>$radius-xs … $radius-xl</code>, <code>$radius-panel</code></td><td>see table above</td><td>Radius scale, all derived from <code>$border-radius</code></td></tr>
                     <tr><td><code>$tint-subtle / -medium / -strong</code></td><td><code>8% / 12% / 20%</code></td><td>Opacity steps used by the <code>color-mix()</code> tint tokens</td></tr>
-                    <tr><td><code>$duration-fast / -base / -slow</code></td><td><code>0.15s / 0.22s / 0.3s</code></td><td>Animation durations</td></tr>
-                    <tr><td><code>$ease-standard / -spring / -out-soft</code></td><td>cubic-bezier curves</td><td>Animation easings</td></tr>
+                    <tr><td><code>$font-size-2xs … $font-size-5xl</code></td><td>see <em>Type scale</em></td><td>Type scale</td></tr>
+                    <tr><td><code>$duration-instant / -fast / -base / -slow / -slower</code></td><td><code>0.1s / 0.15s / 0.22s / 0.3s / 0.4s</code></td><td>Animation durations</td></tr>
+                    <tr><td><code>$ease-standard / -spring / -out-soft / -in-out / -sheet</code></td><td>cubic-bezier curves</td><td>Animation easings</td></tr>
+                    <tr><td><code>$touch-target</code></td><td><code>44px</code></td><td>Minimum target size on touch screens</td></tr>
                 </tbody>
             </table>
             <p>All of the above carry <code>!default</code>, so they can be configured from a consuming stylesheet without forking the file:</p>

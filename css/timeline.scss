@@ -87,21 +87,21 @@ $marker-size: 1.25rem;
 
 .timeline-time {
   display: block;
-  font-size: 0.78rem;
+  font-size: $font-size-sm;
   font-weight: 600;
   color: var(--secondary-text);
   margin-bottom: 0.2rem;
 }
 
 .timeline-title {
-  font-size: 0.95rem;
+  font-size: $font-size-body;
   font-weight: 600;
   color: var(--primary-text);
   margin: 0 0 0.3rem;
 }
 
 .timeline-content p {
-  font-size: 0.875rem;
+  font-size: $font-size-base;
   line-height: 1.6;
   color: var(--secondary-text);
   margin: 0;

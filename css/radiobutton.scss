@@ -68,7 +68,7 @@ $radio-dot-size: 0.55rem;
     background-color: var(--background);
     border-radius: 50%;
     border: 2px solid var(--divider);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color $duration-fast ease, box-shadow $duration-fast ease;
 
     &::after {
       content: "";
@@ -81,7 +81,7 @@ $radio-dot-size: 0.55rem;
       height: $radio-dot-size;
       border-radius: 50%;
       background: var(--accent-color);
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      transition: transform $duration-fast ease, opacity $duration-fast ease;
     }
   }
 }

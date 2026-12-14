@@ -44,17 +44,17 @@ $connector-thickness: 2px;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 0.8125rem;
+  font-size: $font-size-md;
   font-weight: 600;
   line-height: 1;
   border: 2px solid var(--divider);
   background: var(--background);
   color: var(--secondary-text);
   transition:
-    background 0.3s ease,
-    border-color 0.3s ease,
-    color 0.3s ease,
-    box-shadow 0.3s ease;
+    background $duration-slow ease,
+    border-color $duration-slow ease,
+    color $duration-slow ease,
+    box-shadow $duration-slow ease;
   position: relative;
   z-index: 1;
 
@@ -73,15 +73,15 @@ $connector-thickness: 2px;
 }
 
 .stepper-title {
-  font-size: 0.8125rem;
+  font-size: $font-size-md;
   font-weight: 500;
   color: var(--secondary-text);
-  transition: color 0.25s ease, font-weight 0.25s ease;
+  transition: color $duration-base ease, font-weight $duration-base ease;
   white-space: nowrap;
 }
 
 .stepper-desc {
-  font-size: 0.6875rem;
+  font-size: $font-size-xs;
   color: var(--secondary-text);
   white-space: nowrap;
 }
@@ -103,16 +103,16 @@ $connector-thickness: 2px;
     background: var(--accent-color);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform $duration-slower $ease-in-out;
   }
 
-  &.completed::after {
+  &:is(.is-completed, .completed)::after {
     transform: scaleX(1);
   }
 }
 
 .stepper-step {
-  &.active {
+  &:is(.is-active, .active) {
     .stepper-indicator {
       border-color: var(--accent-color);
       background: color-mix(in srgb, var(--accent-color) $tint-medium, var(--background));
@@ -127,15 +127,15 @@ $connector-thickness: 2px;
 
   }
 
-  &.completed {
+  &:is(.is-completed, .completed) {
     .stepper-indicator {
       border-color: var(--accent-color);
       background: var(--accent-color);
       color: var(--on-accent);
-      animation: stepper-complete-pop 0.35s ease-out;
+      animation: stepper-complete-pop $duration-slow ease-out;
 
       .icon-svg {
-        animation: stepper-check-in 0.3s ease-out 0.05s both;
+        animation: stepper-check-in $duration-slow ease-out 0.05s both;
       }
     }
 
@@ -190,7 +190,7 @@ $connector-thickness: 2px;
       transform-origin: top;
     }
 
-    &.completed::after {
+    &:is(.is-completed, .completed)::after {
       transform: scaleY(1);
     }
   }
@@ -198,17 +198,17 @@ $connector-thickness: 2px;
 
 .stepper-clickable {
   .stepper-step {
-    &.completed,
-    &.active {
+    &:is(.is-completed, .completed),
+    &:is(.is-active, .active) {
       cursor: pointer;
 
       .stepper-indicator {
         transition:
-          background 0.3s ease,
-          border-color 0.3s ease,
-          color 0.3s ease,
-          transform 0.2s ease,
-          box-shadow 0.2s ease;
+          background $duration-slow ease,
+          border-color $duration-slow ease,
+          color $duration-slow ease,
+          transform $duration-base ease,
+          box-shadow $duration-base ease;
       }
 
       &:hover .stepper-indicator {

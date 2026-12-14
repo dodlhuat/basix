@@ -9,13 +9,13 @@
         padding: 1.25rem 1rem;
         border-bottom: 1px solid var(--divider);
         font-weight: 700;
-        font-size: 1.1rem;
+        font-size: $font-size-xl;
         color: var(--primary-text);
         text-decoration: none;
         letter-spacing: -0.01em;
 
         .docs-logo-badge {
-            font-size: 0.6rem;
+            font-size: $font-size-2xs;
             font-weight: 700;
             background: var(--accent-color);
             color: var(--on-accent);
@@ -33,7 +33,7 @@
         input {
             width: 100%;
             height: 2rem;
-            font-size: 0.8rem;
+            font-size: $font-size-md;
             background: var(--secondary-background);
             border: 1px solid var(--divider);
             border-radius: $border-radius;
@@ -63,7 +63,7 @@
     }
 
     .docs-nav-section-label {
-        font-size: 0.65rem;
+        font-size: $font-size-2xs;
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -74,11 +74,11 @@
     .docs-nav-item a {
         display: block;
         padding: 0.3rem 1rem 0.3rem 1.25rem;
-        font-size: 0.85rem;
+        font-size: $font-size-base;
         color: var(--secondary-text);
         text-decoration: none;
         border-radius: 0;
-        transition: color 0.15s, background 0.15s;
+        transition: color $duration-fast, background $duration-fast;
         border-left: 2px solid transparent;
         scroll-margin-block: calc($spacing * 3);
 
@@ -113,7 +113,7 @@
         display: flex;
         align-items: center;
         gap: 0.4rem;
-        font-size: 0.8rem;
+        font-size: $font-size-md;
         color: var(--secondary-text);
 
         a {
@@ -139,14 +139,14 @@
     max-width: 860px;
 
     h1 {
-        font-size: 1.75rem;
+        font-size: $font-size-4xl;
         font-weight: 700;
         letter-spacing: -0.02em;
         margin: 0 0 0.5rem;
     }
 
     .docs-lead {
-        font-size: 1rem;
+        font-size: $font-size-lg;
         color: var(--secondary-text);
         margin: 0 0 1rem;
         line-height: 1.6;
@@ -162,7 +162,7 @@
         background: var(--secondary-background);
         border: 1px solid var(--divider);
         border-radius: $border-radius;
-        font-size: 0.8rem;
+        font-size: $font-size-md;
         font-family: ui-monospace, "Cascadia Code", "SF Mono", monospace;
         color: var(--accent-text);
 
@@ -175,7 +175,7 @@
     }
 
     h2 {
-        font-size: 1.1rem;
+        font-size: $font-size-xl;
         font-weight: 600;
         margin: 2.5rem 0 1rem;
         padding-bottom: 0.5rem;
@@ -183,7 +183,7 @@
     }
 
     h3 {
-        font-size: 0.95rem;
+        font-size: $font-size-body;
         font-weight: 600;
         margin: 1.75rem 0 0.75rem;
     }
@@ -201,11 +201,11 @@
         padding: 2rem;
         margin: 1rem 0;
 
-        h1 { font-size: 2rem; font-weight: 800; }
-        h2 { font-size: 1.625rem; font-weight: 750; border: none; padding: 0; margin-top: 0; }
-        h3 { font-size: 1.375rem; font-weight: 700; }
-        h4 { font-size: 1.125rem; font-weight: 700; }
-        h5 { font-size: 1rem; font-weight: 600; }
+        h1 { font-size: $font-size-5xl; font-weight: 800; }
+        h2 { font-size: $font-size-4xl; font-weight: 750; border: none; padding: 0; margin-top: 0; }
+        h3 { font-size: $font-size-3xl; font-weight: 700; }
+        h4 { font-size: $font-size-xl; font-weight: 700; }
+        h5 { font-size: $font-size-lg; font-weight: 600; }
 
         &.centered {
             display: flex;
@@ -219,7 +219,7 @@
     .docs-props-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.82rem;
+        font-size: $font-size-md;
         margin: 1rem 0 2rem;
 
         th {
@@ -229,7 +229,7 @@
             border: 1px solid var(--divider);
             font-weight: 600;
             color: var(--secondary-text);
-            font-size: 0.75rem;
+            font-size: $font-size-sm;
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
@@ -261,7 +261,7 @@
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        font-size: 0.7rem;
+        font-size: $font-size-xs;
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
@@ -305,11 +305,11 @@
         border: 1px solid var(--divider);
         border-radius: $border-radius;
         padding: 0.5rem 1rem;
-        font-size: 0.85rem;
+        font-size: $font-size-base;
         font-family: monospace;
         color: var(--primary-text);
         cursor: pointer;
-        transition: border-color 0.15s;
+        transition: border-color $duration-fast;
 
         &:hover { border-color: var(--accent-color); }
 
@@ -330,7 +330,7 @@
         &:last-child { border-right: none; }
 
         .feature-icon {
-            font-size: 1.25rem;
+            font-size: $font-size-2xl;
             margin-bottom: 0.5rem;
             svg {
                 width: 1em;
@@ -341,12 +341,12 @@
 
         .feature-title {
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: $font-size-body;
             margin-bottom: 0.2rem;
         }
 
         .feature-desc {
-            font-size: 0.78rem;
+            font-size: $font-size-sm;
             color: var(--secondary-text);
             line-height: 1.5;
         }
@@ -360,7 +360,7 @@
     width: 100%;
 
     &-title {
-        font-size: 1.4rem;
+        font-size: $font-size-3xl;
         font-weight: 700;
         letter-spacing: -0.02em;
         margin: 0 0 0.4rem;
@@ -368,7 +368,7 @@
 
     &-sub {
         color: var(--secondary-text);
-        font-size: 0.9rem;
+        font-size: $font-size-body;
         margin: 0 0 2rem;
     }
 }
@@ -389,7 +389,7 @@
     text-decoration: none;
     color: var(--primary-text);
     background: var(--primary-bg);
-    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    transition: border-color $duration-fast, box-shadow $duration-fast, transform $duration-fast;
 
     &:hover {
         border-color: var(--accent-color);
@@ -398,7 +398,7 @@
     }
 
     .cc-icon {
-        font-size: 1.4rem;
+        font-size: $font-size-3xl;
         line-height: 1;
         margin-bottom: 0.25rem;
         svg {
@@ -410,17 +410,17 @@
 
     .cc-name {
         font-weight: 600;
-        font-size: 0.9rem;
+        font-size: $font-size-body;
     }
 
     .cc-desc {
-        font-size: 0.78rem;
+        font-size: $font-size-sm;
         color: var(--secondary-text);
         line-height: 1.5;
     }
 
     .cc-count {
-        font-size: 0.7rem;
+        font-size: $font-size-xs;
         color: var(--secondary-text);
         margin-top: auto;
         padding-top: 0.5rem;
@@ -440,7 +440,7 @@
     }
 
     h2 {
-        font-size: 1.4rem;
+        font-size: $font-size-3xl;
         font-weight: 700;
         letter-spacing: -0.02em;
         margin: 0 0 0.4rem;
@@ -448,7 +448,7 @@
 
     p {
         color: var(--secondary-text);
-        font-size: 0.9rem;
+        font-size: $font-size-body;
         margin: 0 0 1.5rem;
     }
 
@@ -470,7 +470,7 @@
             background: var(--accent-color);
             color: var(--on-accent);
             border-radius: 50%;
-            font-size: 0.7rem;
+            font-size: $font-size-xs;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -481,15 +481,15 @@
         .qs-text {
             flex: 1;
 
-            strong { display: block; font-size: 0.9rem; margin-bottom: 0.25rem; }
-            p { margin: 0; font-size: 0.82rem; }
+            strong { display: block; font-size: $font-size-body; margin-bottom: 0.25rem; }
+            p { margin: 0; font-size: $font-size-md; }
             code {
                 display: block;
                 background: var(--primary-bg);
                 border: 1px solid var(--divider);
                 border-radius: $border-radius;
                 padding: 0.5rem 0.75rem;
-                font-size: 0.8rem;
+                font-size: $font-size-md;
                 margin-top: 0.4rem;
                 font-family: monospace;
                 color: var(--primary-text);
@@ -504,7 +504,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 0.78rem;
+    font-size: $font-size-sm;
     color: var(--secondary-text);
     gap: 1rem;
     flex-wrap: wrap;

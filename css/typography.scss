@@ -67,7 +67,7 @@ h5, .h5 {
 }
 
 h1, .h1 {
-  font-size: 2rem;
+  font-size: $font-size-5xl;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.1;
@@ -75,27 +75,27 @@ h1, .h1 {
 }
 
 h2, .h2 {
-  font-size: 1.625rem;
+  font-size: $font-size-4xl;
   font-weight: 750;
   line-height: 1.12;
   margin: $spacing-1-5x 0 $spacing-two-thirds 0;
 }
 
 h3, .h3 {
-  font-size: 1.375rem;
+  font-size: $font-size-3xl;
   line-height: 1.2;
   margin: $spacing 0 $spacing-half 0;
 }
 
 h4, .h4 {
-  font-size: 1.125rem;
+  font-size: $font-size-xl;
   letter-spacing: -0.01em;
   line-height: 1.25;
   margin: $spacing 0 $spacing-half 0;
 }
 
 h5, .h5 {
-  font-size: 1rem;
+  font-size: $font-size-lg;
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1.3;
@@ -103,7 +103,7 @@ h5, .h5 {
 }
 
 small, .text-small {
-  font-size: 0.8125rem;
+  font-size: $font-size-md;
   line-height: 1.4;
 }
 
@@ -112,14 +112,14 @@ small, .text-small {
 }
 
 .text-caption {
-  font-size: 0.75rem;
+  font-size: $font-size-sm;
   line-height: 1.4;
   color: var(--secondary-text);
   letter-spacing: 0.01em;
 }
 
 .text-overline {
-  font-size: 0.6875rem;
+  font-size: $font-size-xs;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -202,7 +202,7 @@ a {
   color: var(--link-color);
   text-decoration: none;
   font-weight: 500;
-  transition: color 0.2s ease;
+  transition: color $duration-base ease;
 
   // Underline, not a color swap, signals hover/focus: --accent-color-lighten
   // reads fine as a hover *background* tint elsewhere, but as link text it

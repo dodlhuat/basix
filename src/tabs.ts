@@ -1,3 +1,4 @@
+import { setState } from './utils.js';
 import { ListenerGroup } from './listeners.js';
 
 let tabsCount = 0;
@@ -169,21 +170,21 @@ class Tabs {
         }
 
         this.tabItems.forEach((item) => {
-            item.classList.remove('active');
+            setState(item, 'active', false);
             item.setAttribute('tabindex', '-1');
             item.setAttribute('aria-selected', 'false');
         });
 
         this.tabPanels.forEach((panel) => {
-            panel.classList.remove('active');
+            setState(panel, 'active', false);
             panel.setAttribute('aria-hidden', 'true');
         });
 
-        this.tabItems[index].classList.add('active');
+        setState(this.tabItems[index], 'active', true);
         this.tabItems[index].setAttribute('tabindex', '0');
         this.tabItems[index].setAttribute('aria-selected', 'true');
 
-        this.tabPanels[index].classList.add('active');
+        setState(this.tabPanels[index], 'active', true);
         this.tabPanels[index].setAttribute('aria-hidden', 'false');
 
         const previousTab = this.currentTab;

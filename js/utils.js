@@ -149,7 +149,14 @@ function sanitizeHtml(html, options = {}) {
         applyStrict(doc.body);
     return doc.body.innerHTML;
 }
+function setState(element, state, on, legacy = state) {
+    element.classList.toggle(`is-${state}`, on);
+    element.classList.toggle(legacy, on);
+}
+function hasState(element, state, legacy = state) {
+    return element.classList.contains(`is-${state}`) || element.classList.contains(legacy);
+}
 function closeButtonHtml(iconBasePath, label) {
     return `<button type="button" class="close" aria-label="${escapeAttr(label)}"><svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(iconBasePath)}icons.svg#close"/></svg></button>`;
 }
-export { utils, escapeHtml, escapeAttr, isSafeUrl, sanitizeHtml, closeButtonHtml };
+export { utils, escapeHtml, escapeAttr, isSafeUrl, sanitizeHtml, closeButtonHtml, setState, hasState };

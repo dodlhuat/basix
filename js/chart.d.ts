@@ -40,11 +40,13 @@ declare class Chart {
     private donutCenterLabelEl;
     private resizeTimer;
     private resizeObserver;
+    private observedWidth;
     constructor(selector: string | HTMLElement, options: ChartOptions);
     update(series: ChartSeries[]): void;
     setType(type: ChartType): void;
     destroy(): void;
     private render;
+    private draw;
     private renderLineOrArea;
     private renderColumn;
     private renderBar;

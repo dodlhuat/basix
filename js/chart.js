@@ -23,6 +23,7 @@ class Chart {
     donutCenterLabelEl = null;
     resizeTimer = null;
     resizeObserver = null;
+    observedWidth = 0;
     constructor(selector, options) {
         const el = typeof selector === 'string' ? document.querySelector(selector) : selector;
         if (!el)
@@ -69,6 +70,13 @@ class Chart {
         this.container.classList.remove('chart');
     }
     render() {
+        const focusedLegend = document.activeElement?.dataset?.legendIndex;
+        this.draw();
+        if (focusedLegend !== undefined) {
+            this.container.querySelector(`[data-legend-index="${focusedLegend}"]`)?.focus();
+        }
+    }
+    draw() {
         this.listeners.reset();
         this.container.innerHTML = '';
         this.container.classList.add('chart');
@@ -715,10 +723,7 @@ class Chart {
             this.hiddenIndices.delete(index);
         else
             this.hiddenIndices.add(index);
-        const hadFocus = document.activeElement?.dataset?.legendIndex === String(index);
         this.render();
-        if (hadFocus)
-            this.container.querySelector(`[data-legend-index="${index}"]`)?.focus();
     }
     updateDonutCenter(point, total) {
         if (!this.donutCenterValueEl || !this.donutCenterLabelEl)
@@ -841,7 +846,12 @@ class Chart {
         return abs % 1 === 0 ? `${sign}${Math.round(abs)}` : `${sign}${abs.toFixed(1)}`;
     }
     attachResizeObserver() {
+        this.observedWidth = this.container.clientWidth;
         this.resizeObserver = new ResizeObserver(() => {
+            const width = this.container.clientWidth;
+            if (width === this.observedWidth)
+                return;
+            this.observedWidth = width;
             if (this.resizeTimer)
                 clearTimeout(this.resizeTimer);
             this.resizeTimer = setTimeout(() => this.render(), 100);

@@ -34,7 +34,7 @@
     height: $spacing;
     background: var(--secondary-background);
     border-radius: 50%;
-    transition: 0.3s;
+    transition: $duration-slow;
   }
 
   input:checked + label {

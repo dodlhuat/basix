@@ -2,7 +2,7 @@
 @use "parameters" as *;
 
 $menu-width: 280px;
-$menu-easing: cubic-bezier(0.4, 0, 0.2, 1);
+$menu-easing: $ease-in-out;
 $menu-duration: 300ms;
 
 nav.push-menu {
@@ -66,26 +66,26 @@ nav.push-menu {
   align-items: center;
   gap: calc($spacing * 0.75);
   padding: calc($spacing * 4.5) calc($spacing * 1.5) calc($spacing * 1) calc($spacing * 1.25);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid color-mix(in srgb, var(--on-dark) 7%, transparent);
   position: sticky;
   top: 0;
   background: var(--primary-dark);
   z-index: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 160ms ease;
+  transition: background $duration-fast ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: color-mix(in srgb, var(--on-dark) 5%, transparent);
 
     .push-menu-back {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
+      background: color-mix(in srgb, var(--on-dark) 14%, transparent);
+      color: var(--on-dark);
     }
   }
 
   &:active {
-    background: rgba(255, 255, 255, 0.08);
+    background: color-mix(in srgb, var(--on-dark) 8%, transparent);
 
     .push-menu-back {
       transform: scale(0.92);
@@ -102,15 +102,15 @@ nav.push-menu {
   height: 1.75rem;
   border-radius: $radius-sm;
   border: none;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.65);
+  background: color-mix(in srgb, var(--on-dark) 8%, transparent);
+  color: color-mix(in srgb, var(--on-dark) 65%, transparent);
   pointer-events: none;
-  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  transition: background $duration-fast ease, color $duration-fast ease, transform $duration-fast ease;
 }
 
 .push-menu-panel-title {
-  color: rgba(255, 255, 255, 0.45);
-  font-size: 0.7rem;
+  color: color-mix(in srgb, var(--on-dark) 45%, transparent);
+  font-size: $font-size-xs;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -140,7 +140,7 @@ nav ul {
 nav a,
 .push-menu-item {
   color: var(--accent-color-text);
-  font-size: 0.9rem;
+  font-size: $font-size-body;
   font-weight: 500;
   letter-spacing: 0.03em;
   text-decoration: none;
@@ -149,7 +149,7 @@ nav a,
   align-items: center;
   padding: calc($spacing * 0.85) calc($spacing * 1.5);
   transition: background $menu-duration $menu-easing,
-              color 160ms ease;
+              color $duration-fast ease;
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
   width: 100%;
@@ -157,18 +157,18 @@ nav a,
   user-select: none;
 
   &:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.06);
+    color: var(--on-dark);
+    background: color-mix(in srgb, var(--on-dark) 6%, transparent);
   }
 
   &:active {
-    background: rgba(255, 255, 255, 0.1);
+    background: color-mix(in srgb, var(--on-dark) 10%, transparent);
   }
 }
 
 nav li + li a,
 nav li + li .push-menu-item {
-  border-top: 1px solid rgba(255, 255, 255, 0.055);
+  border-top: 1px solid color-mix(in srgb, var(--on-dark) 5.5%, transparent);
 }
 
 .push-menu-chevron {
@@ -177,7 +177,7 @@ nav li + li .push-menu-item {
   display: flex;
   align-items: center;
   opacity: 0.35;
-  transition: opacity 160ms ease, transform 200ms $menu-easing;
+  transition: opacity $duration-fast ease, transform $duration-base $menu-easing;
 
 }
 
@@ -210,7 +210,7 @@ nav li + li .push-menu-item {
 .push-menu-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--scrim);
   opacity: 0;
   visibility: hidden;
   transition: opacity $menu-duration $menu-easing,
@@ -271,7 +271,7 @@ nav li + li .push-menu-item {
       width: inherit;
       height: inherit;
       border-radius: $border-radius;
-      transition: background 160ms ease;
+      transition: background $duration-fast ease;
 
       &:active {
         background: color-mix(in srgb, var(--primary-text) 6%, transparent);

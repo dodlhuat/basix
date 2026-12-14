@@ -41,14 +41,14 @@
       display: flex;
       align-items: center;
       gap: 0.3rem;
-      font-size: 0.8125rem;
+      font-size: $font-size-md;
       font-weight: 450;
       color: var(--secondary-text);
       text-decoration: none;
       padding: 0.25rem 0.375rem;
       border-radius: $radius-xs;
       white-space: nowrap;
-      transition: color 0.15s ease, background 0.15s ease;
+      transition: color $duration-fast ease, background $duration-fast ease;
 
       .icon-svg {
         width: 1rem;
@@ -68,7 +68,7 @@
 
     &[aria-current="page"] > span {
       display: block;
-      font-size: 0.8125rem;
+      font-size: $font-size-md;
       font-weight: 550;
       color: var(--primary-text);
       padding: 0.25rem 0.375rem;
@@ -88,7 +88,7 @@
       li:nth-last-child(2):not(:first-child)::before {
         content: "···";
         font-family: inherit;
-        font-size: 0.875rem;
+        font-size: $font-size-base;
         letter-spacing: 0.04em;
         color: var(--divider);
         padding: 0 0.125rem;
@@ -128,7 +128,7 @@
   &__description {
     margin: calc($spacing * 0.375) 0 0;
     padding-bottom: 0;
-    font-size: 0.875rem;
+    font-size: $font-size-base;
     line-height: 1.55;
     color: var(--secondary-text);
   }

@@ -1,5 +1,5 @@
 import { ListenerGroup } from './listeners.js';
-import { escapeAttr } from './utils.js';
+import { escapeAttr, setState } from './utils.js';
 
 let carouselCount = 0;
 
@@ -285,7 +285,7 @@ class Carousel {
     private updateDots(targetIndex: number): void {
         this.dots.forEach((dot, index) => {
             const current = index === targetIndex;
-            dot.classList.toggle('current-slide', current);
+            setState(dot, 'current', current, 'current-slide');
             if (current) dot.setAttribute('aria-current', 'true');
             else dot.removeAttribute('aria-current');
         });

@@ -1,3 +1,4 @@
+import { setState } from './utils.js';
 import { ListenerGroup } from './listeners.js';
 
 let treeCount = 0;
@@ -87,8 +88,8 @@ class TreeComponent {
         const itemDiv = document.createElement('div');
         itemDiv.className = `tree-item ${node.type}`;
 
-        if (node.selected) itemDiv.classList.add('selected');
-        if (node.expanded) itemDiv.classList.add('expanded');
+        if (node.selected) setState(itemDiv, 'selected', true);
+        if (node.expanded) setState(itemDiv, 'expanded', true);
 
         const iconDiv = this.createIconElement(node.type);
         const labelSpan = this.createLabelElement(node.label);
@@ -155,7 +156,7 @@ class TreeComponent {
         childrenUl.inert = !node.expanded;
 
         if (node.expanded) {
-            childrenUl.classList.add('expanded');
+            setState(childrenUl, 'expanded', true);
             childrenUl.style.height = 'auto';
         }
 
@@ -169,7 +170,7 @@ class TreeComponent {
     private toggleNode(node: TreeNode, expanded = !node.expanded): void {
         if (!this.isFolder(node) || node.expanded === expanded) return;
         node.expanded = expanded;
-        node.element?.classList.toggle('expanded', node.expanded);
+        if (node.element) setState(node.element, 'expanded', node.expanded);
         node.item?.setAttribute('aria-expanded', String(node.expanded));
 
         if (node.childrenContainer) {
@@ -179,7 +180,7 @@ class TreeComponent {
             } else {
                 this.collapseChildren(node.childrenContainer);
             }
-            node.childrenContainer.classList.toggle('expanded', node.expanded);
+            setState(node.childrenContainer, 'expanded', node.expanded);
         }
     }
 
@@ -203,13 +204,13 @@ class TreeComponent {
 
     public selectNode(node: TreeNode): void {
         if (this.selectedNode?.element) {
-            this.selectedNode.element.classList.remove('selected');
+            setState(this.selectedNode.element, 'selected', false);
             this.selectedNode.item?.setAttribute('aria-selected', 'false');
             this.selectedNode.selected = false;
         }
 
         node.selected = true;
-        node.element?.classList.add('selected');
+        if (node.element) setState(node.element, 'selected', true);
         node.item?.setAttribute('aria-selected', 'true');
         this.selectedNode = node;
         this.updateTabStop(node);
@@ -227,10 +228,10 @@ class TreeComponent {
         this.traverseNodes(this.data, (node) => {
             if (node.type === 'folder' && node.childrenContainer) {
                 node.expanded = true;
-                node.element?.classList.add('expanded');
+                if (node.element) setState(node.element, 'expanded', true);
                 node.item?.setAttribute('aria-expanded', 'true');
                 node.childrenContainer.inert = false;
-                node.childrenContainer.classList.add('expanded');
+                setState(node.childrenContainer, 'expanded', true);
                 node.childrenContainer.style.height = 'auto';
             }
         });
@@ -240,10 +241,10 @@ class TreeComponent {
         this.traverseNodes(this.data, (node) => {
             if (node.type === 'folder' && node.childrenContainer) {
                 node.expanded = false;
-                node.element?.classList.remove('expanded');
+                if (node.element) setState(node.element, 'expanded', false);
                 node.item?.setAttribute('aria-expanded', 'false');
                 node.childrenContainer.inert = true;
-                node.childrenContainer.classList.remove('expanded');
+                setState(node.childrenContainer, 'expanded', false);
                 node.childrenContainer.style.height = '0';
             }
         });

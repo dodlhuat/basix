@@ -1,5 +1,6 @@
 @use "properties";
 @use "parameters" as *;
+@use "mixins" as *;
 
 .carousel {
   position: relative;
@@ -17,7 +18,7 @@
     left: 0;
     right: 0;
     height: 96px;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.38), transparent);
+    background: linear-gradient(to top, color-mix(in srgb, var(--shade) 38%, transparent), transparent);
     pointer-events: none;
     z-index: 5;
   }
@@ -30,7 +31,7 @@
 
 .carousel-track {
   display: flex;
-  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform $duration-slower cubic-bezier(0.25, 0.46, 0.45, 0.94);
   width: 100%;
   padding: 0;
   margin: 0;
@@ -44,7 +45,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
+  font-size: $font-size-5xl;
   user-select: none;
 }
 
@@ -61,14 +62,14 @@
   height: 2.5rem;
   border-radius: 50%;
   border: none;
-  background: rgba(0, 0, 0, 0.32);
+  background: color-mix(in srgb, var(--shade) 32%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: rgba(255, 255, 255, 0.92);
+  color: color-mix(in srgb, var(--on-dark) 92%, transparent);
   opacity: 0.85;
-  transition: background 0.2s ease,
-              transform 0.2s ease,
-              opacity 0.2s ease;
+  transition: background $duration-base ease,
+              transform $duration-base ease,
+              opacity $duration-base ease;
   -webkit-tap-highlight-color: transparent;
 
   .icon-svg {
@@ -77,7 +78,7 @@
   }
 
   &:hover {
-    background: rgba(0, 0, 0, 0.55);
+    background: color-mix(in srgb, var(--shade) 55%, transparent);
     opacity: 1;
     transform: translateY(-50%) scale(1.08);
   }
@@ -142,9 +143,9 @@
     width: calc($spacing * 0.5);
     height: 4px;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.55);
-    transition: width 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                background 0.25s ease;
+    background: color-mix(in srgb, var(--on-dark) 55%, transparent);
+    transition: width $duration-slow cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                background $duration-base ease;
   }
 
   &:hover:not(:disabled) {
@@ -152,7 +153,7 @@
     transform: none;
 
     &::after {
-      background: rgba(255, 255, 255, 0.8);
+      background: color-mix(in srgb, var(--on-dark) 80%, transparent);
     }
   }
 
@@ -160,13 +161,21 @@
     transform: none;
   }
 
-  &.current-slide::after {
+  &:is(.is-current, .current-slide)::after {
     width: calc($spacing * 1.5);
-    background: white;
+    background: var(--on-dark);
   }
 
   @media (max-width: $bp-md) {
     min-width: 32px;
     height: 32px;
+  }
+}
+
+// Touch screens: minimum target size (see $touch-target).
+@include coarse-pointer {
+  .carousel-button {
+    min-width: $touch-target;
+    min-height: $touch-target;
   }
 }

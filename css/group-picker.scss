@@ -19,11 +19,11 @@
     border-radius: $radius-xs;
     margin-bottom: calc($spacing * 0.75);
     box-shadow: $shadow;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color $duration-fast ease, box-shadow $duration-fast ease;
 
     .chip {
       margin: 0;
-      animation: gp-chip-in 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation: gp-chip-in $duration-base $ease-spring both;
     }
 
     .chip.closeable button {
@@ -41,7 +41,7 @@
     &:empty::before {
       content: attr(data-placeholder);
       color: var(--secondary-text);
-      font-size: 0.875rem;
+      font-size: $font-size-base;
     }
 
     &:focus-within {
@@ -100,7 +100,7 @@
     justify-content: center;
     padding: calc($spacing * 2.5) $spacing;
     color: var(--secondary-text);
-    font-size: 0.875rem;
+    font-size: $font-size-base;
     text-align: center;
     gap: calc($spacing * 0.5);
 
@@ -135,7 +135,7 @@
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    transition: background 0.15s ease;
+    transition: background $duration-fast ease;
 
     &:hover {
       background: var(--hover);
@@ -205,9 +205,9 @@
     flex-shrink: 0;
     color: var(--secondary-text);
     opacity: 0.5;
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                color 0.15s ease,
-                opacity 0.15s ease;
+    transition: transform $duration-slow $ease-out-soft,
+                color $duration-fast ease,
+                opacity $duration-fast ease;
 
     .icon-svg {
       width: 1rem;
@@ -223,10 +223,10 @@
 
   &__group-label {
     flex: 1;
-    font-size: 0.875rem;
+    font-size: $font-size-base;
     font-weight: 600;
     color: var(--primary-text);
-    transition: color 0.15s ease;
+    transition: color $duration-fast ease;
 
     mark {
       background: color-mix(in srgb, var(--warning) $tint-strong, transparent);
@@ -238,7 +238,7 @@
 
   &__group-action {
     flex-shrink: 0;
-    font-size: 0.6875rem;
+    font-size: $font-size-xs;
     font-weight: 500;
     letter-spacing: 0.025em;
     text-transform: uppercase;
@@ -248,8 +248,8 @@
     background: transparent;
     color: var(--secondary-text);
     line-height: 1.5;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease,
-                transform 0.1s ease;
+    transition: border-color $duration-fast ease, color $duration-fast ease, background $duration-fast ease,
+                transform $duration-instant ease;
 
     &:hover:not(.button-primary):not(:disabled) {
       border-color: var(--accent-color);
@@ -264,7 +264,7 @@
 
     &.button-primary {
       border-radius: $radius-xl;
-      font-size: 0.6875rem;
+      font-size: $font-size-xs;
       font-weight: 500;
       letter-spacing: 0.025em;
       text-transform: uppercase;
@@ -296,8 +296,8 @@
     color: var(--accent-text);
     opacity: 0;
     transform: scale(0.3);
-    transition: opacity 0.18s ease,
-                transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: opacity $duration-fast ease,
+                transform $duration-base $ease-spring;
 
     .icon-svg {
       width: 1.1rem;
@@ -309,8 +309,8 @@
     height: 0;
     overflow: hidden;
     opacity: 0;
-    transition: height 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 0.2s ease;
+    transition: height $duration-slow $ease-out-soft,
+                opacity $duration-base ease;
 
     .group-picker__group.is-expanded & {
       opacity: 1;
@@ -331,7 +331,7 @@
   &__subgroup {
     font-family: inherit;
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease, outline-color 0.15s ease;
+    transition: background $duration-fast ease, color $duration-fast ease, outline-color $duration-fast ease;
 
     &.is-selected {
       background: color-mix(in srgb, var(--accent-color) $tint-medium, var(--background));
@@ -379,5 +379,18 @@
     &__subgroup-list {
       padding-left: calc($spacing * 2);
     }
+  }
+}
+
+// Touch screens: minimum target size (see $touch-target).
+.group-picker__group-toggle,
+.group-picker__group-action {
+  @include touch-hit-area;
+}
+
+// The pill keeps its size when it turns primary (the global button rule would make it 44px tall).
+@include coarse-pointer {
+  .group-picker .group-picker__group-action {
+    min-height: 0;
   }
 }

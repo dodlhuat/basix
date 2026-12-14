@@ -1,5 +1,5 @@
 import { ListenerGroup } from './listeners.js';
-import { escapeAttr, escapeHtml } from './utils.js';
+import { escapeAttr, escapeHtml, setState, hasState } from './utils.js';
 import { pushDismiss } from './a11y.js';
 
 let selectCount = 0;
@@ -127,10 +127,10 @@ class Select {
         let releaseDismiss: (() => void) | null = null;
 
         const setActive = (option: HTMLElement | null | undefined): void => {
-            active?.classList.remove('active');
+            if (active) setState(active, 'active', false);
             active = option ?? null;
             if (active) {
-                active.classList.add('active');
+                setState(active, 'active', true);
                 combobox.setAttribute('aria-activedescendant', active.id);
                 active.scrollIntoView?.({ block: 'nearest' });
             } else {
@@ -138,11 +138,11 @@ class Select {
             }
         };
 
-        const isOpen = (): boolean => dropdown.classList.contains('open');
+        const isOpen = (): boolean => hasState(dropdown, 'open');
 
         const close = (): void => {
             if (!isOpen()) return;
-            dropdown.classList.remove('open');
+            setState(dropdown, 'open', false);
             combobox.setAttribute('aria-expanded', 'false');
             setActive(null);
             releaseDismiss?.();
@@ -153,7 +153,7 @@ class Select {
             if (combobox.getAttribute('aria-disabled') === 'true') return;
             if (!isOpen()) {
                 Select.closeAllDropdowns(dropdown);
-                dropdown.classList.add('open');
+                setState(dropdown, 'open', true);
                 combobox.setAttribute('aria-expanded', 'true');
                 releaseDismiss = pushDismiss(() => {
                     close();
@@ -161,7 +161,7 @@ class Select {
                 });
             }
             const candidates = enabled();
-            setActive(target ?? candidates.find((opt) => opt.classList.contains('selected')) ?? candidates[0]);
+            setActive(target ?? candidates.find((opt) => hasState(opt, 'selected')) ?? candidates[0]);
         };
 
         const choose = (option: HTMLElement): void => {
@@ -275,9 +275,9 @@ class Select {
     }
 
     private static closeAllDropdowns(exceptDropdown?: HTMLElement): void {
-        document.querySelectorAll<HTMLElement>('.select-group .dropdown.open').forEach((dropdown) => {
+        document.querySelectorAll<HTMLElement>('.select-group .dropdown.is-open').forEach((dropdown) => {
             if (dropdown !== exceptDropdown) {
-                dropdown.classList.remove('open');
+                setState(dropdown, 'open', false);
                 dropdown.querySelector('.dropdown-selected')?.setAttribute('aria-expanded', 'false');
             }
         });
@@ -290,10 +290,11 @@ class Select {
         selectElement: HTMLSelectElement,
         placeholder: string,
     ): void {
-        const isSelected = option.classList.toggle('selected');
+        const isSelected = !hasState(option, 'selected');
+        setState(option, 'selected', isSelected);
         option.setAttribute('aria-selected', String(isSelected));
 
-        const selectedOptions = Array.from(optionsContainer.querySelectorAll<HTMLElement>('.dropdown-option.selected'));
+        const selectedOptions = Array.from(optionsContainer.querySelectorAll<HTMLElement>('.dropdown-option.is-selected'));
 
         const values = selectedOptions.map((opt) => opt.textContent?.trim() || '');
         selected.textContent = values.length ? values.join(', ') : placeholder;
@@ -307,11 +308,11 @@ class Select {
 
     private static handleSingleSelect(option: HTMLElement, optionsContainer: HTMLElement, selected: HTMLElement, selectElement: HTMLSelectElement): void {
         optionsContainer.querySelectorAll('.dropdown-option').forEach((opt) => {
-            opt.classList.remove('selected');
+            setState(opt, 'selected', false);
             opt.setAttribute('aria-selected', 'false');
         });
 
-        option.classList.add('selected');
+        setState(option, 'selected', true);
         option.setAttribute('aria-selected', 'true');
         selected.textContent = option.textContent?.trim() || '';
         selectElement.value = option.dataset.value || '';
@@ -386,7 +387,7 @@ class Select {
             const isSelected = isMulti ? opt.selected : opt.defaultSelected;
             optDiv.setAttribute('aria-selected', String(isSelected));
             if (isSelected) {
-                optDiv.classList.add('selected');
+                setState(optDiv, 'selected', true);
                 preselected.push(opt.textContent?.trim() ?? '');
             }
             if (opt.disabled) optDiv.setAttribute('aria-disabled', 'true');

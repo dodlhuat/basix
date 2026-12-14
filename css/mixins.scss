@@ -79,6 +79,34 @@
   animation: placeholder-shimmer 1.5s ease-in-out infinite;
 }
 
+// Rules for touch screens only: a finger needs bigger targets than a mouse pointer.
+@mixin coarse-pointer {
+  @media (pointer: coarse) {
+    @content;
+  }
+}
+
+// Grows the tappable area of a small control to $size on touch screens without changing its look or
+// the layout: an invisible ::before centred on the element. Uses ::before, so the element must not
+// use it for anything else; pass $position: false when the element is already positioned.
+@mixin touch-hit-area($size: $touch-target, $position: true) {
+  @include coarse-pointer {
+    @if $position {
+      position: relative;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, #{$size});
+      height: max(100%, #{$size});
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
 // Icon-only close button (Modal, Toast, BottomSheet). Use on `button.close` so it beats the global button rules.
 @mixin close-button($size: 2rem, $icon: 1.25rem) {
   display: inline-flex;
@@ -91,7 +119,7 @@
   border-radius: $border-radius;
   background: transparent;
   color: var(--secondary-text);
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color $duration-fast ease, background $duration-fast ease;
 
   &:hover:not(:disabled) {
     background: var(--secondary-background);
@@ -102,11 +130,13 @@
     width: $icon;
     height: $icon;
   }
+
+  @include touch-hit-area($position: false);
 }
 
 @mixin muted-icon-color {
   color: var(--secondary-text);
-  transition: color 0.15s ease;
+  transition: color $duration-fast ease;
 
   &:hover {
     color: var(--primary-text);

@@ -31,7 +31,7 @@
 <!-- Dismissible (add your own JS listener) -->
 <div class="alert alert-info alert-dismissible">
   Dismissible alert
-  <button class="alert-close" onclick="this.closest('.alert').remove()">×</button>
+  <button class="alert-close" aria-label="Dismiss" onclick="this.closest('.alert').remove()">×</button>
 </div>`, 'html');
     </script>
 </head>
@@ -66,9 +66,9 @@
 
             <h2>Dismissible</h2>
             <div class="docs-demo">
-                <div class="alert alert-info" style="display:flex;align-items:center;justify-content:space-between;">
-                    <span><strong>Info:</strong> Click × to dismiss this alert.</span>
-                    <button class="button" style="padding:0.1rem 0.4rem;margin-left:1rem;" onclick="this.closest('.alert').remove()">×</button>
+                <div class="alert alert-info alert-dismissible">
+                    <strong>Info:</strong> Click × to dismiss this alert.
+                    <button class="alert-close" aria-label="Dismiss" onclick="this.closest('.alert').remove()">×</button>
                 </div>
             </div>
 

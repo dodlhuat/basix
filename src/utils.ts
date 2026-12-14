@@ -200,9 +200,21 @@ function sanitizeHtml(html: string, options: SanitizeOptions = {}): string {
     return doc.body.innerHTML;
 }
 
+// Component states are classes named `is-<state>`. Until the next major version the old bare class
+// (`open`, `active`, …, or the name given as `legacy`) is set as well, so CSS and scripts written
+// against it keep working.
+function setState(element: Element, state: string, on: boolean, legacy: string = state): void {
+    element.classList.toggle(`is-${state}`, on);
+    element.classList.toggle(legacy, on);
+}
+
+function hasState(element: Element, state: string, legacy: string = state): boolean {
+    return element.classList.contains(`is-${state}`) || element.classList.contains(legacy);
+}
+
 function closeButtonHtml(iconBasePath: string, label: string): string {
     return `<button type="button" class="close" aria-label="${escapeAttr(label)}"><svg class="icon-svg" aria-hidden="true"><use href="${escapeAttr(iconBasePath)}icons.svg#close"/></svg></button>`;
 }
 
-export { utils, escapeHtml, escapeAttr, isSafeUrl, sanitizeHtml, closeButtonHtml };
+export { utils, escapeHtml, escapeAttr, isSafeUrl, sanitizeHtml, closeButtonHtml, setState, hasState };
 export type { SanitizeOptions };

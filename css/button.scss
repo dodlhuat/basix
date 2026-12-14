@@ -33,7 +33,7 @@ button,
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: background $duration-fast ease, transform 0.1s ease, box-shadow $duration-fast ease;
+  transition: background $duration-fast ease, transform $duration-instant ease, box-shadow $duration-fast ease;
 
   &:hover:not(:disabled) {
     background: color-mix(in oklab, var(--primary-text) 14%, transparent);
@@ -48,7 +48,7 @@ button,
     @include focus-glow();
   }
 
-  &.active {
+  &:is(.is-active, .active) {
     background: var(--accent-color-tint);
     color: var(--accent-text);
   }
@@ -263,13 +263,13 @@ button.button-error {
 .button-sm,
 button.button-sm {
   padding: calc($spacing * 0.35) calc($spacing * 0.75);
-  font-size: 0.8125rem;
+  font-size: $font-size-md;
 }
 
 .button-lg,
 button.button-lg {
   padding: calc($spacing * 0.8) calc($spacing * 1.75);
-  font-size: 1.0625rem;
+  font-size: $font-size-lg;
 }
 
 // Outline variant
@@ -317,4 +317,27 @@ button.button-icon {
 .button-pill,
 button.button-pill {
   border-radius: $radius-xl;
+}
+
+// Touch screens: text buttons grow to the minimum target height, icon buttons to a square.
+// Buttons that must stay small in a dense layout get an invisible hit area instead (see touch-hit-area).
+@include coarse-pointer {
+  button:not([class]),
+  .button,
+  :is(button, a)[class^="button-"],
+  :is(button, a)[class*=" button-"],
+  button.is-loading,
+  button.is-success {
+    min-height: $touch-target;
+  }
+
+  .button-icon,
+  button.button-icon {
+    min-width: $touch-target;
+  }
+}
+
+.theme-toggle,
+button.theme-toggle {
+  @include touch-hit-area;
 }

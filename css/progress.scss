@@ -4,7 +4,7 @@
 .progress {
   width: 100%;
   height: 8px;
-  background: var(--secondary-background);
+  background: var(--fill-neutral);
   border-radius: $border-radius;
   overflow: hidden;
 }
@@ -13,7 +13,7 @@
   height: 100%;
   border-radius: $border-radius;
   background: var(--primary-text);
-  transition: width 0.3s ease;
+  transition: width $duration-slow ease;
   min-width: 0;
 
   &.accent  { background: var(--accent-color); }

@@ -10,7 +10,7 @@
   border-radius: $border-radius;
   overflow: hidden;
   box-shadow: $shadow;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color $duration-base ease, box-shadow $duration-base ease;
 
   &:focus-within {
     border-color: var(--accent-color);
@@ -35,7 +35,7 @@
   position: relative;
 
   label {
-    font-size: 0.6875rem;
+    font-size: $font-size-xs;
     font-weight: 600;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -43,7 +43,7 @@
     margin-bottom: calc($spacing / 4);
     pointer-events: none;
     display: block;
-    transition: color 0.15s ease;
+    transition: color $duration-fast ease;
   }
 
   &:focus-within label {
@@ -63,7 +63,7 @@
     min-height: unset;
     border-radius: 0;
 
-    font-size: 1.5rem;
+    font-size: $font-size-3xl;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--primary-text);
@@ -71,7 +71,7 @@
     width: 100%;
     outline: none;
     cursor: pointer;
-    transition: color 0.15s ease;
+    transition: color $duration-fast ease;
 
     &::-webkit-calendar-picker-indicator {
       display: none;
@@ -106,10 +106,10 @@
 }
 
 .timespan-arrow {
-  font-size: 1rem;
+  font-size: $font-size-lg;
   color: var(--secondary-text);
   line-height: 1;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition: color $duration-base ease, transform $duration-base ease;
 
   .timespan-picker:focus-within & {
     color: var(--accent-text);
@@ -121,7 +121,7 @@
 }
 
 .timespan-duration {
-  font-size: 0.75rem;
+  font-size: $font-size-sm;
   font-weight: 700;
   color: var(--link-color);
   letter-spacing: 0.02em;
@@ -131,7 +131,7 @@
   padding: 2px 6px;
   border-radius: $radius-lg;
   background: color-mix(in srgb, var(--accent-color) $tint-medium, transparent);
-  transition: color 0.2s ease, background 0.2s ease, transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+  transition: color $duration-base ease, background $duration-base ease, transform $duration-base $ease-standard;
 
   &:empty {
     background: transparent;
@@ -163,7 +163,7 @@
   background: var(--accent-color);
   border-radius: inherit;
   touch-action: none;
-  transition: left 0.3s cubic-bezier(0.2, 0, 0, 1), width 0.3s cubic-bezier(0.2, 0, 0, 1);
+  transition: left $duration-slow $ease-standard, width $duration-slow $ease-standard;
 
   &.is-active {
     cursor: grab;
@@ -196,7 +196,7 @@
   touch-action: none;
   opacity: 0;
   pointer-events: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  transition: transform $duration-base ease, box-shadow $duration-base ease, opacity $duration-base ease;
 
   .timespan-bar-fill.is-active & {
     opacity: 1;
@@ -241,7 +241,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .timespan-picker.is-error {
-    animation: timespan-shake 0.35s cubic-bezier(0.2, 0, 0, 1);
+    animation: timespan-shake $duration-slow $ease-standard;
   }
 }
 
@@ -274,6 +274,13 @@
   }
 
   .timespan-field input[type="time"] {
-    font-size: 2rem;
+    font-size: $font-size-5xl;
+  }
+}
+
+// Touch screens: minimum target size (see $touch-target).
+@include coarse-pointer {
+  .timespan-picker input[type="time"] {
+    min-height: $touch-target;
   }
 }

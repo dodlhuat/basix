@@ -8,7 +8,7 @@
   gap: calc($spacing * 0.3);
   padding: calc($spacing * 0.15) calc($spacing * 0.5);
   border-radius: $radius-xl;
-  font-size: 0.75rem;
+  font-size: $font-size-sm;
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0.01em;
@@ -16,7 +16,7 @@
   vertical-align: middle;
   border: 1px solid var(--divider);
 
-  background: var(--secondary-background);
+  background: var(--fill-neutral);
   color: var(--secondary-text);
 
   &-info {
@@ -58,12 +58,12 @@
 
   &-sm {
     padding: calc($spacing * 0.1) calc($spacing * 0.35);
-    font-size: 0.6875rem;
+    font-size: $font-size-xs;
   }
 
   &-lg {
     padding: calc($spacing * 0.25) calc($spacing * 0.65);
-    font-size: 0.875rem;
+    font-size: $font-size-base;
   }
 
   &-dot {

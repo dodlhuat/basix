@@ -95,6 +95,7 @@ class Chart {
     private donutCenterLabelEl: SVGTextElement | null = null;
     private resizeTimer: ReturnType<typeof setTimeout> | null = null;
     private resizeObserver: ResizeObserver | null = null;
+    private observedWidth = 0;
 
     public constructor(selector: string | HTMLElement, options: ChartOptions) {
         const el = typeof selector === 'string' ? document.querySelector<HTMLElement>(selector) : selector;
@@ -145,7 +146,16 @@ class Chart {
         this.container.classList.remove('chart');
     }
 
+    // render() rebuilds the whole chart, legend included; keyboard focus on a legend item survives it.
     private render(): void {
+        const focusedLegend = (document.activeElement as HTMLElement | null)?.dataset?.legendIndex;
+        this.draw();
+        if (focusedLegend !== undefined) {
+            this.container.querySelector<HTMLElement>(`[data-legend-index="${focusedLegend}"]`)?.focus();
+        }
+    }
+
+    private draw(): void {
         this.listeners.reset();
 
         this.container.innerHTML = '';
@@ -906,10 +916,7 @@ class Chart {
     private toggleIndex(index: number): void {
         if (this.hiddenIndices.has(index)) this.hiddenIndices.delete(index);
         else this.hiddenIndices.add(index);
-        // render() rebuilds the legend; keep keyboard focus on the toggled item.
-        const hadFocus = (document.activeElement as HTMLElement | null)?.dataset?.legendIndex === String(index);
         this.render();
-        if (hadFocus) this.container.querySelector<HTMLElement>(`[data-legend-index="${index}"]`)?.focus();
     }
 
     private updateDonutCenter(point: ChartDataPoint | null, total: number): void {
@@ -1058,7 +1065,12 @@ class Chart {
     }
 
     private attachResizeObserver(): void {
+        this.observedWidth = this.container.clientWidth;
+        // Only a width change needs a redraw: the first callback and height changes caused by rendering are ignored.
         this.resizeObserver = new ResizeObserver(() => {
+            const width = this.container.clientWidth;
+            if (width === this.observedWidth) return;
+            this.observedWidth = width;
             if (this.resizeTimer) clearTimeout(this.resizeTimer);
             this.resizeTimer = setTimeout(() => this.render(), 100);
         });

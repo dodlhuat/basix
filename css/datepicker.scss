@@ -39,7 +39,7 @@
   padding: 0.5rem;
   border-radius: $border-radius;
   color: var(--primary-text);
-  transition: background-color 0.2s;
+  transition: background-color $duration-base;
 }
 
 .datepicker-nav:hover:not(:disabled) {
@@ -65,7 +65,7 @@
 }
 
 .datepicker-day-header {
-  font-size: 0.875rem;
+  font-size: $font-size-base;
   color: var(--secondary-text);
   font-weight: 500;
   padding: calc($spacing / 2) 0;
@@ -81,7 +81,7 @@
   font-size: $spacing;
   cursor: pointer;
   border-radius: $border-radius;
-  transition: background-color 0.2s, color 0.2s;
+  transition: background-color $duration-base, color $duration-base;
 }
 
 // The focusable part of a day; it stays invisible so the states on .datepicker-day keep
@@ -205,11 +205,11 @@
   color: var(--on-accent);
 }
 
-.datepicker-day--accent:is(.selected, .range-start, .range-end) {
+.datepicker-day--accent:is(:is(.is-selected, .selected), .range-start, .range-end) {
   background-image: none;
 }
 
-.datepicker-day--striped:is(.selected, .range-start, .range-end) {
+.datepicker-day--striped:is(:is(.is-selected, .selected), .range-start, .range-end) {
   background-image: repeating-linear-gradient(
     135deg,
     color-mix(in srgb, var(--on-accent) 22%, transparent) 0 3px,
@@ -225,7 +225,7 @@
   padding: calc($spacing * 0.75) 0 0;
   border-top: 1px solid var(--divider);
   list-style: none;
-  font-size: 0.8125rem;
+  font-size: $font-size-md;
   color: var(--secondary-text);
 }
 
@@ -282,10 +282,10 @@
   font-weight: inherit;
   line-height: inherit;
   padding: 0.75rem 0.25rem;
-  font-size: 0.9rem;
+  font-size: $font-size-body;
   cursor: pointer;
   border-radius: $border-radius;
-  transition: background-color 0.2s, color 0.2s;
+  transition: background-color $duration-base, color $duration-base;
 
   &:active:not(:disabled) {
     transform: none;
@@ -335,7 +335,7 @@
   padding: calc($spacing / 4) calc($spacing / 2);
   border-radius: $border-radius;
   color: var(--primary-text);
-  transition: background-color 0.2s;
+  transition: background-color $duration-base;
 }
 
 .datepicker-title-btn:hover:not(:disabled) {
@@ -359,7 +359,7 @@
 .datepicker-clock-display {
   display: flex;
   align-items: baseline;
-  font-size: 2rem;
+  font-size: $font-size-5xl;
   font-weight: 600;
   line-height: 1;
 }
@@ -369,13 +369,13 @@
   color: var(--secondary-text);
   border-radius: calc($border-radius / 2);
   padding: 0 calc($spacing / 8);
-  transition: color 0.2s, background-color 0.2s;
+  transition: color $duration-base, background-color $duration-base;
 
   &:hover {
     background-color: var(--accent-color-lighten);
   }
 
-  &.active {
+  &:is(.is-active, .active) {
     color: var(--accent-text);
   }
 
@@ -437,18 +437,18 @@
   height: 32px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  font-size: 0.875rem;
+  font-size: $font-size-base;
   color: var(--primary-text);
   pointer-events: none;
 
   &.inner {
     width: 26px;
     height: 26px;
-    font-size: 0.75rem;
+    font-size: $font-size-sm;
     color: var(--secondary-text);
   }
 
-  &.selected {
+  &:is(.is-selected, .selected) {
     background-color: var(--accent-color);
     color: var(--on-accent);
   }
@@ -463,10 +463,10 @@
   border: none;
   border-radius: $border-radius;
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: $font-size-base;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color $duration-base;
 
   &:hover:not(:disabled) {
     background-color: color-mix(in srgb, var(--accent-color) 85%, black);
@@ -480,7 +480,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.5);
+    background: var(--scrim);
     z-index: $z-overlay;
     display: none;
   }
@@ -498,7 +498,7 @@
     max-width: 100%;
     border-radius: $border-radius $border-radius 0 0;
     box-shadow: $shadow;
-    animation: slideUp 0.3s ease-out;
+    animation: slideUp $duration-slow ease-out;
     transform: none !important;
   }
 

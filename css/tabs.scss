@@ -34,19 +34,19 @@
   margin-top: 0; // reset typography li + li bleed
   padding: calc($spacing * 0.75) calc($spacing * 1.25);
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: $font-size-base;
   font-weight: 500;
   color: var(--secondary-text);
   white-space: nowrap;
   user-select: none;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: color $duration-fast ease, border-color $duration-fast ease;
   border-bottom: 2px solid transparent;
 
   &:hover {
     color: var(--accent-text);
   }
 
-  &.active {
+  &:is(.is-active, .active) {
     color: var(--accent-text);
     font-weight: 600;
     border-bottom-color: var(--accent-color);
@@ -65,7 +65,7 @@
 .tab-panel {
   display: none;
 
-  &.active {
+  &:is(.is-active, .active) {
     display: block;
   }
 }
@@ -88,7 +88,7 @@
     border-bottom: none;
     border-left: 2px solid transparent;
 
-    &.active {
+    &:is(.is-active, .active) {
       border-left-color: var(--accent-color);
       font-weight: 600;
     }
@@ -124,7 +124,7 @@
       color: var(--primary-text);
     }
 
-    &.active {
+    &:is(.is-active, .active) {
       background: var(--accent-color);
       color: var(--on-accent);
       border-bottom-color: transparent;
@@ -189,7 +189,7 @@
       border-left: none;
       border-bottom: 2px solid transparent;
 
-      &.active {
+      &:is(.is-active, .active) {
         border-bottom-color: var(--accent-color);
       }
     }
@@ -200,4 +200,11 @@
 .tab-panel:focus-visible {
   @include focus-ring(2px);
   border-radius: $border-radius;
+}
+
+// Touch screens: minimum target size (see $touch-target).
+@include coarse-pointer {
+  .tab-item {
+    min-height: $touch-target;
+  }
 }

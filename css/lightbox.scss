@@ -33,11 +33,11 @@
 .lightbox-background {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.88);
+  background: color-mix(in srgb, var(--shade) 88%, transparent);
   opacity: 0;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  transition: opacity 0.3s ease;
+  transition: opacity $duration-slow ease;
 }
 
 .lightbox-close {
@@ -52,11 +52,11 @@
   height: 2.25rem;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.8);
+  background: color-mix(in srgb, var(--on-dark) 12%, transparent);
+  color: color-mix(in srgb, var(--on-dark) 80%, transparent);
   cursor: pointer;
   opacity: 0;
-  transition: background 0.2s ease, color 0.2s ease, opacity 0.3s ease;
+  transition: background $duration-base ease, color $duration-base ease, opacity $duration-slow ease;
   -webkit-tap-highlight-color: transparent;
 
   .icon-svg {
@@ -65,12 +65,12 @@
   }
 
   &:hover {
-    background: rgba(255, 255, 255, 0.22);
-    color: #fff;
+    background: color-mix(in srgb, var(--on-dark) 22%, transparent);
+    color: var(--on-dark);
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(255, 255, 255, 0.6);
+    outline: 2px solid color-mix(in srgb, var(--on-dark) 60%, transparent);
     outline-offset: 2px;
   }
 }
@@ -84,7 +84,7 @@
   max-width: min(90vw, 1280px);
   opacity: 0;
   transform: scale(0.97);
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transition: opacity $duration-base ease, transform $duration-base ease;
 }
 
 .lightbox-img-wrap {
@@ -97,7 +97,7 @@
   cursor: zoom-in;
   border-radius: $radius-lg;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--on-dark) 4%, transparent);
 
   &.is-loading {
     min-width: 6rem;
@@ -127,8 +127,8 @@
 
     &::after {
       content: 'Failed to load image';
-      color: rgba(255, 255, 255, 0.4);
-      font-size: 0.875rem;
+      color: color-mix(in srgb, var(--on-dark) 40%, transparent);
+      font-size: $font-size-base;
       padding: $spacing * 2;
     }
   }
@@ -150,8 +150,8 @@
   z-index: 1;
 
   .spinner {
-    border-color: rgba(255, 255, 255, 0.15);
-    border-top-color: rgba(255, 255, 255, 0.7);
+    border-color: color-mix(in srgb, var(--on-dark) 15%, transparent);
+    border-top-color: color-mix(in srgb, var(--on-dark) 70%, transparent);
   }
 }
 
@@ -161,7 +161,7 @@
   max-height: calc(90dvh - 3.5rem);
   object-fit: contain;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity $duration-base ease;
   border-radius: $radius-lg;
   user-select: none;
   -webkit-user-drag: none;
@@ -179,8 +179,8 @@
 
 .lightbox-caption {
   margin: calc($spacing * 0.6) 0 0;
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.875rem;
+  color: color-mix(in srgb, var(--on-dark) 60%, transparent);
+  font-size: $font-size-base;
   text-align: center;
   max-width: 60ch;
   line-height: 1.5;
@@ -188,8 +188,8 @@
 
 .lightbox-counter {
   margin-top: calc($spacing * 0.5);
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 0.75rem;
+  color: color-mix(in srgb, var(--on-dark) 40%, transparent);
+  font-size: $font-size-sm;
   letter-spacing: 0.04em;
   text-align: center;
   user-select: none;
@@ -208,15 +208,15 @@
   height: 2.5rem;
   border: none;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.32);
+  background: color-mix(in srgb, var(--shade) 32%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: rgba(255, 255, 255, 0.92);
+  color: color-mix(in srgb, var(--on-dark) 92%, transparent);
   cursor: pointer;
   opacity: 0;
-  transition: background 0.2s ease,
-              opacity 0.3s ease,
-              transform 0.2s ease;
+  transition: background $duration-base ease,
+              opacity $duration-slow ease,
+              transform $duration-base ease;
   -webkit-tap-highlight-color: transparent;
 
   .icon-svg {
@@ -225,7 +225,7 @@
   }
 
   &:hover {
-    background: rgba(0, 0, 0, 0.55);
+    background: color-mix(in srgb, var(--shade) 55%, transparent);
   }
 
   &:active {
@@ -233,7 +233,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(255, 255, 255, 0.6);
+    outline: 2px solid color-mix(in srgb, var(--on-dark) 60%, transparent);
     outline-offset: 2px;
   }
 }

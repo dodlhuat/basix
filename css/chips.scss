@@ -11,24 +11,24 @@
     display: inline-flex;
     align-items: center;
     gap: calc($spacing * 0.35);
-    background: var(--secondary-background);
+    background: var(--fill-neutral);
     color: var(--primary-text);
     padding: calc($spacing * 0.3) calc($spacing * 0.75);
     border-radius: $radius-xl;
-    font-size: 0.8125rem;
+    font-size: $font-size-md;
     font-weight: 500;
     line-height: 1.4;
     letter-spacing: 0.01em;
     white-space: nowrap;
     border: 1px solid transparent;
     position: relative;
-    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    transition: background $duration-base ease, border-color $duration-base ease, box-shadow $duration-base ease, transform $duration-fast ease;
 
     &.clickable {
       cursor: pointer;
 
       &:hover {
-        background: var(--divider);
+        background: var(--fill-neutral-strong);
       }
 
       &:active {
@@ -40,7 +40,7 @@
         @include focus-glow();
       }
 
-      &.selected {
+      &:is(.is-selected, .selected) {
         background: color-mix(in srgb, var(--accent-color) $tint-medium, var(--background));
         color: var(--link-color);
         border-color: color-mix(in srgb, var(--accent-color) $tint-strong, transparent);
@@ -70,7 +70,7 @@
         width: calc($spacing * 1.1);
         border-radius: 50%;
         cursor: pointer;
-        transition: background 0.15s ease, color 0.15s ease;
+        transition: background $duration-fast ease, color $duration-fast ease;
 
         &:hover {
           background: color-mix(in srgb, var(--primary-text) $tint-medium, transparent);
@@ -135,4 +135,9 @@
       }
     }
   }
+}
+
+// Touch screens: minimum target size (see $touch-target).
+.chip.closeable > button {
+  @include touch-hit-area($position: false);
 }

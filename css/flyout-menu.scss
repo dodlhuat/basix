@@ -1,5 +1,6 @@
 @use "properties";
 @use "parameters" as *;
+@use "mixins" as *;
 
 // A deliberately different surface from the rest of the framework's flat,
 // opaque panels (float-panel mixin) — a dark glass off-canvas drawer, which
@@ -20,7 +21,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--scrim);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   opacity: 0;
@@ -81,7 +82,7 @@
 }
 
 .flyout-title {
-  font-size: 0.65rem;
+  font-size: $font-size-2xs;
   font-weight: 600;
   color: color-mix(in srgb, var(--accent-color-text) 55%, transparent);
   text-transform: uppercase;
@@ -95,7 +96,7 @@
   cursor: pointer;
   padding: 0.3rem;
   line-height: 0;
-  transition: color 0.2s;
+  transition: color $duration-base;
 }
 
 .close-menu:hover:not(:disabled) {
@@ -111,11 +112,11 @@
   font-size: inherit;
   font-weight: inherit;
   white-space: normal;
-  transition: color 0.2s;
+  transition: color $duration-base;
 
   &:hover:not(:disabled),
   &:active:not(:disabled),
-  &.active {
+  &:is(.is-active, .active) {
     background: none;
     transform: none;
     box-shadow: none;
@@ -140,7 +141,7 @@
   width: 100%;
   background: none;
   border: none;
-  font-size: 2rem;
+  font-size: $font-size-5xl;
   font-weight: 600;
   color: color-mix(in srgb, var(--accent-color-text) 75%, transparent);
   text-decoration: none;
@@ -148,7 +149,7 @@
   font-family: inherit;
   padding: 0;
   transform: translateY(100%);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
+  transition: transform $duration-slower $ease-out-soft, color $duration-base;
   transition-delay: var(--delay);
   text-align: left;
 }
@@ -170,7 +171,7 @@
 .chevron {
   flex-shrink: 0;
   opacity: 0.5;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
+  transition: transform $duration-slow $ease-out-soft, opacity $duration-base;
 }
 
 .submenu-toggle.active .chevron {
@@ -182,7 +183,7 @@
   list-style: none;
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.3s ease-out;
+  transition: max-height $duration-slow ease-out;
   padding-left: 1rem;
   border-left: 1px solid color-mix(in srgb, var(--accent-color-text) 20%, transparent);
   margin-top: 0;
@@ -191,7 +192,7 @@
 .submenu.is-open {
   max-height: 500px;
   margin-top: 1rem;
-  transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: max-height $duration-slower $ease-out-soft;
 }
 
 .submenu li {
@@ -199,18 +200,18 @@
 }
 
 .submenu a {
-  font-size: 1.25rem;
+  font-size: $font-size-2xl;
   font-weight: 400;
   color: color-mix(in srgb, var(--accent-color-text) 60%, transparent);
   transform: none !important;
-  transition: color 0.2s !important;
+  transition: color $duration-base !important;
   transition-delay: 0s !important;
 
   &:hover { color: var(--on-accent); }
 }
 
 .submenu .submenu-toggle {
-  font-size: 1.25rem;
+  font-size: $font-size-2xl;
   font-weight: 400;
   color: color-mix(in srgb, var(--accent-color-text) 60%, transparent);
   transform: none !important;
@@ -225,11 +226,11 @@
   padding-top: 1.25rem;
   border-top: 1px solid color-mix(in srgb, var(--accent-color-text) 12%, transparent);
   color: color-mix(in srgb, var(--accent-color-text) 35%, transparent);
-  font-size: 0.72rem;
+  font-size: $font-size-xs;
   letter-spacing: 0.03em;
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity 0.4s, transform 0.4s;
+  transition: opacity $duration-slower, transform $duration-slower;
   transition-delay: var(--delay);
 }
 
@@ -277,7 +278,7 @@
 
   .flyout-from-top .flyout-links > li > a,
   .flyout-from-top .flyout-links > li > .submenu-toggle {
-    font-size: 2rem;
+    font-size: $font-size-5xl;
     justify-content: space-between;
   }
 
@@ -300,7 +301,7 @@
   }
 
   .flyout-from-top .submenu a {
-    font-size: 1.25rem;
+    font-size: $font-size-2xl;
     justify-content: space-between;
   }
 }
@@ -312,4 +313,15 @@
   outline: 2px solid var(--accent-color-text);
   outline-offset: -2px;
   border-radius: 4px;
+}
+
+// Touch screens: minimum target size (see $touch-target).
+.close-menu {
+  @include touch-hit-area;
+}
+
+@include coarse-pointer {
+  .submenu-toggle {
+    min-height: $touch-target;
+  }
 }

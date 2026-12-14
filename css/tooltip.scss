@@ -10,20 +10,20 @@
   border-radius: $border-radius;
   padding: 0.4rem 0.7rem;
   max-width: 300px;
-  font-size: 0.8rem;
+  font-size: $font-size-md;
   line-height: 1.4;
   word-break: break-word;
   opacity: 0;
   pointer-events: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity $duration-base ease, transform $duration-base ease;
 
   &[data-position="top"]    { transform: translateY(4px); }
   &[data-position="bottom"] { transform: translateY(-4px); }
   &[data-position="left"]   { transform: translateX(4px); }
   &[data-position="right"]  { transform: translateX(-4px); }
 
-  &.visible {
+  &:is(.is-visible, .visible) {
     opacity: 1;
     // Hoverable (WCAG 1.4.13): the pointer can move onto a visible tooltip without it closing.
     pointer-events: auto;
@@ -96,7 +96,7 @@
 
   &.tooltip-large {
     max-width: 500px;
-    font-size: 0.875rem;
+    font-size: $font-size-base;
     padding: 0.6rem 0.9rem;
   }
 
@@ -104,7 +104,7 @@
     padding: 1px 5px;
     font-family: "Courier New", monospace;
     font-size: 0.9em;
-    background: rgba(255, 255, 255, 0.15);
+    background: var(--fill-neutral-strong);
     border-radius: $radius-xs;
   }
 }

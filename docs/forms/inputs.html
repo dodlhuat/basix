@@ -49,16 +49,27 @@
 <input type="text" id="ref" value="Read-only" readonly/>`, 'html');
 
         new CodeViewer('#code-checks', `<!-- Checkbox -->
+<label class="form-check"><input type="checkbox"/> Remember me</label>
+
+<!-- Radio: group them in a fieldset with a legend -->
+<fieldset>
+  <legend>Size</legend>
+  <div class="form-check-group">
+    <label class="form-check"><input type="radio" name="size" value="s" checked/> Small</label>
+    <label class="form-check"><input type="radio" name="size" value="m"/> Medium</label>
+  </div>
+</fieldset>
+
+<!-- Switch: a checkbox with role="switch" (screen readers say "on/off") -->
+<label class="form-check"><input type="checkbox" role="switch"/> Notifications</label>`, 'html');
+
+        new CodeViewer('#code-checks-legacy', `<!-- Checkbox -->
 <input class="styled-checkbox" id="cb1" type="checkbox"/>
 <label for="cb1">Checkbox label</label>
 
 <!-- Radio -->
 <label class="radio-button-container">Option A
   <input type="radio" name="demo" checked/>
-  <span class="checkmark"></span>
-</label>
-<label class="radio-button-container">Option B
-  <input type="radio" name="demo"/>
   <span class="checkmark"></span>
 </label>
 
@@ -153,6 +164,35 @@
             <div id="code-basic"></div>
 
             <h2>Checkbox, Radio &amp; Switch</h2>
+            <p>One pattern for all three: the input goes inside its <code>&lt;label class="form-check"&gt;</code>. The input itself is the visible control, so the focus ring, hover, checked, <code>indeterminate</code> and disabled states come from the real element, and the whole label is the click and touch target. <code>.form-check-group</code> puts several side by side.</p>
+            <div class="docs-demo" id="demo-form-check">
+                <div class="form-check-group">
+                    <label class="form-check"><input type="checkbox"/> Unchecked</label>
+                    <label class="form-check"><input type="checkbox" checked/> Checked</label>
+                    <label class="form-check"><input type="checkbox" id="cb-indeterminate"/> Indeterminate</label>
+                    <label class="form-check"><input type="checkbox" disabled/> Disabled</label>
+                    <label class="form-check"><input type="checkbox" checked disabled/> Disabled, checked</label>
+                </div>
+                <fieldset style="border:0;padding:0;margin:0.5rem 0;">
+                    <legend style="font-weight:600;margin-bottom:0.5rem;">Size</legend>
+                    <div class="form-check-group">
+                        <label class="form-check"><input type="radio" name="size" value="s" checked/> Small</label>
+                        <label class="form-check"><input type="radio" name="size" value="m"/> Medium</label>
+                        <label class="form-check"><input type="radio" name="size" value="l"/> Large</label>
+                        <label class="form-check"><input type="radio" name="size" value="xl" disabled/> Sold out</label>
+                    </div>
+                </fieldset>
+                <div class="form-check-group">
+                    <label class="form-check"><input type="checkbox" role="switch" checked/> Notifications</label>
+                    <label class="form-check"><input type="checkbox" role="switch"/> Dark mode</label>
+                    <label class="form-check"><input type="checkbox" role="switch" disabled/> Disabled</label>
+                </div>
+                <script>document.getElementById('cb-indeterminate').indeterminate = true;</script>
+            </div>
+            <div id="code-checks"></div>
+
+            <h3>Legacy markup</h3>
+            <p><strong>Deprecated</strong> — still styled, to be removed in the next major version. The old patterns differ per control and hide the real input, so its focus has to be drawn on a sibling. Move to <code>.form-check</code>: put the input inside the label and drop the <code>id</code>/<code>for</code> pair, the <code>span.checkmark</code> and the <code>.switch</code> wrapper; for a switch add <code>role="switch"</code>.</p>
             <div class="docs-demo" style="display:flex;flex-direction:column;gap:0.75rem;">
                 <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;">
                     <div><input class="styled-checkbox" id="cb1" type="checkbox"/><label for="cb1">Unchecked</label></div>
@@ -166,7 +206,7 @@
                 </div>
                 <div class="switch"><input type="checkbox" id="sw1" checked/><label for="sw1">Toggle switch</label></div>
             </div>
-            <div id="code-checks"></div>
+            <div id="code-checks-legacy"></div>
 
             <h2>Form group &amp; validation</h2>
             <p>Use <code>.form-group</code> to stack a label, input, and hint text. Add <code>.error</code> or <code>.success</code> for validation states. Entering either state plays a short shake (error) or hint fade-in — both respect <code>prefers-reduced-motion</code> and fall back to an instant color change with no motion.</p>

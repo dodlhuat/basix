@@ -1,4 +1,4 @@
-import { escapeHtml, closeButtonHtml } from './utils.js';
+import { escapeHtml, closeButtonHtml, setState } from './utils.js';
 import { ListenerGroup } from './listeners.js';
 
 const LIVE_REGIONS = {
@@ -77,7 +77,7 @@ class Toast {
 
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-                this.toastElement?.classList.add('show');
+                if (this.toastElement) setState(this.toastElement, 'visible', true, 'show');
 
                 const closeButton = this.toastElement?.querySelector<HTMLElement>('.close');
                 if (closeButton) {
@@ -98,7 +98,7 @@ class Toast {
             this.timerId = null;
         }
 
-        this.toastElement?.classList.remove('show');
+        if (this.toastElement) setState(this.toastElement, 'visible', false, 'show');
         this.openListeners?.destroy();
         this.openListeners = null;
 

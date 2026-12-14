@@ -1,12 +1,33 @@
 @use "properties";
 @use "parameters" as *;
+@use "mixins" as *;
 
 // Deliberately fixed, not themed: this is a syntax-highlight palette, and
 // staying on one dark editor theme regardless of [data-theme] is the same
 // convention most code viewers/editors follow (VS Code, GitHub, etc.) — a
 // syntax theme and a UI theme are different axes. Not an oversight.
+// The palette is exposed as custom properties: override them on .code-display for another theme.
 .code-display {
-  background: #1e1e1e;
+  --code-bg: #1e1e1e;
+  --code-header-bg: #2d2d2d;
+  --code-border: #3d3d3d;
+  --code-muted: #a3a3a3;
+  --code-button-bg: #4a4a4a;
+  --code-button-hover: #5a5a5a;
+  --code-button-text: #fff;
+  --code-text: #d4d4d4;
+  --code-keyword: #569cd6;
+  --code-string: #ce9178;
+  --code-comment: #6a9955;
+  --code-function: #dcdcaa;
+  --code-number: #b5cea8;
+  --code-property: #9cdcfe;
+  --code-tag: #4ec9b0;
+  --code-attribute: #9cdcfe;
+  --code-selector: #d7ba7d;
+  --code-punctuation: #d4d4d4;
+
+  background: var(--code-bg);
   border-radius: $border-radius;
   overflow: hidden;
   margin: $spacing * 1.25 0;
@@ -14,34 +35,34 @@
 }
 
 .code-header {
-  background: #2d2d2d;
+  background: var(--code-header-bg);
   padding: calc($spacing * 0.6) $spacing;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #3d3d3d;
+  border-bottom: 1px solid var(--code-border);
 }
 
 .code-language {
-  color: #a3a3a3;
-  font-size: 0.75rem;
+  color: var(--code-muted);
+  font-size: $font-size-sm;
   text-transform: uppercase;
   font-weight: 600;
 }
 
 .copy-button {
-  background: #4a4a4a;
-  color: #fff;
+  background: var(--code-button-bg);
+  color: var(--code-button-text);
   border: none;
   padding: calc($spacing * 0.375) calc($spacing * 0.75);
   border-radius: $radius-xs;
   cursor: pointer;
-  font-size: 0.75rem;
-  transition: background 0.2s;
+  font-size: $font-size-sm;
+  transition: background $duration-base;
 }
 
 .copy-button:hover:not(:disabled) {
-  background: #5a5a5a;
+  background: var(--code-button-hover);
 }
 
 .copy-button.copied {
@@ -61,18 +82,26 @@
 .code-content pre {
   margin: 0;
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.875rem;
+  font-size: $font-size-base;
   line-height: 1.5;
-  color: #d4d4d4;
+  color: var(--code-text);
 }
 
-.keyword   { color: #569cd6; }
-.string    { color: #ce9178; }
-.comment   { color: #6a9955; font-style: italic; }
-.function  { color: #dcdcaa; }
-.number    { color: #b5cea8; }
-.property  { color: #9cdcfe; }
-.tag       { color: #4ec9b0; }
-.attribute { color: #9cdcfe; }
-.selector  { color: #d7ba7d; }
-.punctuation { color: #d4d4d4; }
+// Token classes are scoped to the viewer so generic names (.tag, .number, …) don't style the rest of a page.
+.code-display {
+  .keyword     { color: var(--code-keyword); }
+  .string      { color: var(--code-string); }
+  .comment     { color: var(--code-comment); font-style: italic; }
+  .function    { color: var(--code-function); }
+  .number      { color: var(--code-number); }
+  .property    { color: var(--code-property); }
+  .tag         { color: var(--code-tag); }
+  .attribute   { color: var(--code-attribute); }
+  .selector    { color: var(--code-selector); }
+  .punctuation { color: var(--code-punctuation); }
+}
+
+// Touch screens: minimum target size (see $touch-target).
+.copy-button {
+  @include touch-hit-area;
+}

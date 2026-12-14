@@ -1,5 +1,5 @@
 import { ListenerGroup } from './listeners.js';
-import { escapeAttr } from './utils.js';
+import { escapeAttr, setState } from './utils.js';
 class Stepper {
     container;
     steps;
@@ -48,16 +48,18 @@ class Stepper {
     }
     render() {
         this.steps.forEach((step, i) => {
-            step.classList.remove('active', 'completed', 'error');
+            setState(step, 'active', false);
+            setState(step, 'completed', false);
+            step.classList.remove('error');
             const indicator = step.querySelector('.stepper-indicator');
             if (i < this.current) {
-                step.classList.add('completed');
+                setState(step, 'completed', true);
                 step.removeAttribute('aria-current');
                 if (indicator)
                     indicator.innerHTML = this.checkSvg();
             }
             else if (i === this.current) {
-                step.classList.add('active');
+                setState(step, 'active', true);
                 step.setAttribute('aria-current', 'step');
                 if (indicator)
                     indicator.textContent = String(i + 1);
@@ -69,7 +71,7 @@ class Stepper {
             }
         });
         this.connectors.forEach((connector, i) => {
-            connector.classList.toggle('completed', i < this.current);
+            setState(connector, 'completed', i < this.current);
         });
     }
     next() {
